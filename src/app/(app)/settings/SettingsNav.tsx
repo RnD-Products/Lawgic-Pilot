@@ -1,0 +1,23 @@
+import Link from "next/link";
+import { SlidersHorizontal, Globe, ShieldCheck, Code2 } from "lucide-react";
+
+const ITEMS = [
+  { href: "/settings", label: "General", icon: SlidersHorizontal },
+  { href: "/settings/jurisdiction", label: "Jurisdictions & language", icon: Globe },
+  { href: "/settings/security", label: "Security & compliance", icon: ShieldCheck },
+  { href: "/settings/developers", label: "Developers", icon: Code2 },
+];
+
+/** Section tabs for Settings. `active` is passed by each page, so no URL hook (and no Suspense) is needed. */
+export default function SettingsNav({ active }: { active: string }) {
+  return (
+    <nav aria-label="Settings sections" className="no-scrollbar mb-6 flex max-w-full gap-0.5 overflow-x-auto border-b border-line pb-3">
+      {ITEMS.map(({ href, label, icon: Icon }) => (
+        <Link key={href} href={href} aria-current={active === href ? "page" : undefined}
+          className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-sm transition ${active === href ? "bg-ink font-medium text-white" : "text-slate-500 hover:text-ink"}`}>
+          <Icon size={16} strokeWidth={1.75} aria-hidden />{label}
+        </Link>
+      ))}
+    </nav>
+  );
+}

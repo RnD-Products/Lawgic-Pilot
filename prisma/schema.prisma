@@ -1,0 +1,263 @@
+// Phase 1 data model. Every firm-owned row is reachable from firmId for tenant isolation.
+// Local development uses SQLite (file:./dev.db). To move to Postgres (e.g. Neon), see README → "Switching to Postgres".
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  OWNER
+  LAWYER
+  PARALEGAL
+  STAFF
+}
+
+enum CaseStatus {
+  ACTIVE
+  ON_HOLD
+  CLOSED
+}
+
+enum Outcome {
+  WON
+  SETTLED
+  LOST
+  DISMISSED
+  OTHER
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PAID
+  OVERDUE
+  VOID
+}
+
+enum FundsAccount {
+  OPERATING
+  TRUST
+}
+
+enum SummaryState {
+  DRAFT
+  APPROVED
+}
+
+model Firm {
+  id            String     @id @default(cuid())
+  name          String
+  size          String?
+  country       String     @default("United States")
+  region        String? // state, used for recording-consent rules
+  practiceAreas Json       @default("[]") // string[]
+  onboarded     Boolean    @default(false)
+  createdAt     DateTime   @default(now())
+  users         User[]
+  clients       Client[]
+  cases         Case[]
+  auditLogs     AuditLog[]
+}
+
+model User {
+  id           String    @id @default(cuid())
+  firmId       String
+  firm         Firm      @relation(fields: [firmId], references: [id])
+  email        String    @unique
+  name         String
+  passwordHash String? // null = team member who hasn't set a password yet
+  role         Role      @default(LAWYER)
+  title        String?
+  createdAt    DateTime  @default(now())
+  leadCases    Case[]    @relation("LeadLawyer")
+  tasks        Task[]
+  sessions     Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique // sha256 of the cookie value; the raw token is never stored
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Client {
+  id       String    @id @default(cuid())
+  firmId   String
+  firm     Firm      @relation(fields: [firmId], references: [id])
+  name     String
+  email    String?
+  phone    String?
+  cases    Case[]
+  invoices Invoice[]
+}
+
+model Case {
+  id           String          @id @default(cuid())
+  firmId       String
+  firm         Firm            @relation(fields: [firmId], references: [id])
+  clientId     String
+  client       Client          @relation(fields: [clientId], references: [id])
+  leadId       String?
+  lead         User?           @relation("LeadLawyer", fields: [leadId], references: [id])
+  title        String
+  number       String?
+  practiceArea String
+  court        String?
+  judge        String?
+  stage        String // stage names come from the practice-area preset
+  status       CaseStatus      @default(ACTIVE)
+  outcome      Outcome?
+  hours        Float           @default(0)
+  openedAt     DateTime        @default(now())
+  closedAt     DateTime?
+  documents    Document[]
+  meetings     Meeting[]
+  hearings     Hearing[]
+  tasks        Task[]
+  updates      ClientUpdate[]
+  invoices     Invoice[]
+  events       CalendarEvent[]
+  shareLinks   ShareLink[]
+
+  @@index([firmId, status])
+}
+
+model Document {
+  id               String   @id @default(cuid())
+  caseId           String
+  case             Case     @relation(fields: [caseId], references: [id])
+  name             String
+  storageKey       String // key in the storage provider (local ./uploads or S3)
+  mimeType         String
+  sizeBytes        Int
+  docType          String?
+  tags             Json     @default("[]") // string[]
+  ocrText          String? // for full-text search
+  sharedWithClient Boolean  @default(false)
+  version          Int      @default(1)
+  uploadedById     String?
+  createdAt        DateTime @default(now())
+}
+
+model Meeting {
+  id                String       @id @default(cuid())
+  caseId            String
+  case              Case         @relation(fields: [caseId], references: [id])
+  title             String
+  mode              String // in-person | online | upload
+  audioKey          String?
+  durationSec       Int?
+  consentGiven      Boolean      @default(false)
+  consentAt         DateTime?
+  consentNames      Json         @default("[]") // string[]
+  transcript        Json? // [{speaker, start, end, text}]
+  transcriptSource  String? // deepgram | demo
+  summary           String?
+  keyFacts          Json         @default("[]") // string[]
+  actionItems       Json         @default("[]") // string[]
+  clientUpdateDraft String?
+  summarySource     String? // claude | demo
+  state             SummaryState @default(DRAFT)
+  approvedById      String?
+  createdAt         DateTime     @default(now())
+}
+
+model Hearing {
+  id         String       @id @default(cuid())
+  caseId     String
+  case       Case         @relation(fields: [caseId], references: [id])
+  date       DateTime
+  title      String
+  sourceText String?
+  sourceKey  String? // uploaded order / transcript / photo
+  outcome    String?
+  summary    String?
+  courtAsks  Json         @default("[]") // string[]
+  nextDate   DateTime?
+  source     String? // claude | rules
+  state      SummaryState @default(DRAFT)
+  createdAt  DateTime     @default(now())
+}
+
+model Task {
+  id        String    @id @default(cuid())
+  caseId    String
+  case      Case      @relation(fields: [caseId], references: [id])
+  text      String
+  dueAt     DateTime?
+  done      Boolean   @default(false)
+  ownerId   String?
+  owner     User?     @relation(fields: [ownerId], references: [id])
+  source    String? // manual | meeting | hearing
+  createdAt DateTime  @default(now())
+}
+
+model ClientUpdate {
+  id        String       @id @default(cuid())
+  caseId    String
+  case      Case         @relation(fields: [caseId], references: [id])
+  text      String
+  state     SummaryState @default(DRAFT) // AI drafts, lawyer approves
+  shared    Boolean      @default(false)
+  createdAt DateTime     @default(now())
+}
+
+model CalendarEvent {
+  id      String   @id @default(cuid())
+  caseId  String
+  case    Case     @relation(fields: [caseId], references: [id])
+  title   String
+  startAt DateTime
+  kind    String // hearing | deadline | meeting
+}
+
+model ShareLink {
+  id        String    @id @default(cuid())
+  caseId    String
+  case      Case      @relation(fields: [caseId], references: [id])
+  token     String    @unique // 32 random bytes, base64url
+  sections  Json // which sections the client can see
+  pinHash   String? // sha256 of the 6-digit PIN; null = no PIN
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model Invoice {
+  id          String        @id @default(cuid())
+  firmId      String
+  number      String
+  caseId      String
+  case        Case          @relation(fields: [caseId], references: [id])
+  clientId    String
+  client      Client        @relation(fields: [clientId], references: [id])
+  description String?
+  amountCents Int
+  account     FundsAccount  @default(OPERATING)
+  status      InvoiceStatus @default(DRAFT)
+  dueAt       DateTime?
+  paidAt      DateTime?
+  provider    String? // stripe | demo
+  providerRef String? // Stripe Checkout session / payment id
+  createdAt   DateTime      @default(now())
+
+  @@unique([firmId, number])
+}
+
+model AuditLog {
+  id       String   @id @default(cuid())
+  firmId   String
+  firm     Firm     @relation(fields: [firmId], references: [id])
+  actor    String // user id, "share:<linkId>", or system
+  action   String // view | create | update | delete | share | approve | pay
+  entity   String
+  entityId String
+  at       DateTime @default(now())
+}

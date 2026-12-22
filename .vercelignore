@@ -1,0 +1,14 @@
+# Keep local-only and large files out of Vercel uploads (mirrors .gitignore).
+node_modules
+.next
+.env*
+!.env.example
+dev.db*
+prisma/demo.db*
+uploads
+_backup*
+screenshots
+*.tsbuildinfo
+next-env.d.ts
+src/generated
+.vercel

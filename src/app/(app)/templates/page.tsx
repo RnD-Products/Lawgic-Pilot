@@ -1,0 +1,20 @@
+import { Suspense } from "react";
+import { requireUser } from "@/lib/auth";
+import { listCases } from "@/lib/queries";
+import { PageSkeleton } from "@/components/Skeleton";
+import TemplatesClient from "./TemplatesClient";
+
+async function Content() {
+  const user = await requireUser();
+  const cases = (await listCases(user.firm.id)).filter((c) => c.status !== "Closed");
+  return (
+    <TemplatesClient
+      firm={user.firm.name} lawyer={user.name} areas={user.firm.practiceAreas}
+      cases={cases.map((c) => ({ id: c.id, title: c.title, number: c.number, court: c.court, judge: c.judge, client: c.client, area: c.area, nextDate: c.nextDate ?? "" }))}
+    />
+  );
+}
+
+export default function Page() {
+  return <Suspense fallback={<PageSkeleton />}><Content /></Suspense>;
+}

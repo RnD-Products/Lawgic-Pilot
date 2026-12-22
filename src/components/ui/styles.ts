@@ -1,0 +1,46 @@
+// Shared class names, so every form control and button looks and behaves the same.
+// Use these instead of re-typing Tailwind strings; extend with a className where a screen needs spacing.
+// Colors and radii come from the tokens in src/app/globals.css.
+
+/** Inline control (selects and inputs that sit in a row): soft grey fill, white on focus. */
+export const field =
+  "h-10 rounded-lg border border-transparent bg-muted px-3.5 text-sm text-ink placeholder:text-slate-400 transition hover:border-line focus:border-accent-500 focus:bg-surface";
+/** Control under its <label> text, full width (44px tall). */
+export const fieldBlock = `mt-1.5 w-full ${field} h-11`;
+/** Label above a control. */
+export const labelText = "text-[13px] font-medium text-slate-700";
+
+const base = "inline-flex items-center justify-center gap-2 rounded-full font-medium transition disabled:cursor-not-allowed disabled:opacity-40";
+export const btn = {
+  /** Forest-green pill, off-white text, thin darker outline and a soft top highlight. */
+  primary: `${base} h-11 bg-brand-600 px-6 text-sm text-white hover:bg-brand-700`,
+  secondary: `${base} h-11 bg-muted px-6 text-sm text-ink hover:bg-slate-200`,
+  smallPrimary: `${base} h-8 bg-brand-600 px-3.5 text-xs text-white hover:bg-brand-700`,
+  small: `${base} h-8 border border-line bg-surface px-3 text-xs text-ink hover:bg-slate-50`,
+  danger: `${base} h-8 border border-rose-200 px-3 text-xs text-rose-700 hover:bg-rose-50`,
+  ghost: `${base} h-9 px-3 text-sm text-slate-600 hover:bg-muted hover:text-ink`,
+  icon: "grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-surface text-slate-700 transition hover:bg-slate-50 hover:text-ink disabled:opacity-40",
+  link: "text-xs font-medium text-accent-600 hover:underline disabled:opacity-50",
+  dangerLink: "text-xs text-rose-600 hover:underline",
+} as const;
+
+/** Table building blocks: quiet header, roomy 56px rows, hairline dividers, no zebra. */
+export const table = {
+  wrap: "relative overflow-x-auto",
+  table: "w-full text-[13px]",
+  head: "border-y border-line text-left text-xs text-slate-500",
+  th: "px-6 py-3 font-medium",
+  body: "divide-y divide-line",
+  row: "relative transition hover:bg-slate-50",
+  td: "whitespace-nowrap px-6 py-3.5 align-middle",
+} as const;
+
+/** Selectable rows in a side list (intake, judges, templates). Rounded, padded rows inside the card;
+ *  hover is a faint grey, selected is white with a thin border and a dark left marker. */
+export const listRow = (selected: boolean) =>
+  `relative flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3.5 text-left text-sm transition ${
+    selected
+      ? "bg-canvas ring-1 ring-inset ring-line before:absolute before:inset-y-3 before:left-0 before:w-[3px] before:rounded-full before:bg-accent-500"
+      : "hover:bg-canvas"
+  }`;
+export const listWrap = "space-y-1 p-2";

@@ -1,0 +1,16 @@
+import { Suspense } from "react";
+import { requireUser } from "@/lib/auth";
+import { listCases } from "@/lib/queries";
+import { PageSkeleton } from "@/components/Skeleton";
+import AnalyticsClient from "./AnalyticsClient";
+
+async function Content() {
+  const user = await requireUser();
+  const cases = await listCases(user.firm.id);
+  return <AnalyticsClient firmCases={cases.map((c) => ({ id: c.id, title: c.title, judge: c.judge, court: c.court, area: c.area, outcome: c.outcome ?? c.status }))} />;
+}
+
+// Phase 3 front end: all analytics are made-up demo numbers until a court-data provider is connected.
+export default function Page() {
+  return <Suspense fallback={<PageSkeleton />}><Content /></Suspense>;
+}

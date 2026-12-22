@@ -1,0 +1,179 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { db } from "@/lib/db";
+import { audit, requireUser } from "@/lib/auth";
+import { MAX_UPLOAD_BYTES, storage, storageKey } from "@/lib/storage";
+import { MAX_FILES_PER_UPLOAD, extensionOf, isAllowedUpload } from "@/lib/uploads";
+import { stagesFor } from "@/lib/format";
+import type { ActionResult } from "@/lib/types";
+
+// Every action re-checks the session and scopes writes to the signed-in user's firm.
+
+async function ownCase(firmId: string, caseId: string) {
+  const c = await db.case.findFirst({ where: { id: caseId, firmId }, select: { id: true, clientId: true, title: true, practiceArea: true } });
+  if (!c) throw new Error("Case not found");
+  return c;
+}
+const fail = (e: unknown): ActionResult => ({ ok: false, error: e instanceof Error ? e.message : "Something went wrong" });
+const refreshAll = () => revalidatePath("/", "layout");
+const dateOrNull = (s: FormDataEntryValue | null) => (s && String(s) ? new Date(String(s) + "T12:00:00Z") : null);
+
+const NewCase = z.object({
+  title: z.string().trim().min(1, "Enter a case title").max(200),
+  number: z.string().trim().max(60).optional(),
+  practiceArea: z.string().trim().min(1, "Choose a practice area").max(60),
+  court: z.string().trim().max(200).optional(),
+  judge: z.string().trim().max(100).optional(),
+  clientName: z.string().trim().min(1, "Enter the client's name").max(150),
+  clientEmail: z.union([z.literal(""), z.string().trim().email("Enter a valid client email")]).optional(),
+});
+
+export async function createCase(_: ActionResult | undefined, form: FormData): Promise<ActionResult> {
+  const user = await requireUser();
+  const parsed = NewCase.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
+  const v = parsed.data;
+  const c = await db.case.create({
+    data: {
+      firm: { connect: { id: user.firm.id } }, lead: { connect: { id: user.id } }, title: v.title, number: v.number || null, practiceArea: v.practiceArea,
+      court: v.court || null, judge: v.judge || null, stage: stagesFor(v.practiceArea)[0],
+      client: { create: { firmId: user.firm.id, name: v.clientName, email: v.clientEmail || null } },
+    },
+  });
+  await audit(user.firm.id, user.id, "create", "Case", c.id);
+  refreshAll();
+  redirect(`/cases/${c.id}`);
+}
+
+export async function updateStage(caseId: string, stage: string): Promise<ActionResult> {
+  try {
+    const user = await requireUser();
+    const c = await ownCase(user.firm.id, caseId);
+    if (!(stagesFor(c.practiceArea) as readonly string[]).includes(stage)) return { ok: false, error: "That stage doesn't apply to this case" };
+    await db.case.update({ where: { id: caseId }, data: { stage, status: stage === "Closed" ? "CLOSED" : "ACTIVE", closedAt: stage === "Closed" ? new Date() : null } });
+    await audit(user.firm.id, user.id, "update", "Case", caseId);
+    refreshAll();
+    return { ok: true };
+  } catch (e) { return fail(e); }
+}
+
+export async function uploadDocuments(caseId: string, form: FormData): Promise<ActionResult> {
+  try {
+    const user = await requireUser();
+    await ownCase(user.firm.id, caseId);
+    const files = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
+    if (!files.length) return { ok: false, error: "Choose a file to upload" };
+    if (files.length > MAX_FILES_PER_UPLOAD) return { ok: false, error: `Upload up to ${MAX_FILES_PER_UPLOAD} files at a time` };
+    // Check every file before storing any, so a bad file doesn't leave a half-finished upload.
+    const bad = files.find((f) => !isAllowedUpload(f.name));
+    if (bad) return { ok: false, error: `${bad.name}: this file type isn't supported. Use PDF, Word, Excel, images, audio, text or email files.` };
+    const big = files.find((f) => f.size > MAX_UPLOAD_BYTES);
+    if (big) return { ok: false, error: `${big.name} is larger than 50 MB` };
+    for (const f of files) {
+      const key = storageKey(user.firm.id, "documents", f.name);
+      await storage.put(key, Buffer.from(await f.arrayBuffer()), f.type);
+      const ext = extensionOf(f.name);
+      const doc = await db.document.create({
+        data: {
+          caseId, name: f.name, storageKey: key, mimeType: f.type || "application/octet-stream", sizeBytes: f.size, uploadedById: user.id,
+          docType: ext === "pdf" ? "PDF" : ["doc", "docx"].includes(ext) ? "Word" : f.type.startsWith("image/") ? "Image" : "Document",
+          // Text files are searchable right away; OCR for PDFs/images is a later step.
+          ocrText: f.type.startsWith("text/") ? (await f.text()).slice(0, 200_000) : null,
+        },
+      });
+      await audit(user.firm.id, user.id, "create", "Document", doc.id);
+    }
+    refreshAll();
+    return { ok: true, message: `${files.length} file${files.length > 1 ? "s" : ""} uploaded` };
+  } catch (e) { return fail(e); }
+}
+
+export async function setDocumentShared(docId: string, shared: boolean): Promise<ActionResult> {
+  try {
+    const user = await requireUser();
+    const doc = await db.document.findFirst({ where: { id: docId, case: { firmId: user.firm.id } } });
+    if (!doc) return { ok: false, error: "Document not found" };
+    await db.document.update({ where: { id: docId }, data: { sharedWithClient: shared } });
+    await audit(user.firm.id, user.id, shared ? "share" : "update", "Document", docId);
+    refreshAll();
+    return { ok: true };
+  } catch (e) { return fail(e); }
+}
+
+export async function addTask(caseId: string, form: FormData): Promise<ActionResult> {
+  try {
+    const user = await requireUser();
+    await ownCase(user.firm.id, caseId);
+    const text = String(form.get("text") ?? "").trim().slice(0, 300);
+    if (!text) return { ok: false, error: "Describe the task" };
+    const ownerId = String(form.get("ownerId") ?? "") || user.id;
+    const owner = await db.user.findFirst({ where: { id: ownerId, firmId: user.firm.id } });
+    await db.task.create({ data: { caseId, text, dueAt: dateOrNull(form.get("due")), ownerId: owner?.id ?? user.id, source: "manual" } });
+    refreshAll();
+    return { ok: true };
+  } catch (e) { return fail(e); }
+}
+
+export async function toggleTask(taskId: string, done: boolean): Promise<ActionResult> {
+  try {
+    const user = await requireUser();
+    const t = await db.task.findFirst({ where: { id: taskId, case: { firmId: user.firm.id } } });
+    if (!t) return { ok: false, error: "Task not found" };
+    await db.task.update({ where: { id: taskId }, data: { done } });
+    refreshAll();
+    return { ok: true };
+  } catch (e) { return fail(e); }
+}
+
+export async function approveClientUpdate(updateId: string, text: string, share: boolean): Promise<ActionResult> {
+  try {
+    const user = await requireUser();
+    const u = await db.clientUpdate.findFirst({ where: { id: updateId, case: { firmId: user.firm.id } } });
+    if (!u) return { ok: false, error: "Update not found" };
+    await db.clientUpdate.update({ where: { id: updateId }, data: { text: text.trim().slice(0, 4000) || u.text, state: "APPROVED", shared: share } });
+    await audit(user.firm.id, user.id, "approve", "ClientUpdate", updateId);
+    refreshAll();
+    return { ok: true };
+  } catch (e) { return fail(e); }
+}
+
+const NewInvoice = z.object({
+  amount: z.coerce.number().positive("Enter an amount").max(10_000_000),
+  description: z.string().trim().max(300).optional(),
+  account: z.enum(["OPERATING", "TRUST"]),
+  due: z.string().optional(),
+});
+
+export async function createInvoice(caseId: string, form: FormData): Promise<ActionResult> {
+  try {
+    const user = await requireUser();
+    const c = await ownCase(user.firm.id, caseId);
+    const parsed = NewInvoice.safeParse(Object.fromEntries(form));
+    if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
+    const v = parsed.data;
+    const count = await db.invoice.count({ where: { firmId: user.firm.id } });
+    const inv = await db.invoice.create({
+      data: {
+        firmId: user.firm.id, number: `INV-${1100 + count}`, caseId, clientId: c.clientId, amountCents: Math.round(v.amount * 100),
+        description: v.description || "Legal services", account: v.account, status: "SENT", dueAt: v.due ? new Date(v.due + "T12:00:00Z") : null,
+      },
+    });
+    await audit(user.firm.id, user.id, "create", "Invoice", inv.id);
+    refreshAll();
+    return { ok: true, message: `Invoice ${inv.number} created` };
+  } catch (e) { return fail(e); }
+}
+
+export async function markInvoicePaid(invoiceId: string): Promise<ActionResult> {
+  try {
+    const user = await requireUser();
+    const inv = await db.invoice.findFirst({ where: { id: invoiceId, firmId: user.firm.id } });
+    if (!inv) return { ok: false, error: "Invoice not found" };
+    await db.invoice.update({ where: { id: invoiceId }, data: { status: "PAID", paidAt: new Date(), provider: inv.provider ?? "manual" } });
+    await audit(user.firm.id, user.id, "pay", "Invoice", invoiceId);
+    refreshAll();
+    return { ok: true };
+  } catch (e) { return fail(e); }
+}

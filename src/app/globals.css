@@ -1,0 +1,187 @@
+@import "tailwindcss";
+
+/*
+  Design tokens: change colors, font, radii and shadows here and the whole app follows.
+  - Brand = the primary color (buttons, active nav, selected states). For now it is a neutral near-black scale;
+    swap these shades for the final palette.
+  - Accent = one small highlight color (focus ring, toggles, links in text, selected borders).
+  - Slate is remapped to neutral greys (no blue cast), so every gray in the app follows.
+  - Ink / surface / canvas / muted / line: text, cards, the app background, filled tiles/inputs and hairlines.
+  - Radius scale 8 / 12 / 16 / 24px: Tailwind's rounded-md / rounded-lg / rounded-xl / rounded-3xl use these values.
+  - Font: --font-sans comes from next/font in src/app/layout.tsx.
+*/
+/* Fonts reference next/font variables, so they are inlined. */
+@theme inline {
+  --font-sans: var(--font-dm-sans);
+  --font-serif: var(--font-newsreader); /* titles only */
+  --font-mono: var(--font-geist-mono);
+}
+
+/* Colours and the rest are real CSS variables, so a colour theme can override them in one place. */
+@theme {
+
+  /* Palette: the dashboard style. Flat light-grey page, white cards with no border or shadow, near-black text and pills,
+     green and orange highlights, soft status dots. */
+  --color-brand-50: #f4f4f6;
+  --color-brand-100: #e8e8eb;
+  --color-brand-200: #d6d6da;
+  --color-brand-500: #2a2c30;
+  --color-brand-600: #111214; /* primary buttons: black pill */
+  --color-brand-700: #2a2c30; /* primary hover */
+  --color-brand-900: #000000;
+
+  /* Accent: near-black, for the active menu item, selection, focus ring, progress and the main chart series. */
+  --color-accent-50: #f4f4f6;
+  --color-accent-100: #e8e8eb;
+  --color-accent-500: #111214;
+  --color-accent-600: #2a2c30;
+  --color-accent-700: #000000;
+  /* Highlight: orange, for a second chart series and small accents. */
+  --color-highlight-500: #f26b1d;
+  /* Status: green for done/paid, red for failures (deep enough for white text). */
+  --color-success: #18733b;
+  --color-danger: #c2372f;
+  --color-emerald-300: #a6ecb0;
+  --color-emerald-500: #2fbf5e;
+  --color-emerald-600: #18733b;
+  --color-emerald-700: #145f31;
+
+  /* Neutrals: clean greys. 500+ pass AA on white and on the grey page. */
+  --color-slate-50: #f6f6f7;
+  --color-slate-100: #f1f1f3;
+  --color-slate-200: #e7e7ea;
+  --color-slate-300: #d6d6da;
+  --color-slate-400: #9a9da3;
+  --color-slate-500: #5f6268;
+  --color-slate-600: #4b4e54;
+  --color-slate-700: #3a3d42;
+  --color-slate-800: #24262a;
+  --color-slate-900: #111214;
+
+  /* Overdue/problem text and failure accents. */
+  --color-rose-50: #fdecea;
+  --color-rose-200: #f5c2bd;
+  --color-rose-500: #e0483e;
+  --color-rose-600: #c2372f;
+  --color-rose-700: #9e2c25;
+
+  --color-ink: #111214;
+  --color-canvas: #eeeeef; /* page and sidebar: flat light grey */
+  --color-surface: #ffffff; /* cards */
+  --color-panel: #ffffff;
+  --color-muted: #f1f1f3; /* tiles, icon circles, secondary pills */
+  --color-selected: #111214; /* active tab segment */
+  --color-field: #ffffff; /* search and inputs on the grey page */
+  --color-line: #e7e7ea;
+
+  --radius-md: 8px;   /* chips, small tags */
+  --radius-lg: 12px;  /* buttons, inputs, list rows */
+  --radius-xl: 16px;  /* cards, tiles */
+  --radius-2xl: 24px; /* cards */
+  --radius-3xl: 24px; /* the main content panel */
+
+  /* Cards have no border and no shadow: white on the grey page is enough. Only pop-up menus float with a shadow. */
+  --shadow-pop: 0 12px 32px -12px rgb(17 17 19 / 0.25);
+}
+
+body { background: var(--color-canvas); color: var(--color-ink); }
+
+/* Per-role colours that a colour theme can swap: stat/activity icon tints, stage dots, chart series. */
+:root {
+  --tint-green-bg: #e6f7ec; --tint-green-fg: #18733b;
+  --tint-blue-bg: #e8eefc;  --tint-blue-fg: #2f55c8;
+  --tint-warm-bg: #fdefe3;  --tint-warm-fg: #b4460f;
+  --tint-mint-bg: #eeeafb;  --tint-mint-fg: #5b44c2;
+  --stage-early: #2fbf5e; --stage-mid: #4f7cf0; --stage-settle: #f2911d; --stage-trial: #8a72e0;
+  --chart-1: #111214; --chart-2: #111214; --chart-3: #9a9da3; --chart-4: #f26b1d;
+}
+
+/* "Cool" colour variant (review only, /dashboard-blue): only the dashboard content area changes colour; sidebar and top bar stay as they are.
+   Blue-grey page gradient, cool grey-white cards, near-black selected items, periwinkle accent, orange and yellow sparingly. */
+main:has([data-palette="cool"]) {
+  --color-ink: #111318;
+  --color-canvas: #f5f6f8;
+  --color-surface: #f3f4f6;
+  --color-panel: #f3f4f6;
+  --color-muted: #ffffff;
+  --color-selected: #16181d;
+  --color-field: #ffffff;
+  --color-line: #e2e5ea;
+  --color-brand-600: #16181d; --color-brand-700: #2b2e36;
+  --color-accent-50: #eef2fc; --color-accent-100: #c9d5f5; --color-accent-500: #4a62b3; --color-accent-600: #3d5299; --color-accent-700: #33467f;
+  --color-highlight-500: #e2622b;
+  --color-success: #16181d; --color-danger: #b8461a;
+  --color-slate-50: #f5f6f8; --color-slate-100: #eceef2; --color-slate-200: #e2e5ea; --color-slate-300: #c9ced8; --color-slate-400: #9aa1ad;
+  --color-slate-500: #545b67; --color-slate-600: #474d58; --color-slate-700: #343840; --color-slate-800: #22252b; --color-slate-900: #111318;
+  --color-rose-500: #e2622b; --color-rose-600: #b8461a; --color-rose-700: #963814;
+  --tint-green-bg: #ffffff; --tint-green-fg: #16181d;
+  --tint-blue-bg: #dbe3f9;  --tint-blue-fg: #3d5299;
+  --tint-warm-bg: #fbe3d6;  --tint-warm-fg: #a8410f;
+  --tint-mint-bg: #fbf0c4;  --tint-mint-fg: #6b5300;
+  --stage-early: #7d93db; --stage-mid: #16181d; --stage-settle: #e2622b; --stage-trial: #c9a227;
+  --chart-1: #16181d; --chart-2: #5b74c9; --chart-3: #c9d5f5; --chart-4: #e2622b;
+  background: linear-gradient(180deg, #b9c6d8 0%, #d3dae5 38%, #e4e8ee 100%);
+}
+main:has([data-palette="cool"]) .track-hatch { background-image: repeating-linear-gradient(-45deg, transparent 0 4px, rgb(17 19 24 / 0.09) 4px 5px); }
+
+/* Progress track remainder: light grey with diagonal hatching. */
+.track-hatch { background-color: var(--color-muted); background-image: repeating-linear-gradient(-45deg, transparent 0 4px, rgb(17 18 20 / 0.08) 4px 5px); }
+
+/* Horizontal scrollers (tabs on phones) without a visible scrollbar. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Tabular numbers in tables and stat tiles line up. */
+td, .tabular-nums { font-variant-numeric: tabular-nums; }
+
+/* A11y: one visible, consistent keyboard focus ring (mouse clicks don't show it). */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-accent-500);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Disabled dark buttons: a solid grey pill with readable text, not a faded black/blue one. */
+button.bg-brand-600:disabled,
+button.bg-amber-600:disabled {
+  background-color: var(--color-muted);
+  color: var(--color-slate-500);
+  opacity: 1;
+  box-shadow: none;
+}
+
+/* Titles use Newsreader (serif); everything else stays DM Sans. Card titles are 20px, weight 500. */
+h1, h2, h3, .font-title { font-family: var(--font-serif), Georgia, serif; font-weight: 500; letter-spacing: -0.01em; }
+h1.font-semibold, h2.font-semibold, h3.font-semibold, h1.font-bold, h2.font-bold { font-weight: 500; }
+h2:not([class*="text-"]), h3:not([class*="text-"]) { font-size: 1.25rem; line-height: 1.75rem; }
+
+/* "Green" colour variant (review only, /dashboard-green): only the dashboard content area changes colour.
+   Light grey page, near-white cards, near-black selected items, lime green highlights, soft red for problems. */
+main:has([data-palette="green"]) {
+  --color-ink: #121316;
+  --color-canvas: #f7f7f8;
+  --color-surface: #f5f5f6;
+  --color-panel: #f5f5f6;
+  --color-muted: #ffffff;
+  --color-selected: #16181d;
+  --color-field: #ffffff;
+  --color-line: #e1e2e5;
+  --color-brand-600: #16171a; --color-brand-700: #2b2e35;
+  --color-accent-50: #eefbf0; --color-accent-100: #cff5da; --color-accent-500: #18733b; --color-accent-600: #145f31; --color-accent-700: #165526;
+  --color-highlight-500: #5fe08a;
+  --color-success: #18733b; --color-danger: #c2372f;
+  --color-slate-50: #f7f7f8; --color-slate-100: #eeeff1; --color-slate-200: #e2e3e7; --color-slate-300: #c9ccd2; --color-slate-400: #a3a7af;
+  --color-slate-500: #5c616b; --color-slate-600: #4a4f58; --color-slate-700: #363a41; --color-slate-800: #23262b; --color-slate-900: #121417;
+  --color-rose-500: #e5484d; --color-rose-600: #c2372f; --color-rose-700: #9c2a2f;
+  --tint-green-bg: #cff5da; --tint-green-fg: #18733b;
+  --tint-blue-bg: #ffffff;  --tint-blue-fg: #16181d;
+  --tint-warm-bg: #f8d7d5;  --tint-warm-fg: #b0322b;
+  --tint-mint-bg: #1c1e22;  --tint-mint-fg: #5fe08a;
+  --stage-early: #5fe08a; --stage-mid: #16181d; --stage-settle: #e5484d; --stage-trial: #8a8f98;
+  --chart-1: #1c1e22; --chart-2: #b8bbc1; --chart-3: #d3d5d9; --chart-4: #5fe08a;
+  background: #e9eaec;
+}
+main:has([data-palette="green"]) .track-hatch { background-image: repeating-linear-gradient(-45deg, transparent 0 4px, rgb(18 20 23 / 0.09) 4px 5px); }
+
