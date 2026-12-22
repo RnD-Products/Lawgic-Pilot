@@ -15,7 +15,7 @@ export default function ResearchCard({ r, relevance, action, level = 3 }: { r: R
       </div>
       <p className="mt-2 text-sm text-slate-700">{r.holding}</p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        {r.verified ? <Badge tone="green">✓ Verified citation</Badge> : <Badge tone="amber">Citation needs review</Badge>}
+        {r.verified ? <Badge tone="green">✓ Citation format checked (demo)</Badge> : <Badge tone="amber">Citation needs review</Badge>}
         <Badge>{r.area}</Badge>
         <span className="cursor-not-allowed text-xs text-slate-500" title="Links to the full opinion once a research provider is connected">Open full opinion ↗ (demo)</span>
         <span className="ml-auto">{action}</span>

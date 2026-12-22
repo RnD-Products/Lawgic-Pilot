@@ -7,7 +7,7 @@ import { NAV_SECTIONS, isActive } from "./nav";
 
 function NavList({ path }: { path: string | null }) {
   return (
-    <nav aria-label="Main" className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-3 md:min-h-0 md:flex-1 md:flex-col md:gap-0 md:overflow-x-hidden md:overflow-y-auto md:px-4 md:pb-4">
+    <nav aria-label="Main" className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-3 [mask-image:linear-gradient(to_right,black_85%,transparent)] md:[mask-image:none] md:min-h-0 md:flex-1 md:flex-col md:gap-0 md:overflow-x-hidden md:overflow-y-auto md:px-4 md:pb-4">
       {NAV_SECTIONS.map((s, i) => (
         <div key={i} className="contents md:block">
           {s.title ? <p className="hidden px-3 pb-2 pt-6 text-[11px] font-medium uppercase tracking-[0.08em] text-slate-500 first:pt-2 md:block">{s.title}</p> : <div className="hidden md:block md:h-5" />}

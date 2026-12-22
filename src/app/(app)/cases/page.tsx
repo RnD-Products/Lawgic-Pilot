@@ -44,7 +44,7 @@ async function CasesPage({ searchParams }: { searchParams: Promise<{ q?: string;
                   </Link>
                 ))}
               </nav>
-              <form role="search" className="relative">
+              <form role="search" aria-label="Search cases" className="relative">
                 {view !== "all" && <input type="hidden" name="view" value={view} />}
                 <Search size={16} aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
                 <label htmlFor="case-search" className="sr-only">Search cases</label>
@@ -70,7 +70,7 @@ async function CasesPage({ searchParams }: { searchParams: Promise<{ q?: string;
                   <td className={table.td}><Badge tone={stageTone(c.stage)}>{c.stage}</Badge></td>
                   <td className={table.td}>{c.status === "Active" ? <Badge tone="green" dot>Active</Badge> : c.outcome ? <Badge tone={stageTone(c.stage)} dot>{c.outcome}</Badge> : <Badge dot>{c.status}</Badge>}</td>
                   <td className={`${table.td} whitespace-nowrap text-slate-600`}>{c.nextDate ? fmtDate(c.nextDate) : <span className="text-slate-400">—</span>}</td>
-                  <td className={table.td}>{c.lead ? <span className="flex items-center gap-2 whitespace-nowrap"><Avatar name={c.lead} size={28} /><span className="text-slate-700">{c.lead}</span></span> : "—"}</td>
+                  <td className={table.td}>{c.lead ? <span className="flex items-center gap-2 whitespace-nowrap"><Avatar name={c.lead} size={28} /><span className="hidden text-slate-700 2xl:inline">{c.lead}</span><span className="sr-only 2xl:hidden">{c.lead}</span></span> : "—"}</td>
                   <td className={`${table.td} w-10 text-slate-400`}><ChevronRight size={16} aria-hidden className="transition group-hover:translate-x-0.5 group-hover:text-ink" /></td>
                 </tr>
               ))}

@@ -52,7 +52,7 @@ async function BillingPage({ searchParams }: { searchParams: Promise<{ view?: st
                   <td className={table.td}><Tag>{i.account}</Tag></td>
                   <td className={`${table.td} whitespace-nowrap text-slate-600`}>{fmtDate(i.due)}</td>
                   <td className={`${table.td} text-right font-semibold`}>{money(i.amount)}</td>
-                  <td className={table.td}><span className="flex gap-1"><Badge tone={i.status === "Paid" ? "green" : i.status === "Overdue" ? "red" : "amber"} dot>{i.status}</Badge>{i.provider === "demo" && <Badge tone="amber">demo</Badge>}</span></td>
+                  <td className={table.td}><span className="flex gap-1"><Badge tone={i.status === "Paid" ? "green" : i.status === "Overdue" ? "red" : i.status === "Draft" ? "slate" : "amber"} dot>{i.status}</Badge>{i.provider === "demo" && <Badge tone="amber">demo</Badge>}</span></td>
                 </tr>
               ))}
             </tbody>

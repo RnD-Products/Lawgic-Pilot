@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { hasSampleData } from "@/lib/sample-seed";
 import SampleNote from "@/components/SampleNote";
 import { PageHeader } from "@/components/ui";
+import { LocalTime, NowMarker } from "@/components/LocalTime";
 import {
   Sparkles, ArrowRight, ArrowUpRight, Receipt, CalendarDays, ListChecks, Briefcase, Users, Mic, Check, Gavel, FileBarChart, Clock,
 } from "lucide-react";
@@ -151,14 +152,14 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
 
   return (
     <div className="text-[#111214]">
-      <PageHeader title={`${greeting()}, ${first}`} />
+      <PageHeader title="Dashboard" />
       {sample && <SampleNote />}
 
       {/* Header row */}
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className={`text-sm ${meta}`}>{now.toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long" })}</p>
-          <p className="font-title mt-1 text-[44px] leading-[1.05]">{greeting()}, {first}</p>
+          <p className={`text-sm ${meta}`}><LocalTime kind="dateline" initial={now.toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long" })} /></p>
+          <p className="font-title mt-1 text-balance text-[36px] leading-[1.05] sm:text-[44px]"><LocalTime kind="greeting" initial={greeting()} />, {first}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link href="/research" className="inline-flex h-11 w-72 max-w-full items-center gap-2 rounded-full border border-[#e7e7ea] bg-white px-4 text-sm text-[#5f6268] transition hover:border-[#d6d6da]">
@@ -179,7 +180,7 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <span aria-hidden className="grid h-11 w-11 place-items-center rounded-full bg-[radial-gradient(circle_at_30%_30%,#ffd2a8,#f26b1d)] text-white"><Sparkles size={18} /></span>
-              <div><p className="font-semibold">Lawgic assistant</p><p className={`text-xs ${meta}`}>{RANGES[range].label} brief · {now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</p></div>
+              <div><p className="font-semibold">Lawgic assistant</p><p className={`text-xs ${meta}`}>{RANGES[range].label} brief · <LocalTime kind="time" initial={now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })} /></p></div>
             </div>
             <Link href="/research" className={pillOutline}><Sparkles size={14} aria-hidden />Talk to assistant</Link>
           </div>
@@ -241,7 +242,7 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
 
         {/* Fees collected */}
         <section className={`${card} flex flex-col xl:col-span-3`}>
-          <CardHead title="Fees collected" sub="Billed vs collected · 6 months" href="/billing" />
+          <CardHead title="Fees collected" sub="Last 6 months" href="/billing" />
           <p className="mt-4 text-[28px] font-semibold leading-none tracking-tight tabular-nums">{money(paid)}</p>
           <p className={`mt-1.5 text-xs ${meta}`}>collected · <span className="font-medium text-[#111214]">{money(unpaid.reduce((x, i) => x + i.amount, 0))}</span> open · <span className="font-medium text-[#111214]">{collected}%</span> rate</p>
           <div className="mt-4 flex items-end gap-2" role="img" aria-label={byMonth.map((x) => `${x.label}: ${money(x.paid)} collected of ${money(x.billed)}`).join(", ")}>
@@ -262,7 +263,7 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
             <span className="bg-[#e0483e]" style={{ width: `${billed ? (overdueAmt / billed) * 100 : 0}%` }} />
           </div>
           <div className={`mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] ${meta}`}>
-            <span><span aria-hidden className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-[#111214] align-middle" />Paid</span>
+            <span><span aria-hidden className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-[#111214] align-middle" />Paid {money(paid)}</span>
             <span><span aria-hidden className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-[#e2c43f] align-middle" />Due {money(dueAmt)}</span>
             <span><span aria-hidden className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-[#e0483e] align-middle" />Overdue {money(overdueAmt)}</span>
           </div>
@@ -276,10 +277,7 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
           </div>
           <div className="relative mt-5 h-[150px] overflow-hidden">
             <div aria-hidden className="absolute bottom-6 left-0 right-0 border-t border-dashed border-[#d6d6da]" />
-            <div aria-hidden className="absolute bottom-6 top-6 w-px bg-[#111214]" style={{ left: `${nowPct}%` }} />
-            <span className="absolute top-0 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#d9f56b] px-2 py-0.5 text-[11px] font-semibold text-[#111214]" style={{ left: `max(28px, ${nowPct}%)` }}>
-              Now {now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
-            </span>
+            <NowMarker initialPct={nowPct} initialLabel={now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })} />
             {week.map((w, i) => {
               const idx = days.indexOf(w.date);
               return (
@@ -315,14 +313,14 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
             {priorities.map((t, i) => {
               const done = t.state === "done";
               return (
-                <li key={t.id} className="flex items-center gap-3 py-3">
+                <li key={t.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 sm:flex-nowrap">
                   <span aria-hidden className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border ${done ? "border-[#111214] bg-[#111214] text-white" : "border-[#c9cad0]"}`}>{done && <Check size={12} strokeWidth={3} />}</span>
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 basis-[calc(100%-2rem)] sm:basis-auto">
                     <p className={`truncate text-sm font-medium ${done ? "text-[#6b6e74] line-through" : ""}`}>{t.text}</p>
                     <p className={`truncate text-xs ${meta}`}>{t.caseTitle} · {done ? "done" : `due ${fmtDate(t.due)}`}</p>
                   </div>
-                  {done ? <StatusPill tone="green">Done</StatusPill> : t.state === "overdue" ? <StatusPill tone="red">Overdue</StatusPill> : t.state === "soon" ? <StatusPill tone="orange">Due soon</StatusPill> : <StatusPill tone="blue">Upcoming</StatusPill>}
-                  <Link href={`/cases/${t.caseId}`} className={`${i === 1 ? pillBlack : pillGrey} h-8 px-3.5 text-xs`} aria-label={`Open ${t.text}`}>Open</Link>
+                  <div className="ml-8 flex items-center gap-2 sm:ml-0">{done ? <StatusPill tone="green">Done</StatusPill> : t.state === "overdue" ? <StatusPill tone="red">Overdue</StatusPill> : t.state === "soon" ? <StatusPill tone="orange">Due soon</StatusPill> : <StatusPill tone="blue">Upcoming</StatusPill>}
+                  <Link href={`/cases/${t.caseId}`} className={`${i === 1 ? pillBlack : pillGrey} h-8 px-3.5 text-xs`} aria-label={`Open ${t.text}`}>Open</Link></div>
                 </li>
               );
             })}

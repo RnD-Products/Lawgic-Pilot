@@ -35,12 +35,12 @@ export function Tabs<T extends string>({ tabs, value, onChange, label, className
   return (
     <>
       <div className={`${className} flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3 xl:flex-nowrap`}>
-      <div className="no-scrollbar -mx-1 flex min-w-0 max-w-full items-center gap-0.5 overflow-x-auto px-1" role="tablist" aria-label={label}>
+      <div className="no-scrollbar -mx-1 flex min-w-0 max-w-full items-center gap-0.5 overflow-x-auto px-1 md:flex-wrap md:overflow-visible" role="tablist" aria-label={label}>
         {tabs.map((t, i) => (
           <button key={t} ref={(el) => { refs.current[i] = el; }} type="button" role="tab" id={`${id}-tab-${i}`} aria-selected={i === active}
             aria-controls={`${id}-panel`} tabIndex={i === active ? 0 : -1} onClick={() => onChange(t)} onKeyDown={(e) => onKey(e, i)}
             data-active={i === active || undefined} className={`group/tab inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-sm transition ${i === active ? "bg-ink font-medium text-white" : "text-slate-500 hover:text-ink"}`}>
-            {(() => { const I = icons?.[t] as LucideIcon | undefined; return I ? <I size={16} strokeWidth={1.75} aria-hidden className="shrink-0" /> : null; })()}{t}{extra?.(t)}
+            {(() => { const I = icons?.[t] as LucideIcon | undefined; return I ? <I size={16} strokeWidth={1.75} aria-hidden className="hidden shrink-0 2xl:block" /> : null; })()}{t}{extra?.(t)}
           </button>
         ))}
       </div>
