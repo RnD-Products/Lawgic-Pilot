@@ -12,3 +12,4 @@ screenshots
 next-env.d.ts
 src/generated
 .vercel
+_export
