@@ -49,26 +49,26 @@ export default function CaseTabs({ c, links, team, currentUserId, role, preview 
 
   return (
     <>
+      <SummaryHeader icon={Briefcase} title={c.title}
+      action={<>
+        {can(role, "share.manage") && <button type="button" onClick={() => setTab("Client portal")} className={btn.secondary}><Share2 size={16} aria-hidden />Share with client</button>}
+        {can(role, "recordings.manage") && <Link href={`/recorder?case=${c.id}`} className={btn.primary}><Plus size={16} aria-hidden />Record meeting</Link>}
+        <CaseActions c={c} team={team} role={role} />
+      </>}
+      status={<><Badge tone={c.status === "Active" ? "green" : c.status === "On hold" ? "amber" : "slate"} dot>{c.status}</Badge><Badge tone={stageTone(c.stage)} dot>{c.stage}</Badge>{c.outcome && <Badge tone="green">{c.outcome}</Badge>}</>}
+      description={<>{c.area} · Client: <span className="font-medium text-ink">{c.client}</span></>}
+      meta={[c.number && c.number !== "—" ? `No. ${c.number}` : "", c.court, c.judge && `Judge ${c.judge}`, `Lead: ${c.lead}`, `Opened ${fmtDate(c.opened)}`].filter(Boolean) as string[]}
+      tiles={<>
+        <StatTile label="Next date" value={c.nextDate ? fmtDate(c.nextDate).replace(/, \d{4}$/, "") : "—"} hint={c.nextEvent ?? "Nothing scheduled"} />
+        <StatTile label="Open tasks" value={c.tasks.filter((t) => !t.done).length} hint={`${c.tasks.filter((t) => t.done).length} done`} />
+        <StatTile label="Hours" value={c.hours} hint={`${daysSince(c.opened)} days open`} />
+        <StatTile label="Billed" value={money(c.billed)} hint={`${money(c.paid)} paid`} hintTone={c.paid >= c.billed && c.billed > 0 ? "up" : undefined} />
+      </>} />
       <h1 className="sr-only">{c.title}</h1>
       <Tabs tabs={tabs} value={tab} onChange={setTab} label="Case sections" icons={ICONS}
         extra={(t) => t === "Overview" ? (drafts > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-muted px-1.5 text-[11px] font-semibold text-slate-700">{drafts}<span className="sr-only"> client updates to approve</span></span>)
           : t === "Documents" ? <Count n={c.docs.length} /> : t === "Meetings" ? <Count n={c.meetings.length} /> : t === "Hearings" ? <Count n={c.hearings.length} />
           : t === "Tasks" ? <Count n={c.tasks.filter((x) => !x.done).length} /> : t === "Billing" ? <Count n={c.invoices.length} /> : null}>
-      <SummaryHeader icon={Briefcase} title={c.title}
-        action={<>
-          {can(role, "share.manage") && <button type="button" onClick={() => setTab("Client portal")} className={btn.secondary}><Share2 size={16} aria-hidden />Share with client</button>}
-          {can(role, "recordings.manage") && <Link href={`/recorder?case=${c.id}`} className={btn.primary}><Plus size={16} aria-hidden />Record meeting</Link>}
-          <CaseActions c={c} team={team} role={role} />
-        </>}
-        status={<><Badge tone={c.status === "Active" ? "green" : c.status === "On hold" ? "amber" : "slate"} dot>{c.status}</Badge><Badge tone={stageTone(c.stage)} dot>{c.stage}</Badge>{c.outcome && <Badge tone="green">{c.outcome}</Badge>}</>}
-        description={<>{c.area} · Client: <span className="font-medium text-ink">{c.client}</span></>}
-        meta={[c.number && c.number !== "—" ? `No. ${c.number}` : "", c.court, c.judge && `Judge ${c.judge}`, `Lead: ${c.lead}`, `Opened ${fmtDate(c.opened)}`].filter(Boolean) as string[]}
-        tiles={<>
-          <StatTile label="Next date" value={c.nextDate ? fmtDate(c.nextDate).replace(/, \d{4}$/, "") : "—"} hint={c.nextEvent ?? "Nothing scheduled"} />
-          <StatTile label="Open tasks" value={c.tasks.filter((t) => !t.done).length} hint={`${c.tasks.filter((t) => t.done).length} done`} />
-          <StatTile label="Hours" value={c.hours} hint={`${daysSince(c.opened)} days open`} />
-          <StatTile label="Billed" value={money(c.billed)} hint={`${money(c.paid)} paid`} hintTone={c.paid >= c.billed && c.billed > 0 ? "up" : undefined} />
-        </>} />
 
         {tab === "Overview" && <Overview c={c} />}
         {tab === "AI insights" && (

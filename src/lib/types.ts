@@ -14,7 +14,7 @@ export type UpdateView = { id: string; date: string; text: string; shared: boole
 export type InvoiceStatusLabel = "Paid" | "Due" | "Overdue" | "Draft" | "Void";
 export type InvoiceView = {
   id: string; number: string; caseId: string; caseTitle: string; client: string; description?: string;
-  amount: number; status: InvoiceStatusLabel; due?: string; account: "Operating" | "Trust"; provider?: string;
+  amount: number; status: InvoiceStatusLabel; due?: string; account: "Operating" | "Trust"; provider?: string; issued?: string; paidOn?: string;
 };
 export type ShareLinkView = { id: string; token: string; sections: string[]; hasPin: boolean; expiresAt: string; revoked: boolean; expired: boolean; createdAt: string };
 

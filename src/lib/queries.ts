@@ -22,7 +22,7 @@ type InvoiceRow = Prisma.InvoiceGetPayload<{ include: { client: true; case: { se
 export const toInvoiceView = (i: InvoiceRow): InvoiceView => ({
   id: i.id, number: i.number, caseId: i.caseId, caseTitle: i.case.title, client: i.client.name, description: i.description ?? undefined,
   amount: i.amountCents / 100, status: invoiceStatus(i), due: day(i.dueAt), account: i.account === "TRUST" ? "Trust" : "Operating",
-  provider: i.provider ?? undefined,
+  provider: i.provider ?? undefined, issued: day(i.createdAt), paidOn: day(i.paidAt),
 });
 
 const caseInclude = {

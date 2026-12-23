@@ -70,7 +70,7 @@ export const isActive = (path: string, href: string) => path === href || (href !
 
 /** Title and breadcrumb for the top bar, from the URL. */
 export function pageTitle(path: string): { title: string; crumbs: { label: string; href?: string }[] } {
-  if (/^\/cases\/[^/]+/.test(path)) return { title: "Case details", crumbs: [{ label: "Cases", href: "/cases" }, { label: "Case details" }] };
+  if (/^\/cases\/[^/]+/.test(path)) return { title: "Case", crumbs: [{ label: "Cases", href: "/cases" }, { label: "Case" }] };
   if (path.startsWith("/settings/")) {
     const sub = { "/settings/jurisdiction": "Jurisdictions & language", "/settings/security": "Security & audit log", "/settings/developers": "Integrations & API", "/settings/team": "Team & roles", "/settings/account": "My account" }[path] ?? "Settings";
     return { title: sub, crumbs: [{ label: "Settings", href: "/settings" }, { label: sub }] };

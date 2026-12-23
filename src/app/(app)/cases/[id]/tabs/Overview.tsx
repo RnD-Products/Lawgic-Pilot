@@ -2,7 +2,7 @@
 import { useState, useTransition } from "react";
 import type { CaseView } from "@/lib/types";
 import { Check, Milestone, MessageSquareText, History, FileText, Mic, Gavel, Receipt, FolderOpen, type LucideIcon } from "lucide-react";
-import { stagesFor, fmtDate, money } from "@/lib/format";
+import { stagesFor, fmtDate, money, today } from "@/lib/format";
 import { approveClientUpdate, updateStage } from "@/app/actions/cases";
 import { Card, Badge, SectionTitle, EmptyState, StatusMessage, btn, field, type Msg } from "@/components/ui";
 
@@ -76,8 +76,9 @@ function Activity({ c }: { c: CaseView }) {
     ...c.meetings.map((m) => ({ key: "m" + m.id, date: m.date, icon: Mic, text: "Meeting recorded: " + m.title, detail: m.duration + (m.state === "APPROVED" ? " · summary approved" : " · summary waiting for review") })),
     ...c.hearings.map((h) => ({ key: "h" + h.id, date: h.date, icon: Gavel, text: "Hearing: " + h.title, detail: h.outcome })),
     ...c.updates.filter((u) => u.approved).map((u) => ({ key: "u" + u.id, date: u.date, icon: MessageSquareText, text: u.shared ? "Update shared with the client" : "Internal update approved", detail: clip(u.text) })),
-    ...c.invoices.filter((i) => i.status !== "Draft").map((i) => ({ key: "i" + i.id, date: i.due ?? c.opened, icon: Receipt, text: `Invoice ${i.number}: ${i.status === "Paid" ? "paid" : i.status === "Void" ? "voided" : i.status.toLowerCase()}`, detail: money(i.amount) })),
-  ].filter((e) => e.date).sort((a, b) => b.date.localeCompare(a.date));
+    ...c.invoices.filter((i) => i.status !== "Draft").map((i) => ({ key: "i" + i.id, date: i.issued ?? c.opened, icon: Receipt, text: `Invoice ${i.number} sent`, detail: money(i.amount) })),
+    ...c.invoices.filter((i) => i.paidOn).map((i) => ({ key: "p" + i.id, date: i.paidOn as string, icon: Receipt, text: `Invoice ${i.number} paid`, detail: money(i.amount) })),
+  ].filter((e) => e.date && e.date.slice(0, 10) <= today()).sort((a, b) => b.date.localeCompare(a.date));
   const shown = all ? events : events.slice(0, 8);
   return (
     <Card>

@@ -192,3 +192,6 @@ main:has([data-palette="green"]) .track-hatch { background-image: repeating-line
 
 
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Phone dashboard: secondary cards wait behind "Show more" (see components/PhoneMore.tsx). */
+@media (max-width: 767px) { [data-more="closed"] > .phone-extra { display: none; } }

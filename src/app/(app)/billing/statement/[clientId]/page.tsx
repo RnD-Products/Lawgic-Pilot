@@ -42,7 +42,7 @@ async function Statement({ params }: { params: Promise<{ clientId: string }> }) 
           <div><dt className="text-xs text-slate-500">Balance due</dt><dd className={`mt-1 text-xl font-semibold tabular-nums ${owed > 0 ? "text-ink" : "text-emerald-700"}`}>{money(owed)}</dd></div>
         </dl>
         {rows.length === 0 ? <p className="py-10 text-center text-sm text-slate-500">No invoices have been sent to this client yet.</p> : (
-          <div className={`${table.wrap} mt-2`}>
+          <div className={`${table.wrap} mt-2`} tabIndex={0} role="region" aria-label="Invoices on this statement">
             <table className={`${table.table} min-w-[600px]`}>
               <thead className={table.head}><tr>{["Invoice", "Case", "Issued", "Due", "Status", "Amount"].map((h) => <th key={h} className={`${table.th} ${h === "Amount" ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
               <tbody className={table.body}>
