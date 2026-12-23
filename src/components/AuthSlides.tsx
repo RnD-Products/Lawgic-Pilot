@@ -19,11 +19,11 @@ export default function AuthSlides() {
   return (
     <div className="max-w-xl text-white">
       <h2 key={s.title} className="!font-sans text-[30px] font-semibold leading-tight tracking-tight text-balance xl:text-[34px]">{s.title}</h2>
-      <p className="mt-3 max-w-md text-[15px] leading-relaxed text-white/90">{s.text}</p>
+      <p className="mt-3 max-w-md text-[15px] leading-relaxed text-white/75">{s.text}</p>
       <div className="mt-6 flex gap-1.5">
         {SLIDES.map((x, n) => (
           <button key={x.title} type="button" tabIndex={-1} onClick={() => setI(n)}
-            className={`h-1.5 rounded-full transition-all ${n === i ? "w-6 bg-white" : "w-1.5 bg-white/45"}`} />
+            className={`h-1.5 rounded-full transition-all ${n === i ? "w-6 bg-[#40ce82]" : "w-1.5 bg-white/35"}`} />
         ))}
       </div>
     </div>

@@ -18,7 +18,7 @@ export default function AuthShell({ children, wide = false, footer }: { children
           <Link href="/login" className="relative w-fit text-[17px] font-semibold tracking-tight">Lawgic Pilot</Link>
           <div className={`relative mx-auto my-auto w-full py-10 ${wide ? "max-w-2xl" : "max-w-[340px]"}`}>
             {!wide && (
-              <span className="mx-auto mb-5 grid h-12 w-12 place-items-center rounded-2xl bg-[#3a8530] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">
+              <span className="mx-auto mb-5 grid h-12 w-12 place-items-center rounded-2xl bg-[#40ce82] text-[#0c2426] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]">
                 <Scale size={22} aria-hidden />
               </span>
             )}
@@ -28,8 +28,8 @@ export default function AuthShell({ children, wide = false, footer }: { children
         </main>
 
         {/* Product side */}
-        <aside aria-hidden className="sticky top-0 m-2 hidden h-[calc(100vh-1rem)] overflow-hidden rounded-[22px] bg-[#3a8530] lg:block">
-          <div className="absolute inset-0 opacity-25 mix-blend-overlay [background-image:url('data:image/svg+xml;utf8,<svg_xmlns=%22http://www.w3.org/2000/svg%22_width=%22160%22_height=%22160%22><filter_id=%22n%22><feTurbulence_type=%22fractalNoise%22_baseFrequency=%220.9%22_numOctaves=%222%22/></filter><rect_width=%22100%25%22_height=%22100%25%22_filter=%22url(%23n)%22/></svg>')]" />
+        <aside aria-hidden className="sticky top-0 m-2 hidden h-[calc(100vh-1rem)] overflow-hidden rounded-[22px] bg-[#0c2426] lg:block">
+          <div className="absolute inset-0 opacity-[0.12] mix-blend-overlay [background-image:url('data:image/svg+xml;utf8,<svg_xmlns=%22http://www.w3.org/2000/svg%22_width=%22160%22_height=%22160%22><filter_id=%22n%22><feTurbulence_type=%22fractalNoise%22_baseFrequency=%220.9%22_numOctaves=%222%22/></filter><rect_width=%22100%25%22_height=%22100%25%22_filter=%22url(%23n)%22/></svg>')]" />
           <div className="relative px-10 pt-12 xl:px-12">
             <AuthSlides />
           </div>
