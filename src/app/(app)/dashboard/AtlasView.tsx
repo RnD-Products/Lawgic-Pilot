@@ -311,7 +311,7 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
         <section className={`${card} xl:col-span-7`}>
           <div className="mb-2 flex items-start justify-between gap-3">
             <div><h2>Today&apos;s priorities</h2><p className={`text-sm ${meta}`}>{doneTasks.length} done · {openTasks.length} open across active cases</p></div>
-            <Link href="/cases" className={pillGrey}>See all</Link>
+            <Link href="/tasks" className={pillGrey}>See all</Link>
           </div>
           <ul className="divide-y divide-[#efeff1]">
             {priorities.map((t) => {
@@ -382,9 +382,9 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
         <section className="phone-extra grid grid-cols-2 gap-5 md:grid-cols-4 xl:col-span-12">
           {[
             { icon: Briefcase, label: "Total cases", value: cases.length, href: "/cases" },
-            { icon: ListChecks, label: "Open tasks", value: openTasks.length, href: "/cases" },
+            { icon: ListChecks, label: "Open tasks", value: openTasks.length, href: "/tasks" },
             { icon: Gavel, label: `Court dates · ${when}`, value: dates.length, href: "/hearings" },
-            { icon: Users, label: "Team members", value: team.length, href: "/settings" },
+            { icon: Users, label: "Team members", value: team.length, href: "/settings/team" },
           ].map((s) => (
             <Link key={s.label} href={s.href} className={`${card} flex items-center gap-4 !p-5 transition hover:bg-[#f9f9fa]`}>
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#f1f1f3]"><s.icon size={17} aria-hidden /></span>
