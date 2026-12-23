@@ -94,7 +94,7 @@ export function Stat({ label, value, hint, icon: Icon, tone }: { label: string; 
 export function StatTile({ label, value, hint, hintTone, onCanvas }: { label: string; value: React.ReactNode; hint?: React.ReactNode; hintTone?: "up" | "down" | "warn"; onCanvas?: boolean }) {
   const hc = hintTone === "up" ? "text-emerald-700" : hintTone === "down" || hintTone === "warn" ? "text-rose-600" : "text-slate-500";
   return (
-    <div className={`min-w-0 ${onCanvas ? "rounded-2xl bg-surface px-4 py-3.5" : "border-l border-[#0c2426]/8 py-1 pl-4 first:border-l-0 first:pl-0"}`}>
+    <div className={`min-w-0 ${onCanvas ? "rounded-2xl bg-surface px-4 py-3.5" : "border-l border-[#0c2426]/8 py-1 pl-4 first:border-l-0 first:pl-0 max-md:odd:border-l-0 max-md:odd:pl-0"}`}>
       <p className="text-xs text-slate-500">{label}</p>
       <p className="mt-1.5 text-2xl font-semibold leading-none tracking-tight tabular-nums">{value}</p>
       {hint && <p className={`mt-1.5 truncate text-xs ${hc}`} title={typeof hint === "string" ? hint : undefined}>{hint}</p>}

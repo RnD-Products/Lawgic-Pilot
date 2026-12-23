@@ -200,12 +200,12 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
             <Link href="/billing" className={`text-sm ${meta} hover:text-[#111214] hover:underline`}>View all</Link>
           </div>
           {attention ? (
-            <div className="border-l-2 border-[#e0483e] pl-4">
+            <div className="rounded-2xl bg-[#f6f6f7] p-4">
               <div className="flex items-center gap-3">
-                <span aria-hidden className="grid h-10 w-10 place-items-center rounded-full bg-[#fdecea] text-[#b3261e]"><Receipt size={18} /></span>
+                <span aria-hidden className="grid h-10 w-10 place-items-center rounded-xl bg-[#fdefc4] text-[#7a5a00]"><Receipt size={18} /></span>
                 <div className="min-w-0"><p className="truncate font-semibold">Overdue invoice · {attention.client}</p><p className={`truncate text-xs ${meta}`}>{money(attention.amount)} · {attention.number} · due {fmtDate(attention.due)}</p></div>
               </div>
-              <p className="mt-3 flex items-center gap-2 text-xs text-[#3a3d42]"><Clock size={13} aria-hidden />{daysLate} day{daysLate === 1 ? "" : "s"} past due · {attention.caseTitle}</p>
+              <p className="mt-3 flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs text-[#3a3d42]"><Clock size={13} aria-hidden />{daysLate} day{daysLate === 1 ? "" : "s"} past due · {attention.caseTitle}</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <Link href="/billing" className={`${pillBlack} justify-center`}>Open billing</Link>
                 <Link href={`/cases/${attention.caseId}`} className={`${pillOutline} justify-center`}>View case</Link>
@@ -291,7 +291,7 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
             </div>
           </div>
           {next && (
-            <Link href={`/cases/${next.caseId}`} className="mt-4 flex items-center gap-3 border-t border-[#ececee] pt-4 transition hover:text-[#0c2426]">
+            <Link href={`/cases/${next.caseId}`} className="mt-4 flex items-center gap-3 rounded-2xl bg-[#f6f6f7] p-3 transition hover:bg-[#efeff1]">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-600 text-center text-white leading-tight">
                 <span><span className="block text-[9px] uppercase">{new Date(next.date + "T00:00:00").toLocaleDateString("en-US", { month: "short" })}</span><span className="text-sm font-semibold">{Number(next.date.slice(8))}</span></span>
               </span>

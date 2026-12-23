@@ -39,7 +39,7 @@ async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
             </p>
           </div>
         </div>
-        <div className="mt-5 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        <div className="mt-5 grid grid-cols-2 gap-2.5 md:grid-cols-4">
           <StatTile label="Cases" value={c.cases.length} hint={`${c.cases.filter((x) => x.status === "ACTIVE").length} active`} />
           <StatTile label="Owed" value={money(owed)} hint={owed ? "Sent, not yet paid" : "Nothing outstanding"} hintTone={owed ? "warn" : undefined} />
           <StatTile label="Paid" value={money(c.invoices.filter((i) => i.status === "PAID").reduce((s, i) => s + i.amountCents / 100, 0))} hint="All time" />
