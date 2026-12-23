@@ -16,7 +16,8 @@ async function BillingPage({ searchParams }: { searchParams: Promise<{ view?: st
   const user = await requirePermission("billing.view");
   const { view = "All", all } = await searchParams;
   const PAGE = 12;
-  const invoices = await listInvoices(caseScope(user));
+  const [invoices, trustSum] = await Promise.all([listInvoices(caseScope(user)), db.trustEntry.aggregate({ where: { firmId: user.firm.id }, _sum: { amountCents: true } })]);
+  const trustHeld = trustSum._sum.amountCents ?? 0;
   const due = invoices.filter((i) => i.status === "Due" || i.status === "Overdue");
   const overdue = invoices.filter((i) => i.status === "Overdue");
   const paid = invoices.filter((i) => i.status === "Paid");
@@ -39,7 +40,7 @@ async function BillingPage({ searchParams }: { searchParams: Promise<{ view?: st
         <Stat icon={Wallet} label="Outstanding" value={money(due.reduce((s, i) => s + i.amount, 0))} hint={`${due.length} unpaid invoice${due.length === 1 ? "" : "s"}`} />
         <Stat icon={AlertCircle} label="Overdue" value={money(overdue.reduce((s, i) => s + i.amount, 0))} hint={`${overdue.length} past due`} tone={overdue.length ? "warn" : undefined} />
         <Stat icon={Receipt} label="Collected (all time)" value={money(paid.reduce((s, i) => s + i.amount, 0))} hint={`${paid.length} paid invoices`} />
-        <Stat icon={Landmark} label="Paid into trust" value={money(paid.filter((i) => i.account === "Trust").reduce((s, i) => s + i.amount, 0))} hint="Fees never taken from trust" />
+        <Stat icon={Landmark} label="Held in trust" value={money(trustHeld / 100)} hint="Client money, kept apart from fees" />
       </div>
       <Card className="mt-6 p-0">
         <div className="px-6 py-5">

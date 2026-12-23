@@ -7,8 +7,9 @@ export type MeetingView = {
   summary: string; keyFacts: string[]; actionItems: string[]; clientUpdateDraft: string;
   state: "DRAFT" | "APPROVED"; summarySource: string; transcriptSource: string; hasAudio: boolean;
 };
+export type EventView = { id: string; title: string; date: string; kind: string };
 export type HearingView = { id: string; date: string; title: string; court: string; outcome?: string; summary?: string; nextDate?: string; courtAsks: string[]; source?: string };
-export type TaskView = { id: string; text: string; due?: string; done: boolean; owner: string; source?: string };
+export type TaskView = { id: string; text: string; due?: string; done: boolean; owner: string; ownerId?: string; source?: string };
 export type UpdateView = { id: string; date: string; text: string; shared: boolean; approved: boolean };
 export type InvoiceStatusLabel = "Paid" | "Due" | "Overdue" | "Draft" | "Void";
 export type InvoiceView = {
@@ -22,7 +23,7 @@ export type CaseView = {
   court: string; judge: string; stage: CaseStage | string; opened: string; nextDate?: string; nextEvent?: string;
   lead: string; leadId: string | null; memberIds: string[]; status: "Active" | "On hold" | "Closed"; outcome?: string;
   billed: number; paid: number; hours: number;
-  docs: DocView[]; meetings: MeetingView[]; hearings: HearingView[];
+  docs: DocView[]; meetings: MeetingView[]; hearings: HearingView[]; events: EventView[];
   updates: UpdateView[]; tasks: TaskView[]; invoices: InvoiceView[];
 };
 

@@ -11,7 +11,8 @@ import { fmtDate, money, daysSince } from "@/lib/format";
 import { Badge, Tabs, SummaryHeader, StatTile, stageTone, btn } from "@/components/ui";
 import Overview from "./tabs/Overview";
 import Documents from "./tabs/Documents";
-import { Meetings, Hearings } from "./tabs/Records";
+import { Meetings } from "./tabs/Records";
+import { Hearings } from "./tabs/Hearings";
 import Tasks from "./tabs/Tasks";
 import Billing from "./tabs/Billing";
 import ShareBuilder from "./tabs/ShareBuilder";
@@ -85,7 +86,7 @@ export default function CaseTabs({ c, links, team, currentUserId, role, preview 
         )}
         {tab === "Documents" && <Documents c={c} />}
         {tab === "Meetings" && <Meetings c={c} />}
-        {tab === "Hearings" && <Hearings c={c} />}
+        {tab === "Hearings" && <Hearings c={c} canEdit={can(role, "cases.edit")} />}
         {tab === "Tasks" && <Tasks c={c} team={team} currentUserId={currentUserId} />}
         {tab === "Billing" && <Billing c={c} />}
         {tab === "Client portal" && <ShareBuilder c={c} links={links} />}

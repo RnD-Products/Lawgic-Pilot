@@ -76,6 +76,7 @@ export function pageTitle(path: string): { title: string; crumbs: { label: strin
     return { title: sub, crumbs: [{ label: "Settings", href: "/settings" }, { label: sub }] };
   }
   if (path === "/admin" || path.startsWith("/admin/")) return { title: "Platform admin", crumbs: [{ label: "Platform admin" }] };
+  if (path === "/deleted") return { title: "Recently deleted", crumbs: [{ label: "Documents", href: "/documents" }, { label: "Recently deleted" }] };
   if (path === "/no-access") return { title: "No access", crumbs: [{ label: "No access" }] };
   if (/^\/recordings\/[^/]+/.test(path)) return { title: "Recording", crumbs: [{ label: "Recordings", href: "/recordings" }, { label: "Recording" }] };
   if (/^\/clients\/[^/]+/.test(path)) return { title: "Client", crumbs: [{ label: "Clients", href: "/clients" }, { label: "Client" }] };

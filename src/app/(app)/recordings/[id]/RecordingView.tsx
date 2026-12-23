@@ -126,7 +126,7 @@ export default function RecordingView({ r }: { r: RecordingData }) {
       </div>
 
       {ask === "delete" && <ConfirmDialog danger title="Delete this recording?" confirmLabel="Delete recording" onClose={() => setAsk(null)}
-        body={<>The audio, transcript and summary for &ldquo;{title}&rdquo; are removed for everyone in your firm. Tasks already created from it stay. This can&apos;t be undone.</>}
+        body={<>The audio, transcript and summary for &ldquo;{title}&rdquo; are removed for everyone in your firm. Tasks already created from it stay. You can restore it from Recently deleted for 30 days.</>}
         onConfirm={async () => { const res = await deleteMeeting(r.id); if (res.ok) { toast("Recording deleted"); router.push("/recordings"); } return res; }} />}
       {ask === "approve" && <ConfirmDialog title="Approve this summary?" confirmLabel="Approve and file" onClose={() => setAsk(null)}
         body={`${r.actionItems.length} action item${r.actionItems.length === 1 ? "" : "s"} become tasks on the case, and a client update is drafted for you to review before anything is shared.`}

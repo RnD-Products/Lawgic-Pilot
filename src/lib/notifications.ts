@@ -16,7 +16,7 @@ export async function notificationsFor(user: CurrentUser): Promise<Note[]> {
   const [events, tasks, drafts, invoices, updates, paid, msgs] = await Promise.all([
     db.calendarEvent.findMany({ where: { kind: "hearing", case: scope, startAt: { gte: new Date(t0 + "T00:00:00"), lte: new Date(soon + "T23:59:59") } }, include: { case: { select: { id: true, title: true } } }, orderBy: { startAt: "asc" } }),
     db.task.findMany({ where: { done: false, case: scope, dueAt: { lt: new Date(t0 + "T00:00:00") } }, include: { case: { select: { id: true, title: true } } }, orderBy: { dueAt: "asc" }, take: 20 }),
-    !rec ? none : db.meeting.findMany({ where: { state: "DRAFT", case: scope }, include: { case: { select: { title: true } } }, orderBy: { createdAt: "desc" }, take: 10 }),
+    !rec ? none : db.meeting.findMany({ where: { state: "DRAFT", deletedAt: null, case: scope }, include: { case: { select: { title: true } } }, orderBy: { createdAt: "desc" }, take: 10 }),
     !money$ ? none : db.invoice.findMany({ where: { firmId, ...("OR" in scope ? { case: scope } : {}), status: { in: ["SENT", "OVERDUE"] }, dueAt: { lt: new Date(t0 + "T00:00:00") } }, include: { client: true }, take: 10 }),
     !share ? none : db.clientUpdate.findMany({ where: { state: "DRAFT", case: scope }, include: { case: { select: { id: true, title: true } } }, take: 10 }),
     !money$ ? none : db.invoice.findMany({ where: { firmId, ...("OR" in scope ? { case: scope } : {}), status: "PAID", paidAt: { gte: weekAgo } }, include: { client: true }, orderBy: { paidAt: "desc" }, take: 5 }),

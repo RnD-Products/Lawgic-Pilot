@@ -34,8 +34,8 @@ async function Results({ q }: { q: string }) {
   const [cases, clients, docs, meetings, invoices, tasks] = await Promise.all([
     db.case.findMany({ where: scope, include: { client: true } }),
     db.client.findMany({ where: { firmId, ...(restricted ? { cases: { some: scope } } : {}) }, include: { cases: { select: { id: true } } } }),
-    db.document.findMany({ where: { case: scope }, include: { case: { select: { id: true, title: true } } } }),
-    can(user.role, "recordings.view") ? db.meeting.findMany({ where: { case: scope }, include: { case: { select: { title: true } } } }) : Promise.resolve([]),
+    db.document.findMany({ where: { deletedAt: null, case: scope }, include: { case: { select: { id: true, title: true } } } }),
+    can(user.role, "recordings.view") ? db.meeting.findMany({ where: { deletedAt: null, case: scope }, include: { case: { select: { title: true } } } }) : Promise.resolve([]),
     can(user.role, "billing.view") ? db.invoice.findMany({ where: { firmId, ...(restricted ? { case: scope } : {}) }, include: { client: true, case: { select: { title: true } } } }) : Promise.resolve([]),
     db.task.findMany({ where: { case: scope }, include: { case: { select: { id: true, title: true } } } }),
   ]);

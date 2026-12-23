@@ -6,14 +6,16 @@ import { isoDay, today, daysFromToday } from "@/lib/format";
 import { Card, PageHeader, SectionTitle, EmptyState, StatTile } from "@/components/ui";
 import { PageSkeleton } from "@/components/Skeleton";
 import { FilterTabs, SearchBox, qs } from "@/components/ListControls";
+import { can } from "@/lib/permissions";
 import TaskList, { type TaskRow } from "./TaskList";
 
 async function TasksPage({ searchParams }: { searchParams: Promise<{ q?: string; view?: string }> }) {
   const user = await requireUser();
   const { q = "", view = "mine" } = await searchParams;
+  const team = await db.user.findMany({ where: { firmId: user.firm.id, active: true }, select: { id: true, name: true }, orderBy: { name: "asc" } });
   const tasks = await db.task.findMany({ where: { case: caseScope(user) }, include: { owner: true, case: { select: { id: true, title: true } } }, orderBy: [{ done: "asc" }, { dueAt: "asc" }] });
   const t0 = today(), wk = daysFromToday(7);
-  const rows: TaskRow[] = tasks.map((t) => ({ id: t.id, text: t.text, due: t.dueAt ? isoDay(t.dueAt) : undefined, done: t.done, owner: t.owner?.name ?? "Unassigned", mine: t.ownerId === user.id, caseId: t.case.id, caseTitle: t.case.title, source: t.source ?? undefined }));
+  const rows: TaskRow[] = tasks.map((t) => ({ id: t.id, text: t.text, due: t.dueAt ? isoDay(t.dueAt) : undefined, done: t.done, owner: t.owner?.name ?? "Unassigned", ownerId: t.ownerId ?? undefined, mine: t.ownerId === user.id, caseId: t.case.id, caseTitle: t.case.title, source: t.source ?? undefined }));
   const open = rows.filter((r) => !r.done);
   const overdue = open.filter((r) => r.due && r.due < t0);
   const filters: Record<string, (r: TaskRow) => boolean> = {
@@ -43,7 +45,7 @@ async function TasksPage({ searchParams }: { searchParams: Promise<{ q?: string;
               <SearchBox id="task-search" label="Search tasks" q={q} keep={view !== "mine" ? { view } : {}} clearHref={href(view)} />
             </div>} />
         </div>
-        {shown.length > 0 ? <TaskList rows={shown} /> : (
+        {shown.length > 0 ? <TaskList rows={shown} team={team} canEdit={can(user.role, "cases.edit")} /> : (
           <EmptyState compact icon={needle ? SearchX : ListChecks} title={needle ? "No tasks match" : empty} hint={needle ? `Nothing matches “${q}”.` : view === "overdue" ? "Nice work. Everything is on schedule." : "Approved meeting summaries and hearing updates add tasks here automatically."} />
         )}
       </Card>

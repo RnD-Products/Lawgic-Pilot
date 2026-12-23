@@ -21,7 +21,7 @@ export default function DocumentActions({ id, name, shared }: { id: string; name
         { label: "Delete", icon: Trash2, danger: true, onSelect: () => setAsk(true) },
       ]} />
       {ask && <ConfirmDialog danger title={`Delete ${name}?`} confirmLabel="Delete document" onClose={() => setAsk(false)}
-        body="The file is removed from the case and from any client share links. This can't be undone."
+        body="The file is removed from the case and from any client share links. You can restore it from Recently deleted for 30 days."
         onConfirm={async () => { const r = await deleteDocument(id); if (r.ok) { toast(r.message ?? "Deleted"); router.refresh(); return { ok: true }; } return { ok: false, error: r.error }; }} />}
     </>
   );

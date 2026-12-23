@@ -3,7 +3,8 @@ import { useRef, useState, useTransition } from "react";
 import type { CaseView, TeamMember } from "@/lib/types";
 import { fmtDate } from "@/lib/format";
 import { addTask, toggleTask } from "@/app/actions/cases";
-import { ListChecks, Plus, CheckCircle2, Circle } from "lucide-react";
+import { ListChecks, Plus, CheckCircle2, Circle, Pencil } from "lucide-react";
+import TaskEditDialog, { type EditableTask } from "@/components/TaskEditDialog";
 import { today } from "@/lib/format";
 import { Card, Badge, SectionTitle, EmptyState, btn, field } from "@/components/ui";
 
@@ -11,6 +12,7 @@ export default function Tasks({ c, team, currentUserId }: { c: CaseView; team: T
   const [pending, start] = useTransition();
   const [error, setError] = useState<string>();
   const form = useRef<HTMLFormElement>(null);
+  const [editing, setEditing] = useState<EditableTask>();
   const add = (fd: FormData) => start(async () => { const r = await addTask(c.id, fd); setError(r.ok ? undefined : r.error); if (r.ok) form.current?.reset(); });
   return (
     <Card>
@@ -22,6 +24,7 @@ export default function Tasks({ c, team, currentUserId }: { c: CaseView; team: T
         <button disabled={pending} className={btn.primary}><Plus size={15} aria-hidden />Add</button>
       </form>
       {error && <p className="mt-2 text-sm text-rose-600" role="alert">{error}</p>}
+      {editing && <TaskEditDialog task={editing} team={team} onClose={() => setEditing(undefined)} />}
       {c.tasks.length === 0 && <EmptyState compact icon={ListChecks} title="No tasks yet" hint="Add one above; action items from approved meetings land here too." />}
       <ul className="mt-3 divide-y divide-line">
         {c.tasks.map((t) => {
@@ -36,6 +39,7 @@ export default function Tasks({ c, team, currentUserId }: { c: CaseView; team: T
               {t.source && t.source !== "manual" && <Badge tone="violet">from {t.source}</Badge>}
               <span className="text-xs text-slate-500">{t.owner}</span>
               <Badge tone={late ? "red" : t.done ? "slate" : "blue"}>{fmtDate(t.due)}</Badge>
+              <button type="button" onClick={() => setEditing({ id: t.id, text: t.text, due: t.due, ownerId: t.ownerId })} aria-label={`Edit "${t.text}"`} className={btn.icon}><Pencil size={15} aria-hidden /></button>
             </li>
           );
         })}

@@ -10,15 +10,19 @@ import { invoiceDue } from "@/lib/clients";
 import { Card, Badge, SectionTitle, EmptyState, StatTile, stageTone, table } from "@/components/ui";
 import { Avatar } from "@/components/SidebarUser";
 import { PageSkeleton } from "@/components/Skeleton";
+import { can } from "@/lib/permissions";
+import TrustCard from "./TrustCard";
 
 async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
   const [{ id }, user] = await Promise.all([params, requireUser()]);
   const c = await db.client.findFirst({
     where: { id, firmId: user.firm.id, ...("OR" in caseScope(user) ? { cases: { some: caseScope(user) } } : {}) },
-    include: { cases: { where: caseScope(user), include: { meetings: { select: { id: true } }, shareLinks: true }, orderBy: { openedAt: "desc" } }, invoices: { include: { case: { select: { title: true } } }, orderBy: { createdAt: "desc" } } },
+    include: { cases: { where: caseScope(user), include: { meetings: { where: { deletedAt: null }, select: { id: true } }, shareLinks: true }, orderBy: { openedAt: "desc" } }, invoices: { include: { case: { select: { title: true } } }, orderBy: { createdAt: "desc" } } },
   });
   if (!c) notFound();
   const owed = invoiceDue(c.invoices);
+  const showTrust = can(user.role, "trust.view");
+  const trust = showTrust ? await db.trustEntry.findMany({ where: { firmId: user.firm.id, clientId: c.id }, orderBy: { createdAt: "desc" } }) : [];
   const links = c.cases.flatMap((x) => x.shareLinks.map((l) => ({ ...l, caseTitle: x.title, caseId: x.id }))).filter((l) => !l.revokedAt && l.expiresAt > new Date());
   return (
     <>
@@ -63,7 +67,10 @@ async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
           )}
           <Link href={`/recordings`} className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-accent-600 hover:underline"><Mic size={13} aria-hidden />All recordings</Link>
         </Card>
-        <Card className="p-0 lg:col-span-3">
+        {showTrust && <TrustCard clientId={c.id} canEdit={can(user.role, "billing.edit")}
+          rows={trust.map((t) => ({ id: t.id, date: isoDay(t.createdAt), amount: t.amountCents / 100, kind: t.kind, memo: t.memo ?? "" }))}
+          open={c.invoices.filter((i) => i.status === "SENT").map((i) => ({ id: i.id, number: i.number, amount: i.amountCents / 100 }))} />}
+        <Card className={`p-0 ${showTrust ? "lg:col-span-2" : "lg:col-span-3"}`}>
           <div className="px-6 pt-5"><SectionTitle icon={Receipt} title="Invoices" subtitle={`${c.invoices.length} total`} /></div>
           {c.invoices.length === 0 ? <EmptyState compact icon={Receipt} title="No invoices yet" /> : (
             <div className={table.wrap}><table className={`${table.table} min-w-[620px]`}>

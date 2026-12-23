@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { FolderOpen, FileText, SearchX, Upload } from "lucide-react";
+import { FolderOpen, FileText, SearchX, Upload, Trash2 } from "lucide-react";
 import { requireUser, caseScope } from "@/lib/auth";
 import { db, strings } from "@/lib/db";
 import { fmtDate, fmtSize, isoDay } from "@/lib/format";
-import { Card, PageHeader, Badge, SectionTitle, EmptyState, StatTile, Tag, table } from "@/components/ui";
+import { Card, PageHeader, Badge, SectionTitle, EmptyState, StatTile, Tag, ButtonLink, table } from "@/components/ui";
 import { PageSkeleton } from "@/components/Skeleton";
 import { FilterTabs, SearchBox, qs } from "@/components/ListControls";
 import DocumentActions from "./DocumentActions";
@@ -12,7 +12,7 @@ import DocumentActions from "./DocumentActions";
 async function DocumentsPage({ searchParams }: { searchParams: Promise<{ q?: string; view?: string; type?: string }> }) {
   const user = await requireUser();
   const { q = "", view = "all", type = "" } = await searchParams;
-  const docs = await db.document.findMany({ where: { case: caseScope(user) }, include: { case: { select: { id: true, title: true, client: { select: { name: true } } } } }, orderBy: { createdAt: "desc" } });
+  const docs = await db.document.findMany({ where: { deletedAt: null, case: caseScope(user) }, include: { case: { select: { id: true, title: true, client: { select: { name: true } } } } }, orderBy: { createdAt: "desc" } });
   const types = [...new Set(docs.map((d) => d.docType ?? "Document"))].sort();
   const needle = q.trim().toLowerCase();
   // Search covers the file name, tags, case, client and the document's text.
@@ -25,7 +25,7 @@ async function DocumentsPage({ searchParams }: { searchParams: Promise<{ q?: str
 
   return (
     <>
-      <PageHeader title="Documents" subtitle="Every file across your cases, searchable by name, tag and content." />
+      <PageHeader title="Documents" subtitle="Every file across your cases, searchable by name, tag and content." action={<ButtonLink href="/deleted" variant="secondary"><Trash2 size={16} aria-hidden />Recently deleted</ButtonLink>} />
       <div className="mb-6 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         <StatTile onCanvas label="Documents" value={docs.length} hint={`${new Set(docs.map((d) => d.caseId)).size} cases`} />
         <StatTile onCanvas label="Shared with clients" value={docs.filter((d) => d.sharedWithClient).length} hint="Visible on share links" />

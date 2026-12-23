@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Mic, ChevronRight, FileAudio, SearchX } from "lucide-react";
+import { Mic, ChevronRight, FileAudio, SearchX, Trash2 } from "lucide-react";
 import { requirePermission, caseScope } from "@/lib/auth";
 import { db, strings } from "@/lib/db";
 import { fmtDate, fmtDuration, isoDay, daysFromToday } from "@/lib/format";
@@ -14,7 +14,7 @@ async function RecordingsPage({ searchParams }: { searchParams: Promise<{ q?: st
   const user = await requirePermission("recordings.view");
   const { q = "", view = "all", case: caseId } = await searchParams;
   const rows = await db.meeting.findMany({
-    where: { case: caseScope(user), ...(caseId ? { caseId } : {}) },
+    where: { deletedAt: null, case: caseScope(user), ...(caseId ? { caseId } : {}) },
     include: { case: { select: { id: true, title: true, client: { select: { name: true } } } } },
     orderBy: { createdAt: "desc" },
   });
@@ -31,7 +31,7 @@ async function RecordingsPage({ searchParams }: { searchParams: Promise<{ q?: st
 
   return (
     <>
-      <PageHeader title="Recordings" subtitle="Every client meeting you've recorded or uploaded, across all cases." action={<ButtonLink href="/recorder"><Mic size={16} aria-hidden />Record a meeting</ButtonLink>} />
+      <PageHeader title="Recordings" subtitle="Every client meeting you've recorded or uploaded, across all cases." action={<><ButtonLink href="/deleted" variant="secondary"><Trash2 size={16} aria-hidden />Recently deleted</ButtonLink><ButtonLink href="/recorder"><Mic size={16} aria-hidden />Record a meeting</ButtonLink></>} />
       <div className="mb-6 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         <StatTile onCanvas label="Recordings" value={rows.length} hint="All cases" />
         <StatTile onCanvas label="Needs your review" value={counts.review} hint="Draft summaries" hintTone={counts.review ? "warn" : undefined} />

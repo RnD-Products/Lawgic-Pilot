@@ -129,6 +129,34 @@ export async function addTask(caseId: string, form: FormData): Promise<ActionRes
   } catch (e) { return fail(e); }
 }
 
+/** Change a task's text, due date or owner. */
+export async function updateTask(taskId: string, form: FormData): Promise<ActionResult> {
+  try {
+    const user = await requireCan("cases.edit");
+    const t = await db.task.findFirst({ where: { id: taskId, case: caseScope(user) } });
+    if (!t) return { ok: false, error: "Task not found" };
+    const text = String(form.get("text") ?? "").trim().slice(0, 300);
+    if (!text) return { ok: false, error: "Describe the task" };
+    const ownerId = String(form.get("ownerId") ?? "");
+    const owner = ownerId ? await db.user.findFirst({ where: { id: ownerId, firmId: user.firm.id } }) : null;
+    await db.task.update({ where: { id: taskId }, data: { text, dueAt: dateOrNull(form.get("due")), ownerId: owner?.id ?? t.ownerId } });
+    refreshAll();
+    return { ok: true, message: "Task updated" };
+  } catch (e) { return fail(e); }
+}
+
+export async function deleteTask(taskId: string): Promise<ActionResult> {
+  try {
+    const user = await requireCan("cases.edit");
+    const t = await db.task.findFirst({ where: { id: taskId, case: caseScope(user) } });
+    if (!t) return { ok: false, error: "Task not found" };
+    await db.task.delete({ where: { id: taskId } });
+    await audit(user.firm.id, user.id, "delete", "Task", taskId);
+    refreshAll();
+    return { ok: true, message: "Task deleted" };
+  } catch (e) { return fail(e); }
+}
+
 export async function toggleTask(taskId: string, done: boolean): Promise<ActionResult> {
   try {
     const user = await requireCan("cases.edit");
@@ -281,12 +309,49 @@ export async function setCaseStatus(caseId: string, status: "ACTIVE" | "ON_HOLD"
 export async function deleteDocument(docId: string): Promise<ActionResult> {
   try {
     const user = await requireCan("cases.edit");
-    const d = await db.document.findFirst({ where: { id: docId, case: caseScope(user) } });
+    const d = await db.document.findFirst({ where: { id: docId, deletedAt: null, case: caseScope(user) } });
     if (!d) return { ok: false, error: "Document not found" };
-    await storage.remove(d.storageKey).catch(() => {});
-    await db.document.delete({ where: { id: docId } });
+    // Kept in Recently deleted for 30 days so a mistake can be undone.
+    await db.document.update({ where: { id: docId }, data: { deletedAt: new Date(), sharedWithClient: false } });
     await audit(user.firm.id, user.id, "delete", "Document", docId);
     refreshAll();
-    return { ok: true, message: `${d.name} deleted` };
+    return { ok: true, message: `${d.name} moved to Recently deleted` };
+  } catch (e) { return fail(e); }
+}
+
+/** Bring a document or recording back from Recently deleted. */
+export async function restoreDeleted(kind: "document" | "meeting", id: string): Promise<ActionResult> {
+  try {
+    const user = await requireCan(kind === "document" ? "cases.edit" : "recordings.manage");
+    const where = { id, deletedAt: { not: null }, case: caseScope(user) };
+    const found = kind === "document" ? await db.document.findFirst({ where }) : await db.meeting.findFirst({ where });
+    if (!found) return { ok: false, error: "It's no longer in Recently deleted" };
+    if (kind === "document") await db.document.update({ where: { id }, data: { deletedAt: null } });
+    else await db.meeting.update({ where: { id }, data: { deletedAt: null } });
+    await audit(user.firm.id, user.id, "restore", kind === "document" ? "Document" : "Meeting", id);
+    refreshAll();
+    return { ok: true, message: "Restored" };
+  } catch (e) { return fail(e); }
+}
+
+/** Delete for good, now (owners and admins only). Files are removed from storage too. */
+export async function purgeDeleted(kind: "document" | "meeting", id: string): Promise<ActionResult> {
+  try {
+    const user = await requireCan("settings.manage");
+    const where = { id, deletedAt: { not: null }, case: caseScope(user) };
+    if (kind === "document") {
+      const d = await db.document.findFirst({ where });
+      if (!d) return { ok: false, error: "Not found" };
+      await storage.remove(d.storageKey).catch(() => {});
+      await db.document.delete({ where: { id } });
+    } else {
+      const m = await db.meeting.findFirst({ where });
+      if (!m) return { ok: false, error: "Not found" };
+      if (m.audioKey) await storage.remove(m.audioKey).catch(() => {});
+      await db.meeting.delete({ where: { id } });
+    }
+    await audit(user.firm.id, user.id, "delete forever", kind === "document" ? "Document" : "Meeting", id);
+    refreshAll();
+    return { ok: true, message: "Deleted for good" };
   } catch (e) { return fail(e); }
 }

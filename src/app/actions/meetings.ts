@@ -74,7 +74,7 @@ const Approve = z.object({
 export async function approveMeeting(meetingId: string, input: z.input<typeof Approve>): Promise<{ ok: boolean; error?: string; tasks?: number }> {
   const user = await requireUser();
   if (!can(user.role, "recordings.manage")) return { ok: false, error: NOT_ALLOWED };
-  const m = await db.meeting.findFirst({ where: { id: meetingId, case: caseScope(user) } });
+  const m = await db.meeting.findFirst({ where: { id: meetingId, deletedAt: null, case: caseScope(user) } });
   if (!m) return { ok: false, error: "Meeting not found" };
   if (m.state === "APPROVED") return { ok: false, error: "This meeting was already approved" };
   const parsed = Approve.safeParse(input);
@@ -101,14 +101,13 @@ export async function meetingTranscript(meetingId: string) {
   return Array.isArray(m?.transcript) ? (m.transcript as { speaker: string; start: number; text: string }[]) : [];
 }
 
-/** Deletes a meeting and its audio file. Used by "Discard" and by the Recordings page. */
+/** Moves a meeting to Recently deleted (restorable for 30 days). Used by "Discard" and by the Recordings page. */
 export async function deleteMeeting(meetingId: string): Promise<{ ok: boolean; error?: string }> {
   const user = await requireUser();
   if (!can(user.role, "recordings.manage")) return { ok: false, error: NOT_ALLOWED };
-  const m = await db.meeting.findFirst({ where: { id: meetingId, case: caseScope(user) } });
+  const m = await db.meeting.findFirst({ where: { id: meetingId, deletedAt: null, case: caseScope(user) } });
   if (!m) return { ok: false, error: "Recording not found" };
-  if (m.audioKey) await storage.remove(m.audioKey).catch(() => {});
-  await db.meeting.delete({ where: { id: m.id } });
+  await db.meeting.update({ where: { id: m.id }, data: { deletedAt: new Date() } });
   await audit(user.firm.id, user.id, "delete", "Meeting", m.id);
   revalidatePath("/", "layout");
   return { ok: true };

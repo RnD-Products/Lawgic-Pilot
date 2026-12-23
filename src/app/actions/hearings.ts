@@ -73,3 +73,94 @@ export async function saveHearing(input: z.input<typeof Save>, form?: FormData):
   revalidatePath("/", "layout");
   return { ok: true };
 }
+
+type Result = { ok: true } | { ok: false; error: string };
+const isDay = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
+const at = (s: string) => new Date(s + "T12:00:00Z");
+async function editor() {
+  const user = await requireUser();
+  if (!can(user.role, "cases.edit")) throw new Error(NOT_ALLOWED);
+  return user;
+}
+const failed = (e: unknown): Result => ({ ok: false, error: e instanceof Error ? e.message : "Something went wrong" });
+
+const EditHearing = z.object({
+  title: z.string().trim().min(1, "Enter a title").max(200),
+  date: z.string().refine(isDay, "Enter the hearing date"),
+  outcome: z.string().trim().max(200).optional(),
+  summary: z.string().trim().max(5000).optional(),
+});
+
+/** Correct a logged hearing (title, date, outcome, notes). The next court date is edited under Court dates. */
+export async function updateHearing(id: string, form: FormData): Promise<Result> {
+  try {
+    const user = await editor();
+    const h = await db.hearing.findFirst({ where: { id, case: caseScope(user) } });
+    if (!h) return { ok: false, error: "Hearing not found" };
+    const p = EditHearing.safeParse(Object.fromEntries(form));
+    if (!p.success) return { ok: false, error: p.error.issues[0].message };
+    await db.hearing.update({ where: { id }, data: { title: p.data.title, date: at(p.data.date), outcome: p.data.outcome || null, summary: p.data.summary || null } });
+    await audit(user.firm.id, user.id, "update", "Hearing", id);
+    revalidatePath("/", "layout");
+    return { ok: true };
+  } catch (e) { return failed(e); }
+}
+
+export async function deleteHearing(id: string): Promise<Result> {
+  try {
+    const user = await editor();
+    const h = await db.hearing.findFirst({ where: { id, case: caseScope(user) } });
+    if (!h) return { ok: false, error: "Hearing not found" };
+    await db.hearing.delete({ where: { id } });
+    await audit(user.firm.id, user.id, "delete", "Hearing", id);
+    revalidatePath("/", "layout");
+    return { ok: true };
+  } catch (e) { return failed(e); }
+}
+
+const Event = z.object({
+  title: z.string().trim().min(1, "Enter a title").max(200),
+  date: z.string().refine(isDay, "Enter a date"),
+  kind: z.enum(["hearing", "deadline", "meeting"]).default("hearing"),
+});
+
+/** Court dates, deadlines and meetings on a case's calendar. */
+export async function addEvent(caseId: string, form: FormData): Promise<Result> {
+  try {
+    const user = await editor();
+    const c = await db.case.findFirst({ where: { id: caseId, ...caseScope(user) } });
+    if (!c) return { ok: false, error: "Case not found" };
+    const p = Event.safeParse(Object.fromEntries(form));
+    if (!p.success) return { ok: false, error: p.error.issues[0].message };
+    const e = await db.calendarEvent.create({ data: { caseId, title: p.data.title, startAt: at(p.data.date), kind: p.data.kind } });
+    await audit(user.firm.id, user.id, "create", "CalendarEvent", e.id);
+    revalidatePath("/", "layout");
+    return { ok: true };
+  } catch (e) { return failed(e); }
+}
+
+export async function updateEvent(id: string, form: FormData): Promise<Result> {
+  try {
+    const user = await editor();
+    const ev = await db.calendarEvent.findFirst({ where: { id, case: caseScope(user) } });
+    if (!ev) return { ok: false, error: "Date not found" };
+    const p = Event.safeParse(Object.fromEntries(form));
+    if (!p.success) return { ok: false, error: p.error.issues[0].message };
+    await db.calendarEvent.update({ where: { id }, data: { title: p.data.title, startAt: at(p.data.date), kind: p.data.kind } });
+    await audit(user.firm.id, user.id, "update", "CalendarEvent", id);
+    revalidatePath("/", "layout");
+    return { ok: true };
+  } catch (e) { return failed(e); }
+}
+
+export async function deleteEvent(id: string): Promise<Result> {
+  try {
+    const user = await editor();
+    const ev = await db.calendarEvent.findFirst({ where: { id, case: caseScope(user) } });
+    if (!ev) return { ok: false, error: "Date not found" };
+    await db.calendarEvent.delete({ where: { id } });
+    await audit(user.firm.id, user.id, "delete", "CalendarEvent", id);
+    revalidatePath("/", "layout");
+    return { ok: true };
+  } catch (e) { return failed(e); }
+}

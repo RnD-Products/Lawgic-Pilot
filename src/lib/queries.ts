@@ -27,8 +27,8 @@ export const toInvoiceView = (i: InvoiceRow): InvoiceView => ({
 
 const caseInclude = {
   client: true, lead: true, members: { select: { userId: true } },
-  documents: { orderBy: { createdAt: "desc" } },
-  meetings: { orderBy: { createdAt: "desc" } },
+  documents: { where: { deletedAt: null }, orderBy: { createdAt: "desc" } },
+  meetings: { where: { deletedAt: null }, orderBy: { createdAt: "desc" } },
   hearings: { orderBy: { date: "desc" } },
   tasks: { include: { owner: true }, orderBy: [{ done: "asc" }, { dueAt: "asc" }] },
   updates: { orderBy: { createdAt: "desc" } },
@@ -61,8 +61,9 @@ function toCaseView(c: CaseRow): CaseView {
       id: h.id, date: isoDay(h.date), title: h.title, court: c.court ?? "", outcome: h.outcome ?? undefined, summary: h.summary ?? undefined,
       nextDate: day(h.nextDate), courtAsks: strings(h.courtAsks), source: h.source ?? undefined,
     })),
+    events: c.events.map((e) => ({ id: e.id, title: e.title, date: isoDay(e.startAt), kind: e.kind })),
     updates: c.updates.map((u) => ({ id: u.id, date: isoDay(u.createdAt), text: u.text, shared: u.shared, approved: u.state === "APPROVED" })),
-    tasks: c.tasks.map((t) => ({ id: t.id, text: t.text, due: day(t.dueAt), done: t.done, owner: t.owner?.name ?? "—", source: t.source ?? undefined })),
+    tasks: c.tasks.map((t) => ({ id: t.id, text: t.text, due: day(t.dueAt), done: t.done, owner: t.owner?.name ?? "—", ownerId: t.ownerId ?? undefined, source: t.source ?? undefined })),
     invoices,
   };
 }
