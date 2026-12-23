@@ -42,11 +42,11 @@ export default function PlatformConsole({ firms, recent }: { firms: FirmRow[]; r
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Firms" value={firms.length} hint={`${counts.trial} on trial`} />
-        <StatTile label="Active seats" value={seats} hint="People who can sign in" />
-        <StatTile label="Cases" value={firms.reduce((s, f) => s + f.cases, 0)} hint="Across every firm" />
-        <StatTile label="Paused firms" value={counts.paused} hint={counts.paused ? "Can't sign in" : "None paused"} hintTone={counts.paused ? "warn" : undefined} />
+      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        <StatTile onCanvas label="Firms" value={firms.length} hint={`${counts.trial} on trial`} />
+        <StatTile onCanvas label="Active seats" value={seats} hint="People who can sign in" />
+        <StatTile onCanvas label="Cases" value={firms.reduce((s, f) => s + f.cases, 0)} hint="Across every firm" />
+        <StatTile onCanvas label="Paused firms" value={counts.paused} hint={counts.paused ? "Can't sign in" : "None paused"} hintTone={counts.paused ? "warn" : undefined} />
       </div>
 
       <Card className="px-0 pb-2">

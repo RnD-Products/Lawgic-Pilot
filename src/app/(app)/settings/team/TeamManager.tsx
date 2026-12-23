@@ -154,11 +154,11 @@ export default function TeamManager({ members, me, myRole, assignable, restricte
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Active members" value={counts.active} hint="Can sign in now" />
-        <StatTile label="Invites pending" value={counts.invited} hint={counts.invited ? "Waiting to join" : "None waiting"} />
-        <StatTile label="Owners & admins" value={members.filter((m) => m.status === "active" && (m.role === "OWNER" || m.role === "ADMIN")).length} hint="Manage team and settings" />
-        <StatTile label="Turned off" value={counts.off} hint="History is kept" />
+      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        <StatTile onCanvas label="Active members" value={counts.active} hint="Can sign in now" />
+        <StatTile onCanvas label="Invites pending" value={counts.invited} hint={counts.invited ? "Waiting to join" : "None waiting"} />
+        <StatTile onCanvas label="Owners & admins" value={members.filter((m) => m.status === "active" && (m.role === "OWNER" || m.role === "ADMIN")).length} hint="Manage team and settings" />
+        <StatTile onCanvas label="Turned off" value={counts.off} hint="History is kept" />
       </div>
 
       <Card className="px-0 pb-2">
