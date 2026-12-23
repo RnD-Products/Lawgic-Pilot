@@ -2,13 +2,14 @@
 import { useRef, useState, useTransition } from "react";
 import type { CaseView } from "@/lib/types";
 import { money, fmtDate } from "@/lib/format";
-import { createInvoice, markInvoicePaid } from "@/app/actions/cases";
+import { createInvoice } from "@/app/actions/cases";
+import InvoiceActions from "@/components/InvoiceActions";
 import { suggestTime } from "@/lib/demo/time";
 import TimeSuggestions from "@/components/TimeSuggestions";
 import { Receipt, FilePlus2 } from "lucide-react";
-import { Card, Badge, ConfirmButton, StatusMessage, SectionTitle, EmptyState, btn, fieldBlock, type Msg } from "@/components/ui";
+import { Card, Badge, StatusMessage, SectionTitle, EmptyState, btn, fieldBlock, toast, type Msg } from "@/components/ui";
 
-const STATUS_TONE: Record<string, string> = { Paid: "green", Overdue: "red" };
+const STATUS_TONE: Record<string, string> = { Paid: "green", Overdue: "red", Draft: "slate", Void: "slate" };
 
 export default function Billing({ c }: { c: CaseView }) {
   const [pending, start] = useTransition();
@@ -16,8 +17,8 @@ export default function Billing({ c }: { c: CaseView }) {
   const form = useRef<HTMLFormElement>(null);
   const create = (fd: FormData) => start(async () => {
     const r = await createInvoice(c.id, fd);
-    setMsg(r.ok ? { ok: true, text: r.message ?? "Created" } : { ok: false, text: r.error });
-    if (r.ok) form.current?.reset();
+    setMsg(r.ok ? undefined : { ok: false, text: r.error });
+    if (r.ok) { form.current?.reset(); toast(`${r.message ?? "Draft created"}. Send it when you're ready.`); }
   });
   return (
     <div className="grid gap-6 lg:grid-cols-3">
@@ -27,12 +28,10 @@ export default function Billing({ c }: { c: CaseView }) {
         <ul className="divide-y divide-line">
           {c.invoices.map((i) => (
             <li key={i.id} className="flex items-center justify-between gap-3 py-3 text-sm">
-              <span className="min-w-0"><span className="font-medium">{i.description}</span> <span className="font-mono text-[11px] text-slate-500">{i.number}</span><br /><span className="text-xs text-slate-500">Due {fmtDate(i.due)} · {i.account} account{i.provider === "demo" && " · demo payment"}</span></span>
+              <span className="min-w-0"><span className="font-medium">{i.description}</span> <span className="font-mono text-[11px] text-slate-500">{i.number}</span><br /><span className="text-xs text-slate-500">{i.status === "Draft" ? "Not sent yet" : `Due ${fmtDate(i.due)}`} · {i.account} account{i.provider === "demo" && " · demo payment"}</span></span>
               <span className="flex items-center gap-3 text-right">
-                {(i.status === "Due" || i.status === "Overdue") && (
-                  <ConfirmButton disabled={pending} className={btn.link} confirmLabel={`Mark ${money(i.amount)} paid`} onConfirm={() => start(async () => { await markInvoicePaid(i.id); })}>Record payment</ConfirmButton>
-                )}
-                <span><span className="block font-semibold tabular-nums">{money(i.amount)}</span><Badge tone={STATUS_TONE[i.status] ?? "amber"} dot>{i.status}</Badge></span>
+                <span className={i.status === "Void" ? "line-through opacity-60" : ""}><span className="block font-semibold tabular-nums">{money(i.amount)}</span><Badge tone={STATUS_TONE[i.status] ?? "amber"} dot>{i.status}</Badge></span>
+                <InvoiceActions i={i} />
               </span>
             </li>
           ))}
@@ -45,9 +44,9 @@ export default function Billing({ c }: { c: CaseView }) {
           <label>Description<input name="description" maxLength={300} placeholder="Legal services" className={fieldBlock} /></label>
           <label>Funds go to<select name="account" className={fieldBlock}><option value="OPERATING">Operating account</option><option value="TRUST">Trust (IOLTA) account</option></select></label>
           <label>Due date<input name="due" type="date" className={fieldBlock} /></label>
-          <button disabled={pending} className={btn.primary}>Create invoice</button>
+          <button disabled={pending} className={btn.primary}>{pending ? "Saving draft…" : "Create draft invoice"}</button>
           <StatusMessage msg={msg} className="" />
-          <p className="text-xs text-slate-500">Retainers go to trust; earned fees to operating. Processing fees are never taken from trust.</p>
+          <p className="text-xs text-slate-500">Invoices start as drafts, so nothing reaches the client until you send it. Retainers go to trust; earned fees to operating. Processing fees are never taken from trust.</p>
         </form>
       </Card>
       <Card className="lg:col-span-3"><TimeSuggestions suggestions={suggestTime(c)} /></Card>

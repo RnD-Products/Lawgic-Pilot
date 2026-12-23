@@ -1,7 +1,8 @@
 import type { CaseView } from "@/lib/types";
 import { fmtDate } from "@/lib/format";
 import { Mic, Gavel, CalendarClock, Clock } from "lucide-react";
-import { Card, Badge, SourceBadge, EmptyState, ButtonLink } from "@/components/ui";
+import Link from "next/link";
+import { Card, Badge, SourceBadge, EmptyState, ButtonLink, btn } from "@/components/ui";
 
 function Bullets({ title, items }: { title?: string; items: string[] }) {
   if (!items.length) return null;
@@ -28,6 +29,7 @@ export function Meetings({ c }: { c: CaseView }) {
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-600"><Mic size={17} aria-hidden /></span>
               <div><h3 className="font-semibold leading-tight">{m.title}</h3><p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500"><Clock size={12} aria-hidden />{fmtDate(m.date)} · {m.duration}</p></div>
             </div>
+            <Link href={`/recordings/${m.id}`} className={btn.smallSecondary}>Open recording</Link>
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
             {m.consent && <Badge tone="green">Recording consent logged{m.consentNames.length ? `: ${m.consentNames.join(", ")}` : ""}</Badge>}

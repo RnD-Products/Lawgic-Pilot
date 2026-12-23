@@ -21,7 +21,7 @@ export function SectionTitle({ title, subtitle, icon: Icon, action, className = 
           {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
         </div>
       </div>
-      {action}
+      {action && <div className="min-w-0 max-w-full">{action}</div>}
     </div>
   );
 }

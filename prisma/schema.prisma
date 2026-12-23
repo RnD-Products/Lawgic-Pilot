@@ -125,6 +125,7 @@ model Case {
   invoices     Invoice[]
   events       CalendarEvent[]
   shareLinks   ShareLink[]
+  messages     ClientMessage[]
 
   @@index([firmId, status])
 }
@@ -260,4 +261,21 @@ model AuditLog {
   entity   String
   entityId String
   at       DateTime @default(now())
+}
+
+/// Messages between the firm and the client on the shared case link, plus document requests.
+/// kind: message | request (firm asks for a file) | upload (client sent a file, documentId set)
+model ClientMessage {
+  id         String    @id @default(cuid())
+  caseId     String
+  case       Case      @relation(fields: [caseId], references: [id])
+  author     String // client | firm
+  kind       String    @default("message")
+  text       String
+  documentId String?
+  done       Boolean   @default(false) // a request the client has fulfilled
+  readAt     DateTime? // when the other side opened it
+  createdAt  DateTime  @default(now())
+
+  @@index([caseId, createdAt])
 }

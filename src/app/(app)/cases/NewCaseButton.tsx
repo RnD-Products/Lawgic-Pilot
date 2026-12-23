@@ -1,11 +1,16 @@
 "use client";
 import { useActionState, useState } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import { createCase } from "@/app/actions/cases";
 import { Plus, Briefcase, User, X } from "lucide-react";
 import { Modal, btn, fieldBlock } from "@/components/ui";
 
 export default function NewCaseButton({ areas }: { areas: string[] }) {
-  const [open, setOpen] = useState(false);
+  const params = useSearchParams();
+  const router = useRouter();
+  // /cases?new=1 (from the top bar's New menu) opens the form straight away.
+  const [open, setOpenState] = useState(() => params.get("new") === "1");
+  const setOpen = (v: boolean) => { setOpenState(v); if (!v && params.get("new")) router.replace("/cases", { scroll: false }); };
   const [state, action, pending] = useActionState(createCase, undefined);
   return (
     <>

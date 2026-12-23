@@ -153,16 +153,17 @@ export async function createInvoice(caseId: string, form: FormData): Promise<Act
     const parsed = NewInvoice.safeParse(Object.fromEntries(form));
     if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
     const v = parsed.data;
-    const count = await db.invoice.count({ where: { firmId: user.firm.id } });
+    const last = await db.invoice.findMany({ where: { firmId: user.firm.id }, select: { number: true } });
+    const count = Math.max(last.length, ...last.map((i) => Number(i.number.replace(/\D/g, "")) - 1100 + 1).filter(Number.isFinite));
     const inv = await db.invoice.create({
       data: {
         firmId: user.firm.id, number: `INV-${1100 + count}`, caseId, clientId: c.clientId, amountCents: Math.round(v.amount * 100),
-        description: v.description || "Legal services", account: v.account, status: "SENT", dueAt: v.due ? new Date(v.due + "T12:00:00Z") : null,
+        description: v.description || "Legal services", account: v.account, status: "DRAFT", dueAt: v.due ? new Date(v.due + "T12:00:00Z") : null,
       },
     });
     await audit(user.firm.id, user.id, "create", "Invoice", inv.id);
     refreshAll();
-    return { ok: true, message: `Invoice ${inv.number} created` };
+    return { ok: true, message: `Draft ${inv.number} created` };
   } catch (e) { return fail(e); }
 }
 
@@ -175,5 +176,87 @@ export async function markInvoicePaid(invoiceId: string): Promise<ActionResult> 
     await audit(user.firm.id, user.id, "pay", "Invoice", invoiceId);
     refreshAll();
     return { ok: true };
+  } catch (e) { return fail(e); }
+}
+
+/** Draft → sent. In demo mode nothing is emailed; the client sees it on their shared link. */
+export async function sendInvoice(invoiceId: string): Promise<ActionResult> {
+  try {
+    const user = await requireUser();
+    const inv = await db.invoice.findFirst({ where: { id: invoiceId, firmId: user.firm.id }, include: { client: true } });
+    if (!inv) return { ok: false, error: "Invoice not found" };
+    if (inv.status !== "DRAFT") return { ok: false, error: "Only draft invoices can be sent" };
+    await db.invoice.update({ where: { id: invoiceId }, data: { status: "SENT", dueAt: inv.dueAt ?? new Date(Date.now() + 14 * 864e5) } });
+    await audit(user.firm.id, user.id, "send", "Invoice", invoiceId);
+    refreshAll();
+    return { ok: true, message: `${inv.number} sent${inv.client.email ? ` to ${inv.client.email}` : ""}` };
+  } catch (e) { return fail(e); }
+}
+
+/** Cancels an invoice. Drafts are deleted; sent invoices are kept and marked void for the record. */
+export async function voidInvoice(invoiceId: string): Promise<ActionResult> {
+  try {
+    const user = await requireUser();
+    const inv = await db.invoice.findFirst({ where: { id: invoiceId, firmId: user.firm.id } });
+    if (!inv) return { ok: false, error: "Invoice not found" };
+    if (inv.status === "PAID") return { ok: false, error: "Paid invoices can't be voided. Record a refund instead." };
+    if (inv.status === "DRAFT") await db.invoice.delete({ where: { id: invoiceId } });
+    else await db.invoice.update({ where: { id: invoiceId }, data: { status: "VOID" } });
+    await audit(user.firm.id, user.id, inv.status === "DRAFT" ? "delete" : "void", "Invoice", invoiceId);
+    refreshAll();
+    return { ok: true, message: inv.status === "DRAFT" ? `Draft ${inv.number} deleted` : `${inv.number} voided` };
+  } catch (e) { return fail(e); }
+}
+
+const EditCase = z.object({
+  title: z.string().trim().min(1, "Enter a case title").max(200),
+  number: z.string().trim().max(60).optional(),
+  court: z.string().trim().max(200).optional(),
+  judge: z.string().trim().max(100).optional(),
+  clientName: z.string().trim().min(1, "Enter the client's name").max(150),
+  clientEmail: z.union([z.literal(""), z.string().trim().email("Enter a valid client email")]).optional(),
+  clientPhone: z.string().trim().max(40).optional(),
+});
+
+export async function updateCase(caseId: string, form: FormData): Promise<ActionResult> {
+  try {
+    const user = await requireUser();
+    const c = await ownCase(user.firm.id, caseId);
+    const parsed = EditCase.safeParse(Object.fromEntries(form));
+    if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
+    const v = parsed.data;
+    await db.$transaction([
+      db.case.update({ where: { id: caseId }, data: { title: v.title, number: v.number || null, court: v.court || null, judge: v.judge || null } }),
+      db.client.update({ where: { id: c.clientId }, data: { name: v.clientName, email: v.clientEmail || null, phone: v.clientPhone || null } }),
+    ]);
+    await audit(user.firm.id, user.id, "update", "Case", caseId);
+    refreshAll();
+    return { ok: true, message: "Case details saved" };
+  } catch (e) { return fail(e); }
+}
+
+/** Put on hold, archive (close) or reopen a case. Nothing is deleted. */
+export async function setCaseStatus(caseId: string, status: "ACTIVE" | "ON_HOLD" | "CLOSED", outcome?: "WON" | "SETTLED" | "LOST" | "DISMISSED" | "OTHER"): Promise<ActionResult> {
+  try {
+    const user = await requireUser();
+    await ownCase(user.firm.id, caseId);
+    await db.case.update({ where: { id: caseId }, data: { status, closedAt: status === "CLOSED" ? new Date() : null, ...(status === "CLOSED" ? { outcome: outcome ?? null } : {}) } });
+    await audit(user.firm.id, user.id, status === "CLOSED" ? "archive" : "update", "Case", caseId);
+    refreshAll();
+    return { ok: true, message: status === "CLOSED" ? "Case archived" : status === "ON_HOLD" ? "Case put on hold" : "Case reopened" };
+  } catch (e) { return fail(e); }
+}
+
+/** Removes a document and its file. */
+export async function deleteDocument(docId: string): Promise<ActionResult> {
+  try {
+    const user = await requireUser();
+    const d = await db.document.findFirst({ where: { id: docId, case: { firmId: user.firm.id } } });
+    if (!d) return { ok: false, error: "Document not found" };
+    await storage.remove(d.storageKey).catch(() => {});
+    await db.document.delete({ where: { id: docId } });
+    await audit(user.firm.id, user.id, "delete", "Document", docId);
+    refreshAll();
+    return { ok: true, message: `${d.name} deleted` };
   } catch (e) { return fail(e); }
 }

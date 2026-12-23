@@ -5,6 +5,8 @@ import TopBar from "@/components/TopBar";
 import { PageSkeleton, UserSkeleton } from "@/components/Skeleton";
 import DemoBanner from "@/components/DemoBanner";
 import { usesTempDemoDb } from "@/lib/demo-session";
+import { Toaster } from "@/components/ui/Toast";
+import MobileNav from "@/components/MobileNav";
 
 // Two-part split: a full-height grey sidebar and a white main area, divided by one hairline. The window scrolls; the sidebar and top bar stay put.
 // Pages read the session and the database at request time, so each streams in behind a Suspense boundary.
@@ -16,11 +18,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="flex flex-1 flex-col">
           {usesTempDemoDb() && <DemoBanner />}
           <TopBar />
-          <main className="w-full flex-1 px-4 py-6 md:px-8 md:py-7">
+          <main className="w-full flex-1 px-4 pb-24 pt-6 md:px-8 md:py-7">
             <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
           </main>
         </div>
       </div>
+      <Suspense fallback={null}><MobileNav /></Suspense>
+      <Toaster />
     </div>
   );
 }

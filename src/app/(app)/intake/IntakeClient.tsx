@@ -1,11 +1,13 @@
 "use client";
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Plus } from "lucide-react";
 import { createCase } from "@/app/actions/cases";
 import { INTAKE_FIELDS, SAMPLE_SUBMISSIONS, conflictCheck, type IntakeField, type IntakeSubmission } from "@/lib/demo/intake";
 import { TEMPLATES, fillTemplate } from "@/lib/demo/templates";
 import { fmtDate, today } from "@/lib/format";
-import { Card, PageHeader, Badge, DemoBadge, Tabs, ConfirmButton, fieldBlock as input, listRow, listWrap } from "@/components/ui";
+import { Card, PageHeader, Badge, DemoBadge, Tabs, ConfirmButton, Modal, btn, toast, fieldBlock as input, listRow, listWrap } from "@/components/ui";
 
 type CaseLite = { id: string; title: string; client: string };
 const TABS = ["Submissions", "Form builder"] as const;
@@ -20,10 +22,31 @@ export default function IntakeClient({ cases, areas, firm, lawyer }: { cases: Ca
   const [selected, setSelected] = useState(SAMPLE_SUBMISSIONS[0].id);
   const sub = subs.find((s) => s.id === selected)!;
   const update = (patch: Partial<IntakeSubmission>) => setSubs((all) => all.map((s) => (s.id === selected ? { ...s, ...patch } : s)));
+  const params = useSearchParams();
+  const [adding, setAdding] = useState(() => params.get("new") === "1");
+  const addLead = (fd: FormData) => {
+    const sub: IntakeSubmission = { ...SAMPLE_SUBMISSIONS[0], id: `new-${Date.now()}`, name: String(fd.get("name")), email: String(fd.get("email") ?? ""), area: String(fd.get("area")), otherParty: String(fd.get("otherParty") ?? "") || "Not given", summary: String(fd.get("summary") ?? "") || "Added by phone.", received: today(), status: "New" };
+    setSubs((all) => [sub, ...all]); setSelected(sub.id); setTab("Submissions"); setAdding(false);
+    toast(`${sub.name} added. Run a conflict check next.`);
+  };
 
   return (
     <>
-      <PageHeader title="Client intake" subtitle="Intake forms, conflict checks, engagement letters and e-signature." action={<DemoBadge label="Demo: sample submissions" />} />
+      <PageHeader title="Client intake" subtitle="Intake forms, conflict checks, engagement letters and e-signature." action={<><DemoBadge label="Demo: sample submissions" /><button type="button" onClick={() => setAdding(true)} className={btn.primary}><Plus size={16} aria-hidden />Add lead</button></>} />
+      {adding && (
+        <Modal onClose={() => setAdding(false)} labelledBy="add-lead" className="w-full max-w-lg rounded-2xl bg-surface p-6">
+          <h2 id="add-lead" className="text-lg font-semibold">Add a lead</h2>
+          <p className="text-sm text-slate-500">For enquiries by phone or in person. Web form submissions arrive here on their own.</p>
+          <form action={addLead} className="mt-4 grid gap-3 text-sm">
+            <label>Name<input name="name" required maxLength={150} className={input} /></label>
+            <label>Email<input name="email" type="email" className={input} /></label>
+            <label>Practice area<select name="area" className={input}>{areas.map((a) => <option key={a}>{a}</option>)}</select></label>
+            <label>Other party<input name="otherParty" maxLength={150} className={input} placeholder="Used for the conflict check" /></label>
+            <label>What happened<textarea name="summary" rows={3} maxLength={1000} className={`${input} h-auto py-2.5`} /></label>
+            <div className="mt-2 flex justify-end gap-2"><button type="button" onClick={() => setAdding(false)} className={btn.secondary}>Cancel</button><button className={btn.primary}>Add lead</button></div>
+          </form>
+        </Modal>
+      )}
       <Tabs tabs={TABS} value={tab} onChange={setTab} label="Intake sections">
       {tab === "Form builder" ? <FormBuilder areas={areas} firm={firm} /> : (
         <div className="grid gap-6 lg:grid-cols-5">

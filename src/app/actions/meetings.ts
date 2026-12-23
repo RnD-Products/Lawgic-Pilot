@@ -97,3 +97,28 @@ export async function meetingTranscript(meetingId: string) {
   const m = await db.meeting.findFirst({ where: { id: meetingId, case: { firmId: user.firm.id } }, select: { transcript: true } });
   return Array.isArray(m?.transcript) ? (m.transcript as { speaker: string; start: number; text: string }[]) : [];
 }
+
+/** Deletes a meeting and its audio file. Used by "Discard" and by the Recordings page. */
+export async function deleteMeeting(meetingId: string): Promise<{ ok: boolean; error?: string }> {
+  const user = await requireUser();
+  const m = await db.meeting.findFirst({ where: { id: meetingId, case: { firmId: user.firm.id } } });
+  if (!m) return { ok: false, error: "Recording not found" };
+  if (m.audioKey) await storage.remove(m.audioKey).catch(() => {});
+  await db.meeting.delete({ where: { id: m.id } });
+  await audit(user.firm.id, user.id, "delete", "Meeting", m.id);
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Renames a recording. */
+export async function renameMeeting(meetingId: string, title: string): Promise<{ ok: boolean; error?: string }> {
+  const user = await requireUser();
+  const t = title.trim().slice(0, 150);
+  if (!t) return { ok: false, error: "Give the recording a name" };
+  const m = await db.meeting.findFirst({ where: { id: meetingId, case: { firmId: user.firm.id } } });
+  if (!m) return { ok: false, error: "Recording not found" };
+  await db.meeting.update({ where: { id: m.id }, data: { title: t } });
+  await audit(user.firm.id, user.id, "update", "Meeting", m.id);
+  revalidatePath("/", "layout");
+  return { ok: true };
+}

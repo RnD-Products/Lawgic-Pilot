@@ -1,36 +1,51 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  LayoutDashboard, Briefcase, Mic, Gavel, Inbox, FileStack, Clock, Receipt,
+  LayoutDashboard, Briefcase, Mic, Gavel, Inbox, FileStack, Clock, Receipt, Users, FolderOpen, ListChecks,
   BookOpen, Scale, ArrowLeftRight, Library, Headset, BarChart3, Settings,
 } from "lucide-react";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon };
 
-/** The app's sections: used by the sidebar and for the page title in the top bar. */
+/** The app's places (never one-off actions: those live in the top bar's New menu). Used by the sidebar, the phone menu and the top bar title. */
 export const NAV_SECTIONS: { title?: string; items: NavItem[] }[] = [
   { title: "Workspace", items: [
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/cases", label: "Cases", icon: Briefcase },
-    { href: "/recorder", label: "Record meeting", icon: Mic },
-    { href: "/hearings/new", label: "Hearing update", icon: Gavel },
+    { href: "/clients", label: "Clients", icon: Users },
+    { href: "/hearings", label: "Hearings", icon: Gavel },
+    { href: "/recordings", label: "Recordings", icon: Mic },
+    { href: "/documents", label: "Documents", icon: FolderOpen },
+    { href: "/tasks", label: "Tasks", icon: ListChecks },
+  ] },
+  { title: "Money", items: [
+    { href: "/billing", label: "Billing", icon: Receipt },
+    { href: "/time", label: "Time", icon: Clock },
+  ] },
+  { title: "Practice", items: [
     { href: "/intake", label: "Intake", icon: Inbox },
     { href: "/templates", label: "Templates", icon: FileStack },
-    { href: "/time", label: "Time", icon: Clock },
-    { href: "/billing", label: "Billing", icon: Receipt },
-  ] },
-  { title: "Intelligence", items: [
     { href: "/research", label: "Research", icon: BookOpen },
+    { href: "/knowledge", label: "Knowledge base", icon: Library },
+  ] },
+  { title: "Insights", items: [
+    { href: "/stats", label: "Statistics", icon: BarChart3 },
     { href: "/analytics", label: "Judge analytics", icon: Scale },
     { href: "/dockets", label: "Dockets & e-filing", icon: ArrowLeftRight },
-    { href: "/knowledge", label: "Knowledge base", icon: Library },
     { href: "/receptionist", label: "AI receptionist", icon: Headset },
-    { href: "/stats", label: "Statistics", icon: BarChart3 },
   ] },
   { items: [{ href: "/settings", label: "Settings", icon: Settings }] },
 ];
 
+/** One-off actions, offered from the top bar's New menu and the phone's Record button. */
+export const NEW_ACTIONS = [
+  { href: "/recorder", label: "Record a meeting", hint: "In person, online or upload", icon: Mic },
+  { href: "/hearings/new", label: "Log a hearing", hint: "Paste or upload the court record", icon: Gavel },
+  { href: "/cases?new=1", label: "New case", hint: "Open a matter for a client", icon: Briefcase },
+  { href: "/intake?new=1", label: "New intake", hint: "Capture a lead and check conflicts", icon: Inbox },
+] as const;
+
 const ALL = NAV_SECTIONS.flatMap((s) => s.items);
-export const isActive = (path: string, href: string) => path === href || (["/dashboard-old", "/dashboard-blue", "/dashboard-green", "/dashboard-atlas"].includes(path) && href === "/dashboard") || (href !== "/dashboard" && path.startsWith(href + "/")) || (href !== "/dashboard" && path === href);
+export const isActive = (path: string, href: string) => path === href || (href !== "/dashboard" && path.startsWith(href + "/") && !(href === "/hearings" && path === "/hearings/new"));
 
 /** Title and breadcrumb for the top bar, from the URL. */
 export function pageTitle(path: string): { title: string; crumbs: { label: string; href?: string }[] } {
@@ -39,6 +54,12 @@ export function pageTitle(path: string): { title: string; crumbs: { label: strin
     const sub = { "/settings/jurisdiction": "Jurisdictions & language", "/settings/security": "Security & compliance", "/settings/developers": "Developers" }[path] ?? "Settings";
     return { title: sub, crumbs: [{ label: "Settings", href: "/settings" }, { label: sub }] };
   }
+  if (/^\/recordings\/[^/]+/.test(path)) return { title: "Recording", crumbs: [{ label: "Recordings", href: "/recordings" }, { label: "Recording" }] };
+  if (/^\/clients\/[^/]+/.test(path)) return { title: "Client", crumbs: [{ label: "Clients", href: "/clients" }, { label: "Client" }] };
+  if (path === "/recorder") return { title: "Record a meeting", crumbs: [{ label: "Recordings", href: "/recordings" }, { label: "Record" }] };
+  if (path === "/hearings/new") return { title: "Log a hearing", crumbs: [{ label: "Hearings", href: "/hearings" }, { label: "Log a hearing" }] };
+  if (path === "/search") return { title: "Search", crumbs: [{ label: "Workspace" }, { label: "Search" }] };
+  if (path === "/notifications") return { title: "Notifications", crumbs: [{ label: "Workspace" }, { label: "Notifications" }] };
   if (path === "/onboarding") return { title: "Set up your firm", crumbs: [{ label: "Workspace" }, { label: "Set up" }] };
   const item = ALL.find((n) => isActive(path, n.href));
   const section = NAV_SECTIONS.find((s) => item && s.items.includes(item))?.title ?? "Workspace";

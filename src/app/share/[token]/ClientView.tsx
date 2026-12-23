@@ -4,6 +4,10 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { stagesFor, money, fmtDate, daysSince } from "@/lib/format";
 import { payInvoice } from "@/app/actions/share";
+import { clientMessages, clientSend, clientUpload } from "@/app/actions/messages";
+import MessageThread from "@/components/MessageThread";
+import { Toaster } from "@/components/ui/Toast";
+import { MessagesSquare } from "lucide-react";
 import { Card, Badge, SectionTitle, StatTile, EmptyState } from "@/components/ui";
 
 export type ClientCase = {
@@ -23,6 +27,7 @@ export default function ClientView({ token, c, paid, demoPayments }: { token: st
 
   return (
     <div className="min-h-screen bg-canvas">
+    <Toaster />
     <header className="border-b border-line bg-surface">
       <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-4">
         <span className="flex items-center gap-2.5"><Scale size={26} strokeWidth={2} aria-hidden className="shrink-0 text-[#40ce82]" /><span className="font-semibold">{c.firm}</span></span>
@@ -59,6 +64,10 @@ export default function ClientView({ token, c, paid, demoPayments }: { token: st
             <div><p className="text-sm text-slate-500">Next court date</p><p className="text-xl font-semibold">{fmtDate(c.nextDate)}</p><p className="text-sm text-slate-600">{[c.nextEvent, c.court].filter(Boolean).join(" · ")}</p></div>
           </Card>
         )}
+        <Card>
+          <SectionTitle icon={MessagesSquare} title={`Messages with ${c.firm}`} subtitle="Ask a question or send a document. Your lawyer is notified." />
+          <MessageThread me="client" otherName={c.firm} load={() => clientMessages(token)} send={(t) => clientSend(token, t)} upload={(fd) => clientUpload(token, fd)} docHref={(id) => `/api/share/${token}/documents/${id}`} />
+        </Card>
         {c.updates && (
           <Card>
             <SectionTitle icon={MessageSquareText} title="Updates from your lawyer" />

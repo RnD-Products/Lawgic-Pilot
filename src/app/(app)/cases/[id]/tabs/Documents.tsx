@@ -1,11 +1,12 @@
 "use client";
+import DocumentActions from "@/app/(app)/documents/DocumentActions";
 import { useMemo, useRef, useState, useTransition } from "react";
 import type { CaseView } from "@/lib/types";
 import { fmtDate } from "@/lib/format";
 import { ACCEPTED_UPLOADS } from "@/lib/uploads";
 import { setDocumentShared, uploadDocuments } from "@/app/actions/cases";
 import { FileText, FileImage, FileSpreadsheet, Upload, Search, FolderOpen, SearchX } from "lucide-react";
-import { Card, Badge, Tag, AiNote, SectionTitle, EmptyState, Switch, StatusMessage, btn, field, table, type Msg } from "@/components/ui";
+import { Card, Badge, Tag, AiNote, SectionTitle, EmptyState, Switch, StatusMessage, btn, field, table, toast, type Msg } from "@/components/ui";
 
 const fileIcon = (type: string) => /image|png|jpe?g/i.test(type) ? FileImage : /sheet|xls|csv/i.test(type) ? FileSpreadsheet : FileText;
 const ext = (name: string) => name.includes(".") ? name.split(".").pop()!.slice(0, 4) : "file";
@@ -46,7 +47,7 @@ export default function Documents({ c }: { c: CaseView }) {
       {docs.length > 0 && (
         <div className={table.wrap}>
           <table className={`${table.table} min-w-[720px]`}>
-            <thead className={table.head}><tr>{["Document", "Format", "Tags", "Added", "Client can see"].map((h) => <th key={h} className={table.th}>{h}</th>)}</tr></thead>
+            <thead className={table.head}><tr>{["Document", "Format", "Tags", "Added", "Client can see", ""].map((h, i) => <th key={i} className={table.th}>{h || <span className="sr-only">Actions</span>}</th>)}</tr></thead>
             <tbody className={table.body}>
               {docs.map((d) => {
                 const Icon = fileIcon(d.type);
@@ -66,10 +67,11 @@ export default function Documents({ c }: { c: CaseView }) {
                     <td className={`${table.td} whitespace-nowrap text-slate-600`}>{fmtDate(d.uploaded)}</td>
                     <td className={table.td}>
                       <span className="flex items-center gap-2">
-                        <Switch checked={d.sharedWithClient} label={`Client can see ${d.name}`} onChange={(v) => start(async () => { await setDocumentShared(d.id, v); })} />
+                        <Switch checked={d.sharedWithClient} label={`Client can see ${d.name}`} onChange={(v) => start(async () => { const r = await setDocumentShared(d.id, v); toast(r.ok ? (v ? "Shared with the client" : "No longer shared") : r.error, { tone: r.ok ? "ok" : "error" }); })} />
                         <span className="text-xs text-slate-500">{d.sharedWithClient ? "Shared" : "Private"}</span>
                       </span>
                     </td>
+                    <td className={`${table.td} text-right`}><DocumentActions id={d.id} name={d.name} shared={d.sharedWithClient} /></td>
                   </tr>
                 );
               })}

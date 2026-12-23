@@ -5,6 +5,9 @@ import { fmtDate, money } from "@/lib/format";
 import { Share2, Eye, Link2, Milestone, CalendarDays, MessageSquareText, BarChart3, FolderOpen, Receipt, Copy, Check, ExternalLink, Lock, type LucideIcon } from "lucide-react";
 import { SHARE_SECTIONS, DEFAULT_SECTIONS } from "@/lib/share";
 import { createShareLink, revokeShareLink } from "@/app/actions/share";
+import { firmMessages, firmSend, firmCancelRequest } from "@/app/actions/messages";
+import MessageThread from "@/components/MessageThread";
+import { MessagesSquare } from "lucide-react";
 import { Card, ConfirmButton, Switch, SectionTitle, EmptyState, Badge, btn, fieldBlock } from "@/components/ui";
 
 const SECTION_ICON: Record<string, LucideIcon> = { status: Milestone, nextDate: CalendarDays, updates: MessageSquareText, stats: BarChart3, documents: FolderOpen, invoices: Receipt };
@@ -36,6 +39,10 @@ export default function ShareBuilder({ c, links }: { c: CaseView; links: ShareLi
   return (
     <div className="grid gap-6 lg:grid-cols-5">
       <div className="space-y-6 lg:col-span-3">
+      <Card>
+        <SectionTitle icon={MessagesSquare} title={`Messages with ${c.client}`} subtitle="Shown on every active client link. Request documents and the client can upload them there." />
+        <MessageThread me="firm" otherName={c.client.split(" ")[0]} load={() => firmMessages(c.id)} send={(t) => firmSend(c.id, t)} request={(t) => firmSend(c.id, t, "request")} cancelRequest={firmCancelRequest} docHref={(id) => `/api/documents/${id}`} />
+      </Card>
       <Card>
         <SectionTitle icon={Share2} title="What the client sees" subtitle={`Strategy notes, recordings and internal tasks are never shared with ${c.client}.`} action={<span className="text-xs text-slate-500">{sections.length} of {SHARE_SECTIONS.length} on</span>} />
         <ul className="grid gap-2 sm:grid-cols-2">

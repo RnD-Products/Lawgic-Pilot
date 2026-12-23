@@ -3,12 +3,13 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { CaseOption } from "@/lib/types";
-import { processMeeting, approveMeeting, type MeetingDraft } from "@/app/actions/meetings";
-import { Users, Video, Upload, Mic, Square, ShieldCheck, ClipboardList, Check, Loader2 } from "lucide-react";
-import { Card, PageHeader, Badge, AiNote, SourceBadge, SectionTitle, fieldBlock, labelText } from "@/components/ui";
+import { processMeeting, approveMeeting, deleteMeeting, type MeetingDraft } from "@/app/actions/meetings";
+import { Users, Video, Upload, Mic, Square, ShieldCheck, ClipboardList, Check, Loader2, AlertTriangle, Download, RotateCcw } from "lucide-react";
+import { toast } from "@/components/ui/Toast";
+import { Card, PageHeader, Badge, AiNote, SourceBadge, SectionTitle, fieldBlock, labelText, btn, ConfirmButton } from "@/components/ui";
 import OnlineBot from "./OnlineBot";
 
-type Phase = "setup" | "recording" | "processing" | "review" | "approved";
+type Phase = "setup" | "recording" | "processing" | "failed" | "review" | "approved";
 const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
 
 export default function Recorder({ cases, region, lawyer, firm, demo }: { cases: CaseOption[]; region: string | null; lawyer: string; firm: string; demo: { ai: boolean; stt: boolean } }) {
@@ -27,21 +28,52 @@ export default function Recorder({ cases, region, lawyer, firm, demo }: { cases:
   const [draft, setDraft] = useState<MeetingDraft>();
   const [edit, setEdit] = useState({ summary: "", keyFacts: "", actionItems: "", clientUpdateDraft: "" });
   const [tasksMade, setTasksMade] = useState(0);
+  const [pending, setPending] = useState<{ audio?: Blob | File; durationSec: number }>();
+  const [busy, setBusy] = useState(false);
   const rec = useRef<MediaRecorder | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const caseTitle = cases.find((x) => x.id === caseId)?.title ?? "";
 
   async function submit(audio: Blob | File | undefined, durationSec: number) {
     setPhase("processing"); setError(undefined);
+    // Keep the audio in memory until the server confirms it is saved, so a failed upload can be retried or downloaded.
+    setPending({ audio, durationSec });
     const fd = new FormData();
     fd.set("caseId", caseId); fd.set("title", title); fd.set("mode", mode); fd.set("consent", String(consent));
     fd.set("consentNames", names); fd.set("durationSec", String(durationSec));
     if (audio) fd.set("audio", audio instanceof File ? audio : new File([audio], "meeting.webm", { type: audio.type || "audio/webm" }));
-    const r = await processMeeting(fd);
-    if (!r.ok) { setError(r.error); setPhase("setup"); return; }
+    let r: Awaited<ReturnType<typeof processMeeting>>;
+    try {
+      r = await Promise.race([
+        processMeeting(fd),
+        new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), 120_000)),
+      ]);
+    } catch (e) {
+      setError(e instanceof Error && e.message === "timeout" ? "The upload took too long. Your recording is still here. Try again, or download it so nothing is lost." : "We couldn't reach the server. Your recording is still here. Try again, or download it so nothing is lost.");
+      setPhase("failed"); return;
+    }
+    if (!r.ok) { setError(r.error); setPhase(audio ? "failed" : "setup"); return; }
+    setPending(undefined);
     setDraft(r.draft);
     setEdit({ summary: r.draft.summary, keyFacts: r.draft.keyFacts.join("\n"), actionItems: r.draft.actionItems.join("\n"), clientUpdateDraft: r.draft.clientUpdateDraft });
     setPhase("review");
+    toast("Recording saved to the case");
+  }
+  function downloadPending() {
+    if (!pending?.audio) return;
+    const a = document.createElement("a");
+    a.href = audioUrl ?? URL.createObjectURL(pending.audio);
+    a.download = pending.audio instanceof File ? pending.audio.name : `${title || "meeting"}.webm`;
+    a.click();
+  }
+  async function discard() {
+    if (!draft) return reset();
+    setBusy(true);
+    const r = await deleteMeeting(draft.id);
+    setBusy(false);
+    if (!r.ok) return setError(r.error);
+    toast("Recording and draft deleted");
+    reset();
   }
 
   async function start() {
@@ -65,11 +97,13 @@ export default function Recorder({ cases, region, lawyer, firm, demo }: { cases:
   function stop() { if (timer.current) clearInterval(timer.current); rec.current?.stop(); }
   async function approve() {
     if (!draft) return;
+    setBusy(true);
     const r = await approveMeeting(draft.id, { summary: edit.summary, keyFacts: lines(edit.keyFacts), actionItems: lines(edit.actionItems), clientUpdateDraft: edit.clientUpdateDraft });
+    setBusy(false);
     if (!r.ok) return setError(r.error);
-    setTasksMade(r.tasks ?? 0); setPhase("approved");
+    setTasksMade(r.tasks ?? 0); setPhase("approved"); toast("Summary approved and filed");
   }
-  function reset() { setPhase("setup"); setDraft(undefined); setAudioUrl(undefined); setFile(undefined); setConsent(false); setError(undefined); }
+  function reset() { setPhase("setup"); setDraft(undefined); setPending(undefined); setAudioUrl(undefined); setFile(undefined); setConsent(false); setError(undefined); }
   const mmss = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 
   if (!cases.length) return (<><PageHeader title="Record a client meeting" /><Card><p className="text-sm text-slate-500">Add an active case first. <Link href="/cases" className="text-brand-600">Go to cases →</Link></p></Card></>);
@@ -139,6 +173,20 @@ export default function Recorder({ cases, region, lawyer, firm, demo }: { cases:
         <Card className="text-center"><p className="flex items-center justify-center gap-2 py-10 text-sm text-slate-500" aria-live="polite"><Loader2 size={16} aria-hidden className="animate-spin text-brand-600" />Saving the recording, transcribing and drafting the summary…</p></Card>
       )}
 
+      {phase === "failed" && (
+        <Card className="text-center">
+          <div className="mx-auto mt-4 grid h-12 w-12 place-items-center rounded-full bg-rose-50 text-rose-600"><AlertTriangle size={22} aria-hidden /></div>
+          <h2 className="mt-3 font-semibold">The recording wasn&apos;t saved yet</h2>
+          <p className="mx-auto mt-1 max-w-md text-sm text-slate-600" role="alert">{error}</p>
+          {audioUrl && <audio controls src={audioUrl} className="mx-auto mt-4 w-full max-w-md" />}
+          <div className="mb-4 mt-5 flex flex-wrap justify-center gap-2">
+            <button type="button" onClick={() => pending && submit(pending.audio, pending.durationSec)} className={btn.primary}><RotateCcw size={16} aria-hidden />Try again</button>
+            {pending?.audio && <button type="button" onClick={downloadPending} className={btn.secondary}><Download size={16} aria-hidden />Download recording</button>}
+            <ConfirmButton onConfirm={reset} confirmLabel="Delete it" className={btn.ghost}>Discard</ConfirmButton>
+          </div>
+        </Card>
+      )}
+
       {phase === "review" && draft && (
         <div className="grid gap-6 lg:grid-cols-3">
           <Card className="lg:col-span-2">
@@ -157,8 +205,8 @@ export default function Recorder({ cases, region, lawyer, firm, demo }: { cases:
             <AiNote>Check every line against the recording before approving. Nothing is shared with the client until you approve the update separately.</AiNote>
             {error && <p className="mt-3 text-sm text-rose-600" role="alert">{error}</p>}
             <div className="mt-5 flex gap-2">
-              <button onClick={approve} className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-ink">Approve & file to case</button>
-              <button onClick={reset} className="rounded-full border border-line px-4 py-2 text-sm">Discard review, record another</button>
+              <button onClick={approve} disabled={busy} className={btn.primary}>{busy && <Loader2 size={16} aria-hidden className="animate-spin" />}Approve & file to case</button>
+              <ConfirmButton onConfirm={discard} disabled={busy} confirmLabel="Delete recording and draft" className={btn.secondary}>Discard</ConfirmButton>
             </div>
           </Card>
           <Card>
@@ -172,11 +220,12 @@ export default function Recorder({ cases, region, lawyer, firm, demo }: { cases:
 
       {phase === "approved" && (
         <Card>
-          <h2 className="font-semibold">✓ Approved and filed to {caseTitle}</h2>
+          <h2 className="flex items-center gap-2 font-semibold"><span className="grid h-7 w-7 place-items-center rounded-full bg-emerald-50 text-emerald-700"><Check size={16} aria-hidden /></span>Approved and filed to {caseTitle}</h2>
           <p className="mt-2 text-sm text-slate-600">{tasksMade} task{tasksMade === 1 ? "" : "s"} created. The client update is waiting for your approval on the case overview.</p>
           <div className="mt-4 flex gap-2">
-            <Link href={`/cases/${caseId}`} className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-ink">Open case</Link>
-            <button onClick={reset} className="rounded-full border border-line px-4 py-2 text-sm">Record another</button>
+            <Link href={`/recordings/${draft?.id ?? ""}`} className={btn.primary}>View recording</Link>
+            <Link href={`/cases/${caseId}?tab=meetings`} className={btn.secondary}>Open case</Link>
+            <button onClick={reset} className={btn.ghost}>Record another</button>
           </div>
         </Card>
       )}

@@ -7,8 +7,9 @@ import { listInvoices } from "@/lib/queries";
 import { paymentsEnabled } from "@/lib/payments";
 import { money, fmtDate } from "@/lib/format";
 import { Card, PageHeader, Stat, Badge, Tag, SectionTitle, EmptyState, table } from "@/components/ui";
+import InvoiceActions from "@/components/InvoiceActions";
 
-const VIEWS = ["All", "Unpaid", "Overdue", "Paid"] as const;
+const VIEWS = ["All", "Drafts", "Unpaid", "Overdue", "Paid"] as const;
 
 async function BillingPage({ searchParams }: { searchParams: Promise<{ view?: string; all?: string }> }) {
   const user = await requireUser();
@@ -18,8 +19,9 @@ async function BillingPage({ searchParams }: { searchParams: Promise<{ view?: st
   const due = invoices.filter((i) => i.status === "Due" || i.status === "Overdue");
   const overdue = invoices.filter((i) => i.status === "Overdue");
   const paid = invoices.filter((i) => i.status === "Paid");
-  const shown = view === "Unpaid" ? due : view === "Overdue" ? overdue : view === "Paid" ? paid : invoices;
-  const count = { All: invoices.length, Unpaid: due.length, Overdue: overdue.length, Paid: paid.length };
+  const drafts = invoices.filter((i) => i.status === "Draft");
+  const shown = view === "Drafts" ? drafts : view === "Unpaid" ? due : view === "Overdue" ? overdue : view === "Paid" ? paid : invoices;
+  const count = { All: invoices.length, Drafts: drafts.length, Unpaid: due.length, Overdue: overdue.length, Paid: paid.length };
   return (
     <>
       <PageHeader title="Billing & payments" subtitle="Invoices, online payments, and trust vs operating funds kept separate." />
@@ -43,7 +45,7 @@ async function BillingPage({ searchParams }: { searchParams: Promise<{ view?: st
         </div>
         <div className={table.wrap}>
           <table className={`${table.table} min-w-[760px]`}>
-            <thead className={table.head}><tr>{["Client", "Case", "Account", "Due", "Amount", "Status"].map((h) => <th key={h} className={`${table.th} ${h === "Amount" ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
+            <thead className={table.head}><tr>{["Client", "Case", "Account", "Due", "Amount", "Status", ""].map((h, k) => <th key={k} className={`${table.th} ${h === "Amount" ? "text-right" : ""}`}>{h || <span className="sr-only">Actions</span>}</th>)}</tr></thead>
             <tbody className={table.body}>
               {(all ? shown : shown.slice(0, PAGE)).map((i) => (
                 <tr key={i.id} className={table.row}>
@@ -53,6 +55,7 @@ async function BillingPage({ searchParams }: { searchParams: Promise<{ view?: st
                   <td className={`${table.td} whitespace-nowrap text-slate-600`}>{fmtDate(i.due)}</td>
                   <td className={`${table.td} text-right font-semibold`}>{money(i.amount)}</td>
                   <td className={table.td}><span className="flex gap-1"><Badge tone={i.status === "Paid" ? "green" : i.status === "Overdue" ? "red" : i.status === "Draft" ? "slate" : "amber"} dot>{i.status}</Badge>{i.provider === "demo" && <Badge tone="amber">demo</Badge>}</span></td>
+                  <td className={`${table.td} text-right`}><span className="inline-flex items-center gap-1"><InvoiceActions i={i} /></span></td>
                 </tr>
               ))}
             </tbody>

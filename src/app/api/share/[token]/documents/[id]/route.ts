@@ -7,8 +7,11 @@ import { loadShare } from "@/lib/share-server";
 export async function GET(_req: Request, ctx: RouteContext<"/api/share/[token]/documents/[id]">) {
   const { token, id } = await ctx.params;
   const share = await loadShare(token);
-  if (share.state !== "ok" || !share.sections.includes("documents")) return new Response("Not found", { status: 404 });
-  const doc = await db.document.findFirst({ where: { id, caseId: share.caseId, sharedWithClient: true } });
+  if (share.state !== "ok") return new Response("Not found", { status: 404 });
+  // Shared documents need the Documents section on; a file the client uploaded themselves is always theirs to open.
+  const own = await db.clientMessage.findFirst({ where: { caseId: share.caseId, kind: "upload", documentId: id } });
+  if (!own && !share.sections.includes("documents")) return new Response("Not found", { status: 404 });
+  const doc = await db.document.findFirst({ where: { id, caseId: share.caseId, ...(own ? {} : { sharedWithClient: true }) } });
   if (!doc?.storageKey) return new Response("Not found", { status: 404 });
   const data = await storage.get(doc.storageKey);
   await audit(share.firmId, `share:${share.linkId}`, "view", "Document", doc.id);

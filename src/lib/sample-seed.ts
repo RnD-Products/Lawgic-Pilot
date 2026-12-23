@@ -118,6 +118,16 @@ export async function seedFirmSampleData(db: PrismaClient, firmId: string, owner
       },
     });
     audit.push({ actor: leadId, action: "share", entity: "ShareLink", entityId: link.id, at: at(-14) });
+    // A short conversation on open cases, so the client messages panel is never empty in the demo.
+    if (c.status !== "Closed") {
+      const first = client.name.split(" ")[0];
+      await db.clientMessage.createMany({ data: [
+        { caseId: row.id, author: "firm", kind: "message", text: `Hi ${first}, your case page is live. You'll see every update and court date here.`, createdAt: at(-14), readAt: at(-13) },
+        { caseId: row.id, author: "client", kind: "message", text: "Thank you. Is there anything you need from me before the next date?", createdAt: at(-6, 18), readAt: at(-6, 20) },
+        { caseId: row.id, author: "firm", kind: "request", text: "Copies of any emails or letters you received about this matter", createdAt: at(-6, 20) },
+        { caseId: row.id, author: "client", kind: "message", text: "I'll gather them this week.", createdAt: at(-1, 9) },
+      ] });
+    }
     audit.push({ actor: `share:${link.id}`, action: "view", entity: "Case", entityId: row.id, at: at(-2, 19) });
   }
   await db.auditLog.createMany({ data: audit.map((a) => ({ ...a, firmId })) });
@@ -132,7 +142,7 @@ export async function clearFirmSampleData(db: PrismaClient, firmId: string) {
   const byCase = { caseId: { in: caseIds } };
   await db.$transaction([
     db.document.deleteMany({ where: byCase }), db.meeting.deleteMany({ where: byCase }), db.hearing.deleteMany({ where: byCase }),
-    db.task.deleteMany({ where: byCase }), db.clientUpdate.deleteMany({ where: byCase }), db.calendarEvent.deleteMany({ where: byCase }),
+    db.task.deleteMany({ where: byCase }), db.clientUpdate.deleteMany({ where: byCase }), db.clientMessage.deleteMany({ where: byCase }), db.calendarEvent.deleteMany({ where: byCase }),
     db.shareLink.deleteMany({ where: byCase }), db.invoice.deleteMany({ where: { OR: [byCase, { clientId: { in: clientIds } }] } }),
     db.auditLog.deleteMany({ where: { firmId, entityId: { in: caseIds } } }),
     db.case.deleteMany({ where: { id: { in: caseIds } } }), db.client.deleteMany({ where: { id: { in: clientIds } } }),
