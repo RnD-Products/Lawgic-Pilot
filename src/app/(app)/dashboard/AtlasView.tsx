@@ -22,8 +22,8 @@ const greeting = () => {
 };
 const card = "rounded-3xl bg-white p-6";
 const pillBlack = "inline-flex h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-medium text-primary-ink transition hover:bg-primary-hover";
-const pillGrey = "inline-flex h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full bg-secondary px-4 text-sm font-medium text-primary-ink transition hover:bg-secondary-hover";
-const pillOutline = "inline-flex h-9 whitespace-nowrap items-center gap-1.5 rounded-full border border-[#e7e7ea] bg-white px-4 text-sm font-medium text-[#111214] transition hover:bg-[#f6f6f7]";
+const pillGrey = "inline-flex h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[#0c2426]/20 bg-white px-4 text-sm font-medium text-primary-ink transition hover:border-[#0c2426]/40 hover:bg-[#f3f5f5]";
+const pillOutline = "inline-flex h-9 whitespace-nowrap items-center gap-1.5 rounded-full border border-[#0c2426]/20 bg-white px-4 text-sm font-medium text-primary-ink transition hover:border-[#0c2426]/40 hover:bg-[#f3f5f5]";
 const meta = "text-[#5f6268]";
 /** One 7-column template for the weekday row and the day cells, so they always line up. */
 const calGrid = "grid grid-cols-7 gap-1.5";
@@ -331,7 +331,7 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
         <section className={`${card} flex flex-col xl:col-span-5`}>
           <div className="mb-4 flex items-start justify-between gap-3">
             <div><h2>Calendar</h2><p className={`text-sm ${meta}`}>{now.toLocaleDateString("en-US", { month: "long", year: "numeric" })} · court dates marked</p></div>
-            <Link href="/hearings/new" className={pillBlack}>Add date</Link>
+            <Link href="/hearings/new" className={pillGrey}>Add date</Link>
           </div>
           <div className={`${calGrid} mb-1.5 text-xs ${meta}`} aria-hidden>
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <span key={d} className="pl-2 sm:pl-2.5">{d}</span>)}
@@ -354,7 +354,7 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
         <section className={`${card} xl:col-span-12`}>
           <div className="mb-3 flex items-start justify-between gap-3">
             <div><h2>Active cases</h2><p className={`text-sm ${meta}`}>Stage progress and the next deadline</p></div>
-            <Link href="/cases" className={pillBlack}><Briefcase size={14} aria-hidden />All cases</Link>
+            <Link href="/cases" className={pillGrey}><Briefcase size={14} aria-hidden />All cases</Link>
           </div>
           <div className="relative overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">

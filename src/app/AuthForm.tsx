@@ -51,7 +51,7 @@ export default function AuthForm({ mode, demo = false }: { mode: "login" | "sign
       {demo && isLogin && (
         <>
           <div className="my-6 flex items-center gap-3 text-xs text-[#5f6268]"><span className="h-px flex-1 bg-[#11121414]" />or explore first<span className="h-px flex-1 bg-[#11121414]" /></div>
-          <button type="button" onClick={useDemo} disabled={pending} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-secondary text-sm font-medium text-primary-ink transition hover:bg-secondary-hover disabled:opacity-50">
+          <button type="button" onClick={useDemo} disabled={pending} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[#0c2426]/20 bg-white text-sm font-medium text-primary-ink transition hover:border-[#0c2426]/40 hover:bg-[#f3f5f5] disabled:opacity-50">
             Use the demo account<Sparkles size={15} aria-hidden />
           </button>
         </>
