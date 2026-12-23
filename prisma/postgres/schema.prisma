@@ -60,7 +60,17 @@ model Firm {
   plan          String     @default("Trial") // Trial, Solo, Firm, Enterprise
   restrictCaseAccess Boolean @default(false) // when on, only owners/admins see every case; others see cases they're on
   suspendedAt   DateTime? // set by a platform admin; nobody in the firm can sign in
+  address       String? // shown on invoices and statements
+  phone         String?
+  website       String?
+  logoKey       String? // storage key of the uploaded logo
+  hourlyRateCents Int     @default(30000) // default billing rate
+  invoiceDueDays Int      @default(30)
+  invoiceNote   String? // payment instructions printed on invoices
+  previewFeatures Boolean @default(false) // show features that are still demos (research, dockets, ...)
   createdAt     DateTime   @default(now())
+  intakeLeads   IntakeLead[]
+  trustEntries  TrustEntry[]
   users         User[]
   clients       Client[]
   cases         Case[]
@@ -80,6 +90,9 @@ model User {
   inviteTokenHash String? @unique // sha256 of the invite token; set until the invite is accepted
   invitedAt    DateTime?
   lastActiveAt DateTime?
+  failedLogins Int       @default(0) // wrong passwords in a row; reset on success
+  lockedUntil  DateTime? // sign-in paused after too many wrong passwords
+  platformAdmin Boolean  @default(false) // set only by scripts/create-admin.mjs; also needs the email in PLATFORM_ADMIN_EMAILS
   createdAt    DateTime  @default(now())
   leadCases    Case[]    @relation("LeadLawyer")
   caseMemberships CaseMember[]
@@ -105,6 +118,7 @@ model Client {
   phone    String?
   cases    Case[]
   invoices Invoice[]
+  trustEntries TrustEntry[]
 }
 
 model Case {
@@ -154,6 +168,7 @@ model Document {
   sharedWithClient Boolean  @default(false)
   version          Int      @default(1)
   uploadedById     String?
+  deletedAt        DateTime? // in Recently deleted; restorable for 30 days
   createdAt        DateTime @default(now())
 }
 
@@ -177,6 +192,7 @@ model Meeting {
   summarySource     String? // claude | demo
   state             SummaryState @default(DRAFT)
   approvedById      String?
+  deletedAt         DateTime? // in Recently deleted; restorable for 30 days
   createdAt         DateTime     @default(now())
 }
 
@@ -299,4 +315,42 @@ model CaseMember {
 
   @@id([caseId, userId])
   @@index([userId])
+}
+
+/// A prospective client from the intake form or added by hand.
+model IntakeLead {
+  id           String    @id @default(cuid())
+  firmId       String
+  firm         Firm      @relation(fields: [firmId], references: [id])
+  name         String
+  email        String?
+  phone        String?
+  practiceArea String?
+  matter       String // short description of the problem
+  source       String    @default("Manual") // Website form | Referral | Phone | Manual
+  status       String    @default("New") // New | Conflict check | Consult booked | Engagement sent | Won | Declined
+  followUpAt   DateTime?
+  notes        String?
+  caseId       String? // set when converted into a case
+  createdAt    DateTime  @default(now())
+
+  @@index([firmId, status])
+}
+
+/// Client trust (IOLTA) ledger. Positive = money received into trust, negative = paid out or applied to an invoice.
+model TrustEntry {
+  id          String   @id @default(cuid())
+  firmId      String
+  firm        Firm     @relation(fields: [firmId], references: [id])
+  clientId    String
+  client      Client   @relation(fields: [clientId], references: [id])
+  caseId      String?
+  amountCents Int
+  kind        String // deposit | applied | refund
+  memo        String?
+  invoiceId   String?
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@index([firmId, clientId])
 }

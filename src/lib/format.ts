@@ -13,7 +13,11 @@ export const STAGES_BY_AREA: Record<string, CaseStage[]> = {
 };
 export const stagesFor = (area: string) => STAGES_BY_AREA[area] ?? STAGES_BY_AREA.default;
 
-export const money = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+/** US dollars, exact to the cent: whole amounts show no decimals ($1,250), others always two ($99.50). */
+export const money = (n: number) => {
+  const cents = Math.round(n * 100);
+  return (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 });
+};
 /** Formats a YYYY-MM-DD (or ISO) date string. */
 export const fmtDate = (d?: string | null) =>
   d ? new Date(d.length === 10 ? d + "T00:00:00" : d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—";

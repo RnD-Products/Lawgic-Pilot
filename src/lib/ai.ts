@@ -4,8 +4,8 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { extractHearing as extractHearingRules } from "./extract";
 
-// AI provider. Uses Claude when ANTHROPIC_API_KEY is set; otherwise returns clearly-labeled demo output
-// so the whole flow still works locally. Callers get `source` ("claude" | "demo" | "rules") to show in the UI.
+// AI provider. Uses Claude when ANTHROPIC_API_KEY is set. Without it, meeting summaries are left empty for the lawyer to write
+// and hearing details are picked out with simple rules. Callers get `source` ("claude" | "manual" | "rules").
 
 const MODEL = "claude-sonnet-5-5";
 export const aiEnabled = () => Boolean(process.env.ANTHROPIC_API_KEY);
@@ -36,24 +36,20 @@ const MeetingSummary = z.object({
   actionItems: z.array(z.string()).describe("Concrete follow-ups for the legal team or client, each one short imperative sentence"),
   clientUpdateDraft: z.string().describe("A short, plain-English update the lawyer could send the client. No legal strategy, no internal notes."),
 });
-export type MeetingSummary = z.infer<typeof MeetingSummary> & { source: "claude" | "demo" };
+export type MeetingSummary = z.infer<typeof MeetingSummary> & { source: "claude" | "manual" };
 
-const DEMO_SUMMARY: z.infer<typeof MeetingSummary> = {
-  summary: "Demo summary (no AI key configured). Client confirmed treatment is ongoing and shared new information about the incident timeline. Discussed the next filing and which documents are still needed.",
-  keyFacts: ["Physical therapy continues twice weekly", "New witness mentioned: neighbor (J. Ortiz)"],
-  actionItems: ["Ask client for pharmacy receipts", "Contact J. Ortiz for a statement"],
-  clientUpdateDraft: "Thanks for meeting with us today. We're gathering a few more records and will contact a new witness you mentioned. We'll let you know as soon as there's news.",
-};
+// Without an AI key (or when the AI call fails) nothing is made up: the lawyer writes the notes themselves.
+const EMPTY_SUMMARY: z.infer<typeof MeetingSummary> = { summary: "", keyFacts: [], actionItems: [], clientUpdateDraft: "" };
 
 export async function summarizeMeeting(input: { caseTitle: string; practiceArea: string; transcript: string }): Promise<MeetingSummary> {
-  if (!aiEnabled() || !input.transcript.trim()) return { ...DEMO_SUMMARY, source: "demo" };
+  if (!aiEnabled() || !input.transcript.trim()) return { ...EMPTY_SUMMARY, source: "manual" };
   const result = await structured(
     MeetingSummary,
     "You summarize recorded lawyer–client meetings for a law firm's case file. Only use facts stated in the transcript. " +
       "Never invent names, dates or amounts. The client update must be plain English, warm and brief, and must not reveal strategy.",
     `Case: ${input.caseTitle} (${input.practiceArea})\n\nTranscript:\n${input.transcript}`,
   );
-  return result ? { ...result, source: "claude" } : { ...DEMO_SUMMARY, source: "demo" };
+  return result ? { ...result, source: "claude" } : { ...EMPTY_SUMMARY, source: "manual" };
 }
 
 // ---- Hearing extraction ----

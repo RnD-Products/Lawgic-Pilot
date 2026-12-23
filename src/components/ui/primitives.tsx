@@ -152,7 +152,7 @@ export function AiNote({ children }: { children: React.ReactNode }) {
 
 /** Labels where AI/transcription output came from, so demo output is never mistaken for real output. */
 export function SourceBadge({ source, label }: { source?: string; label: string }) {
-  if (!source || source === "sample") return null;
+  if (!source || source === "sample" || source === "manual" || source === "none") return null;
   if (source === "demo" || source === "rules") return <Badge tone="amber">{label}: {source === "demo" ? "demo" : "rule-based"}</Badge>;
   return <Badge tone="violet">{label}: {source === "claude" ? "Claude" : source === "deepgram" ? "Deepgram" : source}</Badge>;
 }

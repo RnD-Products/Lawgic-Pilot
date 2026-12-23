@@ -54,10 +54,15 @@ export type CurrentUser = {
  * Platform admins run the Lawgic Pilot service itself (not a law firm). Set PLATFORM_ADMIN_EMAILS
  * (comma-separated) in production. Outside production the demo owner is a platform admin so the console can be reviewed.
  */
-export function isPlatformAdmin(email: string) {
+export function platformAdminEmail(email: string) {
   const list = (process.env.PLATFORM_ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
   if (list.length) return list.includes(email.toLowerCase());
   return process.env.NODE_ENV !== "production" && email.toLowerCase() === "demo@lawgicpilot.test";
+}
+
+/** Needs both: the email on the list AND the account flagged by scripts/create-admin.mjs (so nobody can sign up or be invited as admin). */
+export function isPlatformAdmin(user: { email: string; platformAdmin: boolean }) {
+  return user.platformAdmin && platformAdminEmail(user.email);
 }
 
 /** The signed-in user, or null. Deduplicated per request. */
@@ -77,7 +82,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (!user || !user.active || user.firm.suspendedAt) return null;
   return {
     id: user.id, name: user.name, email: user.email, role: user.role, title: user.title,
-    platformAdmin: isPlatformAdmin(user.email),
+    platformAdmin: isPlatformAdmin(user),
     firm: {
       id: user.firm.id, name: user.firm.name, onboarded: user.firm.onboarded, practiceAreas: strings(user.firm.practiceAreas),
       region: user.firm.region, country: user.firm.country, size: user.firm.size,

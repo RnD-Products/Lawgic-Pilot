@@ -194,7 +194,7 @@ export async function acceptInvite(token: string, input: { name: string; passwor
   const name = input.name.trim().slice(0, 120) || info.name;
   const u = await db.user.update({
     where: { inviteTokenHash: sha256(token) },
-    data: { name, passwordHash: await hashPassword(input.password), inviteTokenHash: null, lastActiveAt: new Date() },
+    data: { name, passwordHash: await hashPassword(input.password), inviteTokenHash: null, failedLogins: 0, lockedUntil: null, lastActiveAt: new Date() },
   });
   await db.session.deleteMany({ where: { userId: u.id } }); // a reset signs out every other device
   await audit(u.firmId, name, info.joining ? "join firm" : "reset password", "User", u.id);

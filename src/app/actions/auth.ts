@@ -2,9 +2,12 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { createSession, destroySession, hashPassword, requireUser, verifyPassword } from "@/lib/auth";
+import { createSession, destroySession, hashPassword, platformAdminEmail, requireUser, verifyPassword } from "@/lib/auth";
 import { usesTempDemoDb } from "@/lib/demo-session";
 import { seedFirmSampleData } from "@/lib/sample-seed";
+
+const MAX_ATTEMPTS = 5;
+const LOCK_MINUTES = 15;
 
 export type AuthState = { error?: string; email?: string } | undefined;
 
@@ -21,6 +24,8 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   if (!parsed.success) return { error: parsed.error.issues[0].message, email: String(form.get("email") ?? "") };
   const { name, email, password } = parsed.data;
   if (await db.user.findUnique({ where: { email } })) return { error: "An account with that email already exists. Sign in instead.", email };
+  // Platform admin accounts are only created from the server (npm run admin:create), never through sign-up.
+  if (platformAdminEmail(email)) return { error: "This email can't be used to sign up. Use a different email.", email };
 
   const user = await db.$transaction(async (tx) => {
     const firm = await tx.firm.create({ data: { name: "My firm" } });
@@ -34,8 +39,18 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
   const user = email ? await db.user.findUnique({ where: { email } }) : null;
+  // After 5 wrong passwords in a row the account waits 15 minutes before it can try again.
+  if (user?.lockedUntil && user.lockedUntil > new Date()) {
+    const mins = Math.max(1, Math.ceil((user.lockedUntil.getTime() - Date.now()) / 60000));
+    return { error: `Too many wrong passwords. Try again in ${mins} minute${mins === 1 ? "" : "s"}, or reset your password.`, email };
+  }
   // Same message for unknown email and wrong password, so accounts can't be discovered.
   if (!user || !(await verifyPassword(password, user.passwordHash))) {
+    if (user) {
+      const failed = user.failedLogins + 1;
+      await db.user.update({ where: { id: user.id }, data: failed >= MAX_ATTEMPTS ? { failedLogins: 0, lockedUntil: new Date(Date.now() + LOCK_MINUTES * 60000) } : { failedLogins: failed } });
+      if (failed >= MAX_ATTEMPTS) return { error: `Too many wrong passwords. Try again in ${LOCK_MINUTES} minutes, or reset your password.`, email };
+    }
     // On the temporary demo database only the seeded demo account exists, so say so.
     const hint = usesTempDemoDb() ? " This demo site only has the demo account: demo@lawgicpilot.test / lawgicpilot-demo-2026." : "";
     return { error: `Email or password is incorrect.${hint}`, email };
@@ -44,7 +59,7 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   if (!user.active) return { error: "This account has been turned off. Ask your firm's owner or admin to turn it back on.", email };
   if (firm?.suspendedAt) return { error: "Your firm's account is paused. Contact Lawgic Pilot support to restore access.", email };
   await createSession(user.id, form.get("remember") === "on");
-  await db.user.update({ where: { id: user.id }, data: { lastActiveAt: new Date() } });
+  await db.user.update({ where: { id: user.id }, data: { lastActiveAt: new Date(), failedLogins: 0, lockedUntil: null } });
   redirect(firm?.onboarded ? "/dashboard" : "/onboarding");
 }
 

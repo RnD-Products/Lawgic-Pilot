@@ -104,7 +104,7 @@ async function BillingPage({ searchParams }: { searchParams: Promise<{ view?: st
         <Info size={14} aria-hidden className="mt-px shrink-0" />
         {paymentsEnabled()
           ? "Online payments: Stripe Checkout (card). Clients pay from their share link; paid invoices update automatically via the Stripe webhook."
-          : "Online payments are in demo mode: clients can “pay” from their share link, but no money moves. Add STRIPE_SECRET_KEY to .env.local to use Stripe."}
+          : "Online card payments aren't turned on yet, so clients are asked to pay you directly. When money arrives, use Record payment on the invoice."}
       </p>
     </>
   );

@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { randomBytes, randomInt } from "node:crypto";
 import { db } from "@/lib/db";
-import { audit, requireUser, sha256, NOT_ALLOWED } from "@/lib/auth";
+import { audit, caseScope, requireUser, sha256, NOT_ALLOWED } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { SHARE_SECTIONS } from "@/lib/share";
 import { paymentsEnabled, createCheckout } from "@/lib/payments";
@@ -17,7 +17,7 @@ export type CreateShareResult = { ok: true; token: string; pin?: string } | { ok
 export async function createShareLink(caseId: string, input: { sections: string[]; expiresDays: number; pin: boolean }): Promise<CreateShareResult> {
   const user = await requireUser();
   if (!can(user.role, "share.manage")) return { ok: false, error: NOT_ALLOWED };
-  const c = await db.case.findFirst({ where: { id: caseId, firmId: user.firm.id } });
+  const c = await db.case.findFirst({ where: { id: caseId, ...caseScope(user) } });
   if (!c) return { ok: false, error: "Case not found" };
   const sections = input.sections.filter((s) => KEYS.has(s));
   if (!sections.length) return { ok: false, error: "Turn on at least one section" };
@@ -35,7 +35,7 @@ export async function createShareLink(caseId: string, input: { sections: string[
 export async function revokeShareLink(linkId: string): Promise<{ ok: boolean }> {
   const user = await requireUser();
   if (!can(user.role, "share.manage")) return { ok: false };
-  const link = await db.shareLink.findFirst({ where: { id: linkId, case: { firmId: user.firm.id } } });
+  const link = await db.shareLink.findFirst({ where: { id: linkId, case: caseScope(user) } });
   if (!link) return { ok: false };
   await db.shareLink.update({ where: { id: linkId }, data: { revokedAt: new Date() } });
   await audit(user.firm.id, user.id, "revoke", "ShareLink", linkId);
@@ -75,12 +75,8 @@ export async function payInvoice(token: string, invoiceId: string): Promise<PayR
   const inv = await db.invoice.findFirst({ where: { id: invoiceId, caseId: share.caseId }, include: { client: true } });
   if (!inv || inv.status === "PAID" || inv.status === "VOID") return { ok: false, error: "This invoice can't be paid." };
 
-  if (!paymentsEnabled()) {
-    await db.invoice.update({ where: { id: inv.id }, data: { status: "PAID", paidAt: new Date(), provider: "demo" } });
-    await audit(inv.firmId, `share:${share.linkId}`, "pay", "Invoice", inv.id);
-    revalidatePath("/", "layout");
-    return { ok: true, demo: true };
-  }
+  // Never mark an invoice paid unless a payment provider confirms the money (the Stripe webhook does that).
+  if (!paymentsEnabled()) return { ok: false, error: "Online payment isn't available yet. Please pay by bank transfer or cheque, or ask your lawyer how to pay." };
   try {
     const h = await headers();
     const origin = process.env.APP_URL || `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;

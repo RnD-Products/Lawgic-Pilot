@@ -113,7 +113,7 @@ export default function Recorder({ cases, region, lawyer, firm, demo }: { cases:
       <PageHeader title="Record a client meeting" subtitle="Recording, transcript and AI summary are filed to the case." />
       {(demo.ai || demo.stt) && phase !== "approved" && (
         <p className="mb-5 rounded-xl bg-surface px-4 py-2.5 text-sm text-slate-700">
-          Demo mode: {[demo.stt && "transcripts are sample text (add DEEPGRAM_API_KEY)", demo.ai && "summaries are sample text (add ANTHROPIC_API_KEY)"].filter(Boolean).join("; ")}. Your audio is still saved to the case.
+          {demo.ai && demo.stt ? "Automatic transcripts and summaries aren't turned on for your firm yet." : demo.stt ? "Automatic transcripts aren't turned on for your firm yet." : "Automatic summaries aren't turned on for your firm yet."} Your recording is still saved to the case, and you can write the notes yourself.
         </p>
       )}
       {phase === "setup" && (
@@ -190,7 +190,7 @@ export default function Recorder({ cases, region, lawyer, firm, demo }: { cases:
       {phase === "review" && draft && (
         <div className="grid gap-6 lg:grid-cols-3">
           <Card className="lg:col-span-2">
-            <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">AI summary (draft)</h2><Badge tone="amber">Needs your review</Badge></div>
+            <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">{draft.summarySource === "claude" ? "AI summary (draft)" : "Meeting notes"}</h2><Badge tone="amber">{draft.summarySource === "claude" ? "Needs your review" : "Write your notes"}</Badge></div>
             <div className="mt-2 flex gap-2"><SourceBadge source={draft.summarySource} label="Summary" /><SourceBadge source={draft.transcriptSource} label="Transcript" /></div>
             {audioUrl && <audio controls src={audioUrl} className="mt-4 w-full" />}
             <label className="mt-5 block text-sm font-medium">Summary<textarea value={edit.summary} onChange={(e) => setEdit({ ...edit, summary: e.target.value })} rows={4} className="mt-1 w-full rounded-lg border border-line bg-muted focus:border-brand-500 focus:bg-surface p-3 text-sm font-normal" /></label>
@@ -199,13 +199,13 @@ export default function Recorder({ cases, region, lawyer, firm, demo }: { cases:
               <label className="text-sm font-medium">Action items → tasks (one per line)<textarea value={edit.actionItems} onChange={(e) => setEdit({ ...edit, actionItems: e.target.value })} rows={4} className="mt-1 w-full rounded-lg border border-line bg-muted focus:border-brand-500 focus:bg-surface p-3 text-sm font-normal" /></label>
             </div>
             <label className="mt-4 block text-sm font-medium">Draft update for the client<textarea value={edit.clientUpdateDraft} onChange={(e) => setEdit({ ...edit, clientUpdateDraft: e.target.value })} rows={3} className="mt-1 w-full rounded-lg border border-line bg-muted focus:border-brand-500 focus:bg-surface p-3 text-sm font-normal" /></label>
-            <details className="mt-4 text-sm"><summary className="cursor-pointer text-slate-500">Transcript</summary>
+            {draft.transcript.length > 0 && <details className="mt-4 text-sm"><summary className="cursor-pointer text-slate-500">Transcript</summary>
               <ul className="mt-2 space-y-1">{draft.transcript.map((s, i) => <li key={i}><span className="font-mono text-xs text-slate-500">{Math.floor(s.start / 60)}:{String(Math.floor(s.start % 60)).padStart(2, "0")}</span> <b>{s.speaker}:</b> {s.text}</li>)}</ul>
-            </details>
-            <AiNote>Check every line against the recording before approving. Nothing is shared with the client until you approve the update separately.</AiNote>
+            </details>}
+            {draft.summarySource === "claude" && <AiNote>Check every line against the recording before approving. Nothing is shared with the client until you approve the update separately.</AiNote>}
             {error && <p className="mt-3 text-sm text-rose-600" role="alert">{error}</p>}
             <div className="mt-5 flex gap-2">
-              <button onClick={approve} disabled={busy} className={btn.primary}>{busy && <Loader2 size={16} aria-hidden className="animate-spin" />}Approve & file to case</button>
+              <button onClick={approve} disabled={busy} className={btn.primary}>{busy && <Loader2 size={16} aria-hidden className="animate-spin" />}{draft.summarySource === "claude" ? "Approve & file to case" : "Save notes to case"}</button>
               <ConfirmButton onConfirm={discard} disabled={busy} confirmLabel="Delete recording and draft" className={btn.secondary}>Discard</ConfirmButton>
             </div>
           </Card>

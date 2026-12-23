@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { money } from "@/lib/format";
 import { db } from "@/lib/db";
 import { audit, caseScope, requireCan, requireUser, NOT_ALLOWED, type CurrentUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
@@ -172,7 +173,7 @@ export async function createInvoice(caseId: string, form: FormData): Promise<Act
 export async function markInvoicePaid(invoiceId: string): Promise<ActionResult> {
   try {
     const user = await requireCan("billing.edit");
-    const inv = await db.invoice.findFirst({ where: { id: invoiceId, firmId: user.firm.id } });
+    const inv = await db.invoice.findFirst({ where: { id: invoiceId, firmId: user.firm.id, case: caseScope(user) } });
     if (!inv) return { ok: false, error: "Invoice not found" };
     await db.invoice.update({ where: { id: invoiceId }, data: { status: "PAID", paidAt: new Date(), provider: inv.provider ?? "manual" } });
     await audit(user.firm.id, user.id, "pay", "Invoice", invoiceId);
@@ -185,7 +186,7 @@ export async function markInvoicePaid(invoiceId: string): Promise<ActionResult> 
 export async function sendInvoice(invoiceId: string): Promise<ActionResult> {
   try {
     const user = await requireCan("billing.edit");
-    const inv = await db.invoice.findFirst({ where: { id: invoiceId, firmId: user.firm.id }, include: { client: true } });
+    const inv = await db.invoice.findFirst({ where: { id: invoiceId, firmId: user.firm.id, case: caseScope(user) }, include: { client: true } });
     if (!inv) return { ok: false, error: "Invoice not found" };
     if (inv.status !== "DRAFT") return { ok: false, error: "Only draft invoices can be sent" };
     await db.invoice.update({ where: { id: invoiceId }, data: { status: "SENT", dueAt: inv.dueAt ?? new Date(Date.now() + 14 * 864e5) } });
@@ -203,7 +204,7 @@ export async function remindInvoice(invoiceId: string): Promise<ActionResult> {
     if (!inv) return { ok: false, error: "Invoice not found" };
     if (inv.status !== "SENT" && inv.status !== "OVERDUE") return { ok: false, error: "Only unpaid invoices can be reminded" };
     const late = inv.dueAt && inv.dueAt < new Date();
-    const amount = (inv.amountCents / 100).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+    const amount = money(inv.amountCents / 100);
     await db.clientMessage.create({ data: { caseId: inv.caseId, author: "firm", kind: "message", text: `A friendly reminder: invoice ${inv.number} for ${amount} ${late ? "is past due" : "is due soon"}. You can pay it securely from the Invoices screen of this page. Reply here if you have any questions.` } });
     await audit(user.firm.id, user.id, "remind", "Invoice", invoiceId);
     refreshAll();
@@ -215,7 +216,7 @@ export async function remindInvoice(invoiceId: string): Promise<ActionResult> {
 export async function voidInvoice(invoiceId: string): Promise<ActionResult> {
   try {
     const user = await requireCan("billing.edit");
-    const inv = await db.invoice.findFirst({ where: { id: invoiceId, firmId: user.firm.id } });
+    const inv = await db.invoice.findFirst({ where: { id: invoiceId, firmId: user.firm.id, case: caseScope(user) } });
     if (!inv) return { ok: false, error: "Invoice not found" };
     if (inv.status === "PAID") return { ok: false, error: "Paid invoices can't be voided. Record a refund instead." };
     if (inv.status === "DRAFT") await db.invoice.delete({ where: { id: invoiceId } });

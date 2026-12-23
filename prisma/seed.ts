@@ -23,7 +23,7 @@ async function main() {
     data: { name: FIRM.name, size: "6–20", country: "United States", region: FIRM.region, practiceAreas: FIRM.areas, onboarded: true, createdAt: at(-700) },
   });
   const owner = await db.user.create({
-    data: { firmId: firm.id, name: TEAM[0].name, email: DEMO_EMAIL, role: TEAM[0].role, title: TEAM[0].title, passwordHash: await hashPassword(DEMO_PASSWORD), createdAt: at(-690) },
+    data: { firmId: firm.id, name: TEAM[0].name, email: DEMO_EMAIL, role: TEAM[0].role, title: TEAM[0].title, passwordHash: await hashPassword(DEMO_PASSWORD), platformAdmin: true, createdAt: at(-690) },
   });
   const n = await seedFirmSampleData(db, firm.id, owner.id, { teamEmail: (first) => `${first}@lawgicpilot.test` });
   await db.auditLog.create({ data: { firmId: firm.id, actor: owner.id, action: "update", entity: "Firm", entityId: firm.id, at: at(-3) } });

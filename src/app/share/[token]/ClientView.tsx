@@ -78,7 +78,7 @@ export default function ClientView({ token, c, tab, paid, demoPayments }: { toke
 
       <main className="mx-auto max-w-5xl px-4 py-6 md:px-6 md:py-8">
         {paid && <p role="status" className="mb-5 flex items-center gap-2 rounded-2xl bg-[#40ce82]/15 px-4 py-3 text-sm text-[#0c2426]"><CircleCheck size={16} aria-hidden />Thank you, your payment was received. It can take a moment to show as paid.</p>}
-        {active === "overview" && <Overview c={c} href={href} dueTotal={dueTotal} dueCount={due.length} />}
+        {active === "overview" && <Overview c={c} href={href} dueTotal={dueTotal} dueCount={due.length} demoPayments={demoPayments} />}
         {active === "updates" && c.updates && <Updates updates={c.updates} />}
         {active === "documents" && <Documents token={token} c={c} />}
         {active === "invoices" && c.invoices && <Invoices token={token} invoices={c.invoices} demoPayments={demoPayments} />}
@@ -131,7 +131,7 @@ function StageTracker({ area, stage }: { area: string; stage: string }) {
   );
 }
 
-function Overview({ c, href, dueTotal, dueCount }: { c: ClientCase; href: (k: TabKey) => string; dueTotal: number; dueCount: number }) {
+function Overview({ c, href, dueTotal, dueCount, demoPayments }: { c: ClientCase; href: (k: TabKey) => string; dueTotal: number; dueCount: number; demoPayments: boolean }) {
   const latest = c.updates?.[0];
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] [&>*]:min-w-0">
@@ -181,7 +181,7 @@ function Overview({ c, href, dueTotal, dueCount }: { c: ClientCase; href: (k: Ta
             <SectionTitle icon={Receipt} title="Billing" />
             {dueCount > 0 ? (
               <><p className="text-sm text-slate-500">{dueCount === 1 ? "1 invoice to pay" : `${dueCount} invoices to pay`}</p><p className="mt-1 font-title text-3xl">{money(dueTotal)}</p>
-                <Link href={href("invoices")} className={`${btn.primary} mt-4 w-full`}>Review and pay</Link></>
+                <Link href={href("invoices")} className={`${btn.primary} mt-4 w-full`}>{demoPayments ? "See invoices" : "Review and pay"}</Link></>
             ) : <p className="flex items-center gap-2 text-sm text-slate-600"><CircleCheck size={16} aria-hidden className="text-[#2f9e63]" />You&apos;re all paid up. Thank you.</p>}
           </Card>
         )}
@@ -261,11 +261,11 @@ function Invoices({ token, invoices, demoPayments }: { token: string; invoices: 
       {i.status === "Paid" ? <Badge tone="green" dot>Paid</Badge> : (
         <>
           {i.status === "Overdue" && <Badge tone="amber" dot>Overdue</Badge>}
-          <button disabled={pending} onClick={() => { setPaying(i.id); setError(undefined); start(async () => {
+          {demoPayments ? null : <button disabled={pending} onClick={() => { setPaying(i.id); setError(undefined); start(async () => {
             const r = await payInvoice(token, i.id);
             if (!r.ok) { setError(r.error); setPaying(undefined); return; }
             if (r.url) window.location.assign(r.url); else { router.refresh(); setPaying(undefined); }
-          }); }} className={btn.smallPrimary}>{paying === i.id ? "Opening…" : "Pay now"}</button>
+          }); }} className={btn.smallPrimary}>{paying === i.id ? "Opening…" : "Pay now"}</button>}
         </>
       )}
     </li>
@@ -277,7 +277,7 @@ function Invoices({ token, invoices, demoPayments }: { token: string; invoices: 
         {open.length === 0 ? <div className="px-6"><p className="flex items-center gap-2 pb-2 text-sm text-slate-600"><CircleCheck size={16} aria-hidden className="text-[#2f9e63]" />You&apos;re all paid up. Thank you.</p></div>
           : <ul className="divide-y divide-line border-t border-line">{open.map(row)}</ul>}
         {error && <p role="alert" className="mx-6 mt-3 flex items-center gap-2 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700"><CircleAlert size={15} aria-hidden />{error}</p>}
-        <p className="px-6 pt-3 text-xs text-slate-500">{demoPayments ? "Demo mode: no real payment is taken." : "Card and bank payments are handled securely by Stripe. Your lawyer never sees your card details."}</p>
+        <p className="px-6 pt-3 text-xs text-slate-500">{demoPayments ? "Online payment isn't set up yet. Please pay by bank transfer or cheque, or message your lawyer to ask how to pay." : "Card and bank payments are handled securely by Stripe. Your lawyer never sees your card details."}</p>
       </Card>
       {paid.length > 0 && (
         <Card className="px-0">
