@@ -17,9 +17,9 @@ export default function AuthSlides() {
   }, []);
   const s = SLIDES[i];
   return (
-    <div className="max-w-md text-white">
-      <h2 key={s.title} className="font-sans text-[32px] font-semibold leading-tight tracking-tight">{s.title}</h2>
-      <p className="mt-3 text-[15px] leading-relaxed text-white/85">{s.text}</p>
+    <div className="max-w-xl text-white">
+      <h2 key={s.title} className="!font-sans text-[30px] font-semibold leading-tight tracking-tight text-balance xl:text-[34px]">{s.title}</h2>
+      <p className="mt-3 max-w-md text-[15px] leading-relaxed text-white/90">{s.text}</p>
       <div className="mt-6 flex gap-1.5">
         {SLIDES.map((x, n) => (
           <button key={x.title} type="button" tabIndex={-1} onClick={() => setI(n)}
