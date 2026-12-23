@@ -22,11 +22,11 @@ export default function TrustCard({ clientId, rows, open, canEdit }: { clientId:
   const payable = open.filter((i) => i.amount <= held);
   return (
     <Card>
-      <SectionTitle icon={Landmark} title="Trust account" subtitle="Client money held for this client" action={canEdit ? <button type="button" onClick={() => setDialog("deposit")} className={btn.secondary}><Plus size={15} aria-hidden />Deposit</button> : undefined} />
+      <SectionTitle icon={Landmark} title="Trust account" subtitle="Client money held for this client" action={canEdit ? <button type="button" onClick={() => setDialog("deposit")} className={btn.smallSecondary}><Plus size={15} aria-hidden />Deposit</button> : undefined} />
       <p className="font-title text-3xl tabular-nums">{money(held)}</p>
       <p className="mt-1 text-xs text-slate-500">Record deposits when money reaches your trust bank account.</p>
       {canEdit && payable.length > 0 && (
-        <div className="mt-4 rounded-xl bg-muted p-3 text-sm">
+        <div className="mt-5 border-t border-line pt-4 text-sm">
           <p className="font-medium">Pay from trust</p>
           <ul className="mt-2 space-y-1.5">{payable.map((i) => (
             <li key={i.id} className="flex items-center justify-between gap-2"><span className="tabular-nums">{i.number} · {money(i.amount)}</span>

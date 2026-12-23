@@ -5,7 +5,9 @@ import { FileText, Mic, Gavel, Briefcase, BookOpen, Sparkles, Plus } from "lucid
 
 /** White card on the grey page. No border, no shadow. */
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`rounded-2xl bg-surface p-6 ${className}`}>{children}</div>;
+  // A caller's own padding (p-0, p-5, px-…) replaces the default instead of fighting it.
+  const pad = /(^|\s)p[xytrbl]?-/.test(className) ? "" : "p-6";
+  return <div className={`rounded-2xl bg-surface ${pad} ${className}`}>{children}</div>;
 }
 
 /** Card heading: optional icon tile, title, one-line subtitle and something on the right (filters, a link, a count). */
@@ -92,7 +94,7 @@ export function Stat({ label, value, hint, icon: Icon, tone }: { label: string; 
 export function StatTile({ label, value, hint, hintTone, onCanvas }: { label: string; value: React.ReactNode; hint?: React.ReactNode; hintTone?: "up" | "down" | "warn"; onCanvas?: boolean }) {
   const hc = hintTone === "up" ? "text-emerald-700" : hintTone === "down" || hintTone === "warn" ? "text-rose-600" : "text-slate-500";
   return (
-    <div className={`min-w-0 px-4 py-3.5 ${onCanvas ? "rounded-2xl bg-surface" : "rounded-xl bg-canvas"}`}>
+    <div className={`min-w-0 ${onCanvas ? "rounded-2xl bg-surface px-4 py-3.5" : "border-l-2 border-[#0c2426]/12 py-1 pl-4"}`}>
       <p className="text-xs text-slate-500">{label}</p>
       <p className="mt-1.5 text-2xl font-semibold leading-none tracking-tight tabular-nums">{value}</p>
       {hint && <p className={`mt-1.5 truncate text-xs ${hc}`} title={typeof hint === "string" ? hint : undefined}>{hint}</p>}

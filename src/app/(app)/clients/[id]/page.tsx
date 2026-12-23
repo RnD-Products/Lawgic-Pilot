@@ -46,7 +46,7 @@ async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
           <StatTile label="Recordings" value={c.cases.reduce((s, x) => s + x.meetings.length, 0)} hint="Across their cases" />
         </div>
       </Card>
-      <div className="mt-6 grid gap-6 lg:grid-cols-3 [&>*]:min-w-0">
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-3 [&>*]:min-w-0">
         <Card className="p-0 lg:col-span-2">
           <div className="px-6 pt-5"><SectionTitle icon={Briefcase} title="Cases" subtitle={`${c.cases.length} matter${c.cases.length === 1 ? "" : "s"}`} /></div>
           {c.cases.length === 0 ? <EmptyState compact icon={Briefcase} title="No cases" /> : (
@@ -63,7 +63,7 @@ async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
         <Card>
           <SectionTitle icon={Link2} title="Shared links" subtitle="What this client can see right now" />
           {links.length === 0 ? <p className="text-sm text-slate-500">No active links. Share from a case&apos;s Client portal tab.</p> : (
-            <ul className="space-y-2 text-sm">{links.map((l) => <li key={l.id} className="rounded-xl bg-muted px-3 py-2.5"><Link href={`/cases/${l.caseId}?tab=client-portal`} className="font-medium hover:underline">{l.caseTitle}</Link><span className="block text-xs text-slate-500">Expires {fmtDate(isoDay(l.expiresAt))}{l.pinHash ? " · PIN protected" : ""}</span></li>)}</ul>
+            <ul className="divide-y divide-line border-t border-line text-sm">{links.map((l) => <li key={l.id} className="py-3"><Link href={`/cases/${l.caseId}?tab=client-portal`} className="font-medium hover:underline">{l.caseTitle}</Link><span className="block text-xs text-slate-500">Expires {fmtDate(isoDay(l.expiresAt))}{l.pinHash ? " · PIN protected" : ""}</span></li>)}</ul>
           )}
           <Link href={`/recordings`} className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-accent-600 hover:underline"><Mic size={13} aria-hidden />All recordings</Link>
         </Card>

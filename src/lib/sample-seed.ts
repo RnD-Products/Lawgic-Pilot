@@ -111,7 +111,7 @@ export async function seedFirmSampleData(db: PrismaClient, firmId: string, owner
         const due = Math.round(c.opened + ((end - c.opened) * (p + 1)) / parts);
         await db.invoice.create({
           data: {
-            firmId, number: nextNumber(), caseId: row.id, clientId: client.id, amountCents: Math.round((c.earlierFees * 100) / parts),
+            firmId, number: nextNumber(), caseId: row.id, clientId: client.id, amountCents: Math.round(c.earlierFees / parts / 50) * 5000,
             description: parts > 1 ? `Legal services (part ${p + 1} of ${parts})` : "Legal services", status: "PAID",
             dueAt: at(due), paidAt: at(due - 2), provider: "sample", createdAt: at(due - 30),
           },
