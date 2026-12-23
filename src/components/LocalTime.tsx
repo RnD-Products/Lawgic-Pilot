@@ -34,9 +34,9 @@ export function NowMarker({ initialPct, initialLabel }: { initialPct: number; in
   const label = now ? fmt(now, "time") : initialLabel;
   return (
     <>
-      <div aria-hidden className="absolute bottom-6 top-6 w-px bg-[#111214]" style={{ left: `${pct}%` }} />
+      <div aria-hidden className="absolute bottom-6 top-6 w-px bg-brand-600" style={{ left: `${pct}%` }} />
       {/* Anchored at the line (not centred on it), so the label never runs off the card's left edge. */}
-      <span suppressHydrationWarning className="absolute top-0 whitespace-nowrap rounded-full bg-[#d9f56b] px-2 py-0.5 text-[11px] font-semibold text-[#111214]" style={{ left: `${pct}%` }}>
+      <span suppressHydrationWarning className="absolute top-0 whitespace-nowrap rounded-full bg-[#40ce82] px-2 py-0.5 text-[11px] font-semibold text-[#0c2426]" style={{ left: `${pct}%` }}>
         Now {label}
       </span>
     </>

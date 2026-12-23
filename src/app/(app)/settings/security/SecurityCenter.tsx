@@ -21,7 +21,7 @@ export default function SecurityCenter({ log }: { log: Row[] }) {
     <div className="grid gap-6 lg:grid-cols-2">
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">SOC 2 readiness</h2><DemoBadge label="Demo checklist" /></div>
-        <div className="mt-3 h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-ink" style={{ width: `${(done / SOC2_CONTROLS.length) * 100}%` }} /></div>
+        <div className="mt-3 h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-brand-600" style={{ width: `${(done / SOC2_CONTROLS.length) * 100}%` }} /></div>
         <p className="mt-1 text-xs text-slate-500">{done} of {SOC2_CONTROLS.length} controls in place. Not yet audited.</p>
         <ul className="mt-3 space-y-2 text-sm">
           {SOC2_CONTROLS.map((c) => (

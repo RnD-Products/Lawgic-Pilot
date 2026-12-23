@@ -21,7 +21,7 @@ const greeting = () => {
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 };
 const card = "rounded-3xl bg-white p-6";
-const pillBlack = "inline-flex h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full bg-[#111214] px-4 text-sm font-medium text-white transition hover:bg-[#2a2c30]";
+const pillBlack = "inline-flex h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full bg-brand-600 px-4 text-sm font-medium text-white transition hover:bg-brand-700";
 const pillGrey = "inline-flex h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full bg-[#f1f1f3] px-4 text-sm font-medium text-[#111214] transition hover:bg-[#e6e6e9]";
 const pillOutline = "inline-flex h-9 whitespace-nowrap items-center gap-1.5 rounded-full border border-[#e7e7ea] bg-white px-4 text-sm font-medium text-[#111214] transition hover:bg-[#f6f6f7]";
 const meta = "text-[#5f6268]";
@@ -29,7 +29,7 @@ const meta = "text-[#5f6268]";
 const calGrid = "grid grid-cols-7 gap-1.5";
 
 function StatusPill({ tone, children }: { tone: "green" | "blue" | "orange" | "pink" | "red"; children: React.ReactNode }) {
-  const dot = { green: "bg-[#2fbf5e]", blue: "bg-[#4f7cf0]", orange: "bg-[#f2911d]", pink: "bg-[#e0559a]", red: "bg-[#e0483e]" }[tone];
+  const dot = { green: "bg-[#40ce82]", blue: "bg-[#4f7cf0]", orange: "bg-[#f2911d]", pink: "bg-[#e0559a]", red: "bg-[#e0483e]" }[tone];
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#e7e7ea] bg-white px-2.5 py-0.5 text-xs font-medium text-[#3a3d42]">
       <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${dot}`} />{children}
@@ -125,7 +125,7 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
   ].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 6);
   const nowPct = ((now.getHours() + now.getMinutes() / 60) / 24 / 7) * 100;
   const next = upcoming[0];
-  const tint = ["bg-[#eeeafb] before:bg-[#8a72e0]", "bg-[#e6f7ec] before:bg-[#2fbf5e]", "bg-[#fdefe3] before:bg-[#f2911d]"];
+  const tint = ["bg-[#eeeafb] before:bg-[#8a72e0]", "bg-[#e6f7ec] before:bg-[#40ce82]", "bg-[#fdefe3] before:bg-[#f2911d]"];
 
   // Priorities: one recently finished task, then the most urgent open ones.
   const priorities = [
@@ -168,7 +168,7 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
           <nav aria-label="Range" className="flex h-11 items-center rounded-full border border-[#e7e7ea] bg-white p-1">
             {(Object.keys(RANGES) as Range[]).map((k) => (
               <Link key={k} href={`?range=${k}`} aria-current={k === range ? "page" : undefined}
-                className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${k === range ? "bg-[#111214] text-white" : "text-[#5f6268] hover:text-[#111214]"}`}>{RANGES[k].label}</Link>
+                className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${k === range ? "bg-brand-600 text-white" : "text-[#5f6268] hover:text-[#111214]"}`}>{RANGES[k].label}</Link>
             ))}
           </nav>
         </div>
@@ -223,14 +223,14 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
         <section className={`${card} flex flex-col xl:col-span-3`}>
           <CardHead title="Case health" sub={`${active.length} active cases`} href="/cases" />
           <div className="relative mt-4" role="img" aria-label={`${onTrack.length} on track, ${attentionCases.length} need attention, ${overdueCases.length} with overdue tasks`}>
-            <TickGauge parts={[{ value: onTrack.length, color: "#2fbf5e" }, { value: attentionCases.length, color: "#111214" }, { value: overdueCases.length, color: "#f26b1d" }]} />
+            <TickGauge parts={[{ value: onTrack.length, color: "#40ce82" }, { value: attentionCases.length, color: "#111214" }, { value: overdueCases.length, color: "#f26b1d" }]} />
             <div className="absolute inset-x-0 bottom-0 text-center">
               <p className="text-[32px] font-semibold leading-none tracking-tight tabular-nums">{health}%</p>
               <p className={`mt-1 text-xs ${meta}`}>on track</p>
             </div>
           </div>
           <ul className="mt-4 space-y-1.5 text-xs">
-            {[["On track", onTrack.length, "bg-[#2fbf5e]"], ["Needs attention", attentionCases.length, "bg-[#111214]"], ["Overdue tasks", overdueCases.length, "bg-[#f26b1d]"]].map(([label, n, dot]) => (
+            {[["On track", onTrack.length, "bg-[#40ce82]"], ["Needs attention", attentionCases.length, "bg-brand-600"], ["Overdue tasks", overdueCases.length, "bg-[#f26b1d]"]].map(([label, n, dot]) => (
               <li key={label as string} className="flex items-center justify-between"><span className="flex items-center gap-2"><span aria-hidden className={`h-2 w-2 rounded-full ${dot}`} />{label}</span>
                 <span className={`tabular-nums ${meta}`}>{n} · {active.length ? Math.round(((n as number) / active.length) * 100) : 0}%</span></li>
             ))}
@@ -250,7 +250,7 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
               <div key={x.key} className="flex flex-1 flex-col items-center gap-1.5">
                 <div className="relative flex h-[72px] w-full items-end">
                   <div className="relative w-full overflow-hidden rounded-md bg-[repeating-linear-gradient(-45deg,#ececef_0_4px,#f6f6f8_4px_8px)]" style={{ height: `${Math.max(6, (x.billed / maxBilled) * 100)}%` }}>
-                    <div className={`absolute inset-x-0 bottom-0 rounded-md ${i === byMonth.length - 1 ? "bg-[#2fbf5e]" : "bg-[#111214]"}`} style={{ height: `${x.billed ? (x.paid / x.billed) * 100 : 0}%` }} />
+                    <div className={`absolute inset-x-0 bottom-0 rounded-md ${i === byMonth.length - 1 ? "bg-[#40ce82]" : "bg-brand-600"}`} style={{ height: `${x.billed ? (x.paid / x.billed) * 100 : 0}%` }} />
                   </div>
                 </div>
                 <span className={`text-[10px] ${meta}`}>{x.label}</span>
@@ -258,12 +258,12 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
             ))}
           </div>
           <div className="mt-4 flex h-2 overflow-hidden rounded-full bg-[#ececef]" aria-hidden>
-            <span className="bg-[#111214]" style={{ width: `${billed ? (paid / billed) * 100 : 0}%` }} />
+            <span className="bg-brand-600" style={{ width: `${billed ? (paid / billed) * 100 : 0}%` }} />
             <span className="bg-[#f5de7a]" style={{ width: `${billed ? (dueAmt / billed) * 100 : 0}%` }} />
             <span className="bg-[#e0483e]" style={{ width: `${billed ? (overdueAmt / billed) * 100 : 0}%` }} />
           </div>
           <div className={`mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] ${meta}`}>
-            <span><span aria-hidden className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-[#111214] align-middle" />Paid {money(paid)}</span>
+            <span><span aria-hidden className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-brand-600 align-middle" />Paid {money(paid)}</span>
             <span><span aria-hidden className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-[#e2c43f] align-middle" />Due {money(dueAmt)}</span>
             <span><span aria-hidden className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-[#e0483e] align-middle" />Overdue {money(overdueAmt)}</span>
           </div>
@@ -294,7 +294,7 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
           </div>
           {next && (
             <Link href={`/cases/${next.caseId}`} className="mt-4 flex items-center gap-3 rounded-2xl bg-[#f6f6f7] p-3 transition hover:bg-[#efeff1]">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#111214] text-center text-white leading-tight">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-600 text-center text-white leading-tight">
                 <span><span className="block text-[9px] uppercase">{new Date(next.date + "T00:00:00").toLocaleDateString("en-US", { month: "short" })}</span><span className="text-sm font-semibold">{Number(next.date.slice(8))}</span></span>
               </span>
               <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">Next: {next.title}</span><span className={`block truncate text-xs ${meta}`}>{next.caseTitle} · {next.court}</span></span>
@@ -314,7 +314,7 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
               const done = t.state === "done";
               return (
                 <li key={t.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 sm:flex-nowrap">
-                  <span aria-hidden className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border ${done ? "border-[#111214] bg-[#111214] text-white" : "border-[#c9cad0]"}`}>{done && <Check size={12} strokeWidth={3} />}</span>
+                  <span aria-hidden className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border ${done ? "border-[#111214] bg-brand-600 text-white" : "border-[#c9cad0]"}`}>{done && <Check size={12} strokeWidth={3} />}</span>
                   <div className="min-w-0 flex-1 basis-[calc(100%-2rem)] sm:basis-auto">
                     <p className={`truncate text-sm font-medium ${done ? "text-[#6b6e74] line-through" : ""}`}>{t.text}</p>
                     <p className={`truncate text-xs ${meta}`}>{t.caseTitle} · {done ? "done" : `due ${fmtDate(t.due)}`}</p>
@@ -341,7 +341,7 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
               const d = i + 1, isToday = d === now.getDate(), court = courtDays.has(d);
               return (
                 <li key={d} aria-current={isToday ? "date" : undefined} style={i === 0 ? { gridColumnStart: lead + 1 } : undefined}
-                  className={`relative rounded-lg pl-2 pt-2 text-[13px] leading-none tabular-nums sm:pl-2.5 sm:pt-2.5 ${isToday ? "bg-[#111214] font-semibold text-white" : "bg-[#f4f4f6] text-[#3a3d42]"}`}>
+                  className={`relative rounded-lg pl-2 pt-2 text-[13px] leading-none tabular-nums sm:pl-2.5 sm:pt-2.5 ${isToday ? "bg-brand-600 font-semibold text-white" : "bg-[#f4f4f6] text-[#3a3d42]"}`}>
                   {d}
                   {court && <><span className="sr-only">, court date</span><span aria-hidden className={`absolute bottom-2 right-2 h-1.5 w-1.5 rounded-full ${isToday ? "bg-[#d9f56b]" : "bg-[#f26b1d]"}`} /></>}
                 </li>
@@ -364,7 +364,7 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
                   <tr key={c.id}>
                     <td className="py-3"><p className="font-medium">{c.title}</p><p className={`text-xs ${meta}`}>{c.client}</p></td>
                     <td><StatusPill tone={c.pct >= 60 ? "orange" : c.pct >= 30 ? "blue" : "green"}>{c.stage}</StatusPill></td>
-                    <td><span className="flex items-center gap-3"><span className="h-1.5 w-32 overflow-hidden rounded-full bg-[#ececef]"><span className="block h-full rounded-full bg-[#111214]" style={{ width: `${c.pct}%` }} /></span><span className="tabular-nums text-xs">{c.pct}%</span></span></td>
+                    <td><span className="flex items-center gap-3"><span className="h-1.5 w-32 overflow-hidden rounded-full bg-[#ececef]"><span className="block h-full rounded-full bg-brand-600" style={{ width: `${c.pct}%` }} /></span><span className="tabular-nums text-xs">{c.pct}%</span></span></td>
                     <td><span className="inline-flex items-center gap-1.5 text-xs"><CalendarDays size={14} aria-hidden className="text-[#5f6268]" />{fmtDate(c.nextDate)}</span></td>
                     <td className="text-right"><Link href={`/cases/${c.id}`} className="inline-flex items-center gap-1 text-xs font-medium hover:underline">View<ArrowRight size={13} aria-hidden /></Link></td>
                   </tr>

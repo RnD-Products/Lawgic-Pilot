@@ -135,7 +135,7 @@ function FilingWizard({ c, onClose, onSubmit }: { c: CaseView; onClose: () => vo
     <Modal onClose={onClose} labelledBy="filing-title" className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-surface p-6">
         <div className="flex items-center justify-between gap-2"><h2 id="filing-title" className="font-semibold">New e-filing <span className="ml-1 align-middle"><DemoBadge label="Demo: nothing is filed" /></span></h2><button onClick={onClose} aria-label="Close" className={btn.icon}><X size={16} aria-hidden /></button></div>
         <ol className="mt-4 grid grid-cols-5 gap-1 text-center text-[11px] sm:text-xs" aria-label={`Step ${step + 1} of ${FILING_STEPS.length}`}>
-          {FILING_STEPS.map((s, i) => <li key={s} aria-current={i === step ? "step" : undefined}><div className={`h-1.5 rounded-full ${i < step ? "bg-ink" : i === step ? "bg-brand-600" : "bg-slate-200"}`} /><span className={i === step ? "font-semibold" : "text-slate-500"}>{s}</span></li>)}
+          {FILING_STEPS.map((s, i) => <li key={s} aria-current={i === step ? "step" : undefined}><div className={`h-1.5 rounded-full ${i < step ? "bg-brand-600" : i === step ? "bg-brand-600" : "bg-slate-200"}`} /><span className={i === step ? "font-semibold" : "text-slate-500"}>{s}</span></li>)}
         </ol>
         <div className="mt-5 text-sm">
           {step === 0 && <label className="font-medium">Court<select value={court} onChange={(e) => setCourt(e.target.value)} className={field}>{COURT_CONNECTIONS.map((x) => <option key={x.id} disabled={x.status === "Needs login"}>{x.name}{x.status === "Needs login" ? " (reconnect first)" : ""}</option>)}</select>

@@ -52,7 +52,7 @@ export function PageHeader({ title, subtitle, action, visible = false }: {
  *   red   = failure (declined, overdue, lost) → muted red      amber, violet, slate = in progress / neutral → grey
  */
 const DOT: Record<string, string> = {
-  blue: "bg-[#4f7cf0]", green: "bg-[#2fbf5e]", red: "bg-[#e0483e]", amber: "bg-[#f2911d]", violet: "bg-slate-400", slate: "bg-slate-400",
+  blue: "bg-[#4f7cf0]", green: "bg-[#40ce82]", red: "bg-[#e0483e]", amber: "bg-[#f2911d]", violet: "bg-slate-400", slate: "bg-slate-400",
   // Case stages: neutral pill, the dot alone tells the phase apart.
   "stage-early": "bg-[var(--stage-early)]", "stage-mid": "bg-[var(--stage-mid)]", "stage-settle": "bg-[var(--stage-settle)]", "stage-trial": "bg-[var(--stage-trial)]", "stage-closed": "bg-slate-400",
 };

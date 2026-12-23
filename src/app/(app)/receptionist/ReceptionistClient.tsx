@@ -74,7 +74,7 @@ export default function ReceptionistClient({ firm, areas, cases }: { firm: strin
                   <div className="min-w-0"><h3 className="font-medium">{l.name} <span className="text-sm font-normal text-slate-500">· {l.area}</span></h3><p className="mt-1 text-sm text-slate-600">{l.summary}</p></div>
                   <div className="text-right"><span className="text-2xl font-semibold tabular-nums">{l.score}</span><span className="block text-xs text-slate-500">qualification score</span></div>
                 </div>
-                <div className="mt-2 h-1.5 rounded-full bg-slate-100"><div className={`h-1.5 rounded-full ${l.score >= 75 ? "bg-ink" : l.score >= 50 ? "bg-slate-400" : "bg-slate-400"}`} style={{ width: `${l.score}%` }} /></div>
+                <div className="mt-2 h-1.5 rounded-full bg-slate-100"><div className={`h-1.5 rounded-full ${l.score >= 75 ? "bg-brand-600" : l.score >= 50 ? "bg-slate-400" : "bg-slate-400"}`} style={{ width: `${l.score}%` }} /></div>
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
                   <span className="text-slate-500">Conflict check:</span><Badge tone={cf.tone}>{cf.label}</Badge>
                   {l.otherParty && <span className="text-xs text-slate-500">vs. {l.otherParty}</span>}

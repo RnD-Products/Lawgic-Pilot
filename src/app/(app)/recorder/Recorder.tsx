@@ -131,7 +131,7 @@ export default function Recorder({ cases, region, lawyer, firm, demo }: { cases:
           <div className="relative mx-auto mt-6 grid h-24 w-24 place-items-center"><span className="absolute inset-0 animate-ping rounded-full bg-slate-200/40" /><span className="relative grid h-20 w-20 place-items-center rounded-full bg-rose-500 text-white shadow-pop"><Mic size={30} aria-hidden /></span></div>
           <p className="mt-4 font-mono text-3xl" aria-live="polite">{mmss}</p>
           <p className="text-sm text-slate-500">Recording for {caseTitle}</p>
-          <button onClick={stop} className="mb-4 mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 font-medium text-white hover:bg-slate-800"><Square size={15} aria-hidden fill="currentColor" />Stop and summarize</button>
+          <button onClick={stop} className="mb-4 mt-6 inline-flex items-center gap-2 rounded-full bg-brand-600 px-6 py-3 font-medium text-white hover:bg-slate-800"><Square size={15} aria-hidden fill="currentColor" />Stop and summarize</button>
         </Card>
       )}
 

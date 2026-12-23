@@ -29,10 +29,10 @@ export default function Overview({ c }: { c: CaseView }) {
           {stages.map((s, i) => (
             <li key={s} aria-current={i === stageIdx ? "step" : undefined} className="flex flex-1 items-center gap-2 sm:flex-col sm:items-start sm:gap-2">
               <div className="flex w-full items-center">
-                <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${i < stageIdx ? "bg-ink text-white" : i === stageIdx ? "bg-accent-500 text-white ring-4 ring-accent-100" : "bg-muted text-slate-500 ring-1 ring-line"}`}>
+                <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${i < stageIdx ? "bg-brand-600 text-white" : i === stageIdx ? "bg-accent-500 text-white ring-4 ring-accent-100" : "bg-muted text-slate-500 ring-1 ring-line"}`}>
                   {i < stageIdx ? <Check size={13} aria-hidden /> : i + 1}
                 </span>
-                {i < stages.length - 1 && <span aria-hidden className={`mx-2 hidden h-0.5 flex-1 rounded-full sm:block ${i < stageIdx ? "bg-ink" : "bg-line"}`} />}
+                {i < stages.length - 1 && <span aria-hidden className={`mx-2 hidden h-0.5 flex-1 rounded-full sm:block ${i < stageIdx ? "bg-brand-600" : "bg-line"}`} />}
               </div>
               <span className={`text-xs ${i === stageIdx ? "font-semibold text-ink" : "text-slate-500"}`}>{s}</span>
             </li>

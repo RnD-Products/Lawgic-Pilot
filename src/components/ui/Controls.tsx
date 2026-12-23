@@ -7,7 +7,7 @@ export function ChipToggle({ on, onToggle, children, className = "rounded-full p
   on: boolean; onToggle: () => void; children: React.ReactNode; className?: string; variant?: "solid" | "outline"; type?: "button" | "submit";
 }) {
   const tone = variant === "solid"
-    ? (on ? "bg-ink text-white" : "bg-muted text-slate-600 hover:bg-slate-200")
+    ? (on ? "bg-brand-600 text-white" : "bg-muted text-slate-600 hover:bg-slate-200")
     : (on ? "border border-brand-500 bg-brand-50 text-brand-700" : "border border-line bg-surface text-slate-500 hover:border-slate-300");
   return <button type={type} aria-pressed={on} onClick={onToggle} className={`${className} ${tone}`}>{variant === "outline" && on ? "✓ " : ""}{children}</button>;
 }

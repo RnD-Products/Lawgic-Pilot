@@ -123,7 +123,7 @@ export default function AiPrep({ c }: { c: CaseView }) {
           <ul className="mt-3 space-y-3">
             {prep.evidence.map((e) => (
               <li key={e.id} className="flex gap-3 text-sm">
-                <span aria-label={e.status} className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-xs ${e.status === "have" ? "bg-muted text-slate-700" : e.status === "partial" ? "bg-muted text-slate-700" : "bg-ink text-white"}`}>
+                <span aria-label={e.status} className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-xs ${e.status === "have" ? "bg-muted text-slate-700" : e.status === "partial" ? "bg-muted text-slate-700" : "bg-brand-600 text-white"}`}>
                   {e.status === "have" ? "✓" : e.status === "partial" ? "~" : "!"}
                 </span>
                 <span className="min-w-0"><span className="font-medium">{e.item}</span><span className="block text-slate-500">{e.note}</span>{e.sources.length > 0 && <SourceChips sources={e.sources} />}</span>

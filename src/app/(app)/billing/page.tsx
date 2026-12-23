@@ -35,7 +35,7 @@ async function BillingPage({ searchParams }: { searchParams: Promise<{ view?: st
             <nav aria-label="Filter invoices" className="flex h-10 max-w-full items-center overflow-x-auto rounded-full bg-muted p-1 text-[13px] [&>a]:shrink-0">
               {VIEWS.map((v) => (
                 <Link key={v} href={v === "All" ? "/billing" : `/billing?view=${v}`} aria-current={view === v ? "page" : undefined}
-                  className={`flex h-8 items-center gap-1.5 rounded-full px-3.5 ${view === v ? "group is-on bg-ink font-medium text-white" : "text-slate-500 hover:text-ink"}`}>
+                  className={`flex h-8 items-center gap-1.5 rounded-full px-3.5 ${view === v ? "group is-on bg-brand-600 font-medium text-white" : "text-slate-500 hover:text-ink"}`}>
                   {v} <span className={`text-xs ${view === v ? "text-white/75" : "text-slate-500"}`}>{count[v]}</span>
                 </Link>
               ))}

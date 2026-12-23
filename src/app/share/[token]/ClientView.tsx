@@ -44,8 +44,8 @@ export default function ClientView({ token, c, paid, demoPayments }: { token: st
               {stages.map((st, i) => (
                 <li key={st} aria-current={i === idx ? "step" : undefined} className="flex flex-1 items-center gap-2 sm:flex-col sm:items-start">
                   <div className="flex w-full items-center">
-                    <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${i < idx ? "bg-ink text-white" : i === idx ? "bg-brand-600 text-white ring-4 ring-brand-100" : "bg-muted text-slate-500 ring-1 ring-line"}`}>{i < idx ? <Check size={13} aria-hidden /> : i + 1}</span>
-                    {i < stages.length - 1 && <span aria-hidden className={`mx-2 hidden h-0.5 flex-1 rounded-full sm:block ${i < idx ? "bg-ink" : "bg-line"}`} />}
+                    <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${i < idx ? "bg-brand-600 text-white" : i === idx ? "bg-brand-600 text-white ring-4 ring-brand-100" : "bg-muted text-slate-500 ring-1 ring-line"}`}>{i < idx ? <Check size={13} aria-hidden /> : i + 1}</span>
+                    {i < stages.length - 1 && <span aria-hidden className={`mx-2 hidden h-0.5 flex-1 rounded-full sm:block ${i < idx ? "bg-brand-600" : "bg-line"}`} />}
                   </div>
                   <span className={`text-xs ${i === idx ? "font-semibold text-ink" : "text-slate-500"}`}>{st}</span>
                 </li>

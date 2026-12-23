@@ -19,7 +19,7 @@ function NavList({ path }: { path: string | null }) {
                 <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined}
                   className={`relative flex h-10 shrink-0 items-center gap-3 rounded-xl px-3.5 text-sm transition md:h-11 md:text-[14.5px] ${active ? "bg-accent-500 font-medium text-white" : "text-ink/80 hover:bg-field hover:text-ink"}`}>
                   
-                  <Icon size={19} strokeWidth={1.75} aria-hidden className="shrink-0" />{n.label}
+                  <Icon size={19} strokeWidth={1.75} aria-hidden className={`shrink-0 ${active ? "text-[#40ce82]" : ""}`} />{n.label}
                 </Link>
               );
             })}

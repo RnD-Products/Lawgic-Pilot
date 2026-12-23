@@ -75,7 +75,7 @@ export default function OnlineBot({ caseTitle, title, firm }: { caseTitle: strin
                 <ol className="mt-3 grid grid-cols-5 gap-1" aria-label="Notetaker status">
                   {BOT_STEPS.map((s, i) => (
                     <li key={s.key} className="text-center text-[11px] sm:text-xs">
-                      <div className={`h-1.5 rounded-full ${i < idx ? "bg-ink" : i === idx ? (b.status === "recording" ? "animate-pulse bg-rose-500" : "animate-pulse bg-brand-500") : "bg-slate-200"}`} />
+                      <div className={`h-1.5 rounded-full ${i < idx ? "bg-brand-600" : i === idx ? (b.status === "recording" ? "animate-pulse bg-rose-500" : "animate-pulse bg-brand-500") : "bg-slate-200"}`} />
                       <span className={`mt-1 block ${i === idx ? "font-semibold text-slate-900" : "text-slate-500"}`}>{s.label}</span>
                     </li>
                   ))}

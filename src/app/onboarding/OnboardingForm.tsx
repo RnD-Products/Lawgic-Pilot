@@ -29,9 +29,9 @@ export default function OnboardingForm({ initial, initialAreas, editing }: { ini
       <ol className="mb-6 flex items-center gap-2 text-xs" aria-label={`Step ${step + 1} of ${STEPS.length}`}>
         {STEPS.map((s, i) => (
           <li key={s} aria-current={i === step ? "step" : undefined} className="flex flex-1 items-center gap-2">
-            <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${i < step ? "bg-ink text-white" : i === step ? "bg-brand-600 text-white ring-4 ring-brand-100" : "bg-surface text-slate-500 ring-1 ring-line"}`}>{i < step ? <Check size={13} aria-hidden /> : i + 1}</span>
+            <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${i < step ? "bg-brand-600 text-white" : i === step ? "bg-brand-600 text-white ring-4 ring-brand-100" : "bg-surface text-slate-500 ring-1 ring-line"}`}>{i < step ? <Check size={13} aria-hidden /> : i + 1}</span>
             <span className={`hidden sm:inline ${i === step ? "font-medium text-ink" : "text-slate-500"}`}>{s}</span>
-            {i < STEPS.length - 1 && <span aria-hidden className={`h-0.5 flex-1 rounded-full ${i < step ? "bg-ink" : "bg-line"}`} />}
+            {i < STEPS.length - 1 && <span aria-hidden className={`h-0.5 flex-1 rounded-full ${i < step ? "bg-brand-600" : "bg-line"}`} />}
           </li>
         ))}
       </ol>

@@ -25,24 +25,24 @@
   --color-brand-50: #f4f4f6;
   --color-brand-100: #e8e8eb;
   --color-brand-200: #d6d6da;
-  --color-brand-500: #2a2c30;
-  --color-brand-600: #111214; /* primary buttons: black pill */
-  --color-brand-700: #2a2c30; /* primary hover */
-  --color-brand-900: #000000;
+  --color-brand-500: #16383a;
+  --color-brand-600: #0c2426; /* primary buttons: black pill */
+  --color-brand-700: #16383a; /* primary hover */
+  --color-brand-900: #071617;
 
   /* Accent: near-black, for the active menu item, selection, focus ring, progress and the main chart series. */
   --color-accent-50: #f4f4f6;
   --color-accent-100: #e8e8eb;
-  --color-accent-500: #111214;
-  --color-accent-600: #2a2c30;
-  --color-accent-700: #000000;
+  --color-accent-500: #0c2426;
+  --color-accent-600: #16383a;
+  --color-accent-700: #071617;
   /* Highlight: orange, for a second chart series and small accents. */
   --color-highlight-500: #f26b1d;
   /* Status: green for done/paid, red for failures (deep enough for white text). */
   --color-success: #18733b;
   --color-danger: #c2372f;
   --color-emerald-300: #a6ecb0;
-  --color-emerald-500: #2fbf5e;
+  --color-emerald-500: #40ce82;
   --color-emerald-600: #18733b;
   --color-emerald-700: #145f31;
 
@@ -92,8 +92,8 @@ body { background: var(--color-canvas); color: var(--color-ink); }
   --tint-blue-bg: #e8eefc;  --tint-blue-fg: #2f55c8;
   --tint-warm-bg: #fdefe3;  --tint-warm-fg: #b4460f;
   --tint-mint-bg: #eeeafb;  --tint-mint-fg: #5b44c2;
-  --stage-early: #2fbf5e; --stage-mid: #4f7cf0; --stage-settle: #f2911d; --stage-trial: #8a72e0;
-  --chart-1: #111214; --chart-2: #111214; --chart-3: #9a9da3; --chart-4: #f26b1d;
+  --stage-early: #40ce82; --stage-mid: #4f7cf0; --stage-settle: #f2911d; --stage-trial: #8a72e0;
+  --chart-1: #0c2426; --chart-2: #0c2426; --chart-3: #9a9da3; --chart-4: #f26b1d;
 }
 
 /* "Cool" colour variant (review only, /dashboard-blue): only the dashboard content area changes colour; sidebar and top bar stay as they are.
