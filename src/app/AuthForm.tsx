@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useRef } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronRight, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import AuthShell from "@/components/AuthShell";
 import { signIn, signUp } from "@/app/actions/auth";
 
@@ -22,8 +22,8 @@ export default function AuthForm({ mode, demo = false }: { mode: "login" | "sign
   };
   const isLogin = mode === "login";
   const footer = isLogin
-    ? <><span>Don&apos;t have an account?</span><Link href="/signup" className="inline-flex items-center gap-1 font-medium text-[#111214] hover:underline">Sign up<ChevronRight size={15} aria-hidden /></Link></>
-    : <><span>Already have an account?</span><Link href="/login" className="inline-flex items-center gap-1 font-medium text-[#111214] hover:underline">Sign in<ChevronRight size={15} aria-hidden /></Link></>;
+    ? <>Don&apos;t have an account? <Link href="/signup" className="font-semibold text-[#0c2426] underline-offset-4 hover:underline">Sign up</Link></>
+    : <>Already have an account? <Link href="/login" className="font-semibold text-[#0c2426] underline-offset-4 hover:underline">Sign in</Link></>;
   return (
     <AuthShell footer={footer}>
       <div className="text-center">

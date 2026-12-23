@@ -17,9 +17,9 @@ function NavList({ path }: { path: string | null }) {
               const Icon = n.icon;
               return (
                 <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined}
-                  className={`relative flex h-10 shrink-0 items-center gap-3 rounded-xl px-3.5 text-sm transition md:h-11 md:text-[14.5px] ${active ? "bg-accent-500 font-medium text-white" : "text-ink/80 hover:bg-field hover:text-ink"}`}>
+                  className={`relative flex h-10 shrink-0 items-center gap-3 rounded-xl px-3.5 text-sm transition md:h-11 md:text-[14.5px] ${active ? "bg-[#40ce82] font-medium text-[#0c2426]" : "text-ink/80 hover:bg-field hover:text-ink"}`}>
                   
-                  <Icon size={19} strokeWidth={1.75} aria-hidden className={`shrink-0 ${active ? "text-[#40ce82]" : ""}`} />{n.label}
+                  <Icon size={19} strokeWidth={1.75} aria-hidden className="shrink-0" />{n.label}
                 </Link>
               );
             })}
@@ -36,7 +36,7 @@ function ActiveNav() { return <NavList path={usePathname()} />; }
 export function Logo() {
   return (
     <Link href="/dashboard" className="flex items-center gap-2.5">
-      <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-600 text-white"><Scale size={18} aria-hidden /></span>
+      <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#40ce82] text-[#0c2426]"><Scale size={18} aria-hidden /></span>
       <span className="text-base font-semibold tracking-tight">Lawgic Pilot</span>
     </Link>
   );

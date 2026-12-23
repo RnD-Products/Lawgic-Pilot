@@ -15,16 +15,14 @@ export default function AuthShell({ children, wide = false, footer }: { children
         {/* Form side */}
         <main className="relative flex min-w-0 flex-col px-6 py-7 sm:px-10 sm:py-9">
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(#1112140a_1px,transparent_1px),linear-gradient(90deg,#1112140a_1px,transparent_1px)] bg-[size:96px_96px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
-          <Link href="/login" className="relative w-fit text-[17px] font-semibold tracking-tight">Lawgic Pilot</Link>
+          <Link href="/login" className="relative flex w-fit items-center gap-2.5">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#40ce82] text-[#0c2426]"><Scale size={18} aria-hidden /></span>
+            <span className="text-[17px] font-semibold tracking-tight">Lawgic Pilot</span>
+          </Link>
           <div className={`relative mx-auto my-auto w-full py-10 ${wide ? "max-w-2xl" : "max-w-[340px]"}`}>
-            {!wide && (
-              <span className="mx-auto mb-5 grid h-12 w-12 place-items-center rounded-2xl bg-[#40ce82] text-[#0c2426] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]">
-                <Scale size={22} aria-hidden />
-              </span>
-            )}
             {children}
+            {footer && <p className="mt-8 text-center text-sm text-[#5f6268]">{footer}</p>}
           </div>
-          {footer && <div className="relative flex items-center justify-between text-sm text-[#5f6268]">{footer}</div>}
         </main>
 
         {/* Product side */}
