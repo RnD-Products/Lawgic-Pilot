@@ -14,7 +14,8 @@ const base = "inline-flex items-center justify-center gap-2 rounded-full font-me
 export const btn = {
   /** Forest-green pill, off-white text, thin darker outline and a soft top highlight. */
   primary: `${base} h-11 bg-primary px-6 text-sm text-primary-ink hover:bg-primary-hover`,
-  secondary: `${base} h-11 bg-muted px-6 text-sm text-ink hover:bg-slate-200`,
+  secondary: `${base} h-11 bg-secondary px-6 text-sm text-primary-ink hover:bg-secondary-hover`,
+  smallSecondary: `${base} h-8 bg-secondary px-3.5 text-xs text-primary-ink hover:bg-secondary-hover`,
   smallPrimary: `${base} h-8 bg-primary px-3.5 text-xs text-primary-ink hover:bg-primary-hover`,
   small: `${base} h-8 border border-line bg-surface px-3 text-xs text-ink hover:bg-slate-50`,
   danger: `${base} h-8 border border-rose-200 px-3 text-xs text-rose-700 hover:bg-rose-50`,

@@ -69,6 +69,8 @@
   --color-primary: #40ce82; /* primary buttons: bright green with dark teal text */
   --color-primary-hover: #36bb74;
   --color-primary-ink: #0c2426;
+  --color-secondary: #e3f6ec; /* secondary buttons: pale green with dark teal text */
+  --color-secondary-hover: #cfeedd;
   --color-canvas: #eeeeef; /* page and sidebar: flat light grey */
   --color-surface: #ffffff; /* cards */
   --color-panel: #ffffff;

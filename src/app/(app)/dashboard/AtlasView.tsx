@@ -22,7 +22,7 @@ const greeting = () => {
 };
 const card = "rounded-3xl bg-white p-6";
 const pillBlack = "inline-flex h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-medium text-primary-ink transition hover:bg-primary-hover";
-const pillGrey = "inline-flex h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full bg-[#f1f1f3] px-4 text-sm font-medium text-[#111214] transition hover:bg-[#e6e6e9]";
+const pillGrey = "inline-flex h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full bg-secondary px-4 text-sm font-medium text-primary-ink transition hover:bg-secondary-hover";
 const pillOutline = "inline-flex h-9 whitespace-nowrap items-center gap-1.5 rounded-full border border-[#e7e7ea] bg-white px-4 text-sm font-medium text-[#111214] transition hover:bg-[#f6f6f7]";
 const meta = "text-[#5f6268]";
 /** One 7-column template for the weekday row and the day cells, so they always line up. */
@@ -310,7 +310,7 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
             <Link href="/cases" className={pillGrey}>See all</Link>
           </div>
           <ul className="divide-y divide-[#efeff1]">
-            {priorities.map((t, i) => {
+            {priorities.map((t) => {
               const done = t.state === "done";
               return (
                 <li key={t.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 sm:flex-nowrap">
@@ -320,7 +320,7 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
                     <p className={`truncate text-xs ${meta}`}>{t.caseTitle} · {done ? "done" : `due ${fmtDate(t.due)}`}</p>
                   </div>
                   <div className="ml-8 flex items-center gap-2 sm:ml-0">{done ? <StatusPill tone="green">Done</StatusPill> : t.state === "overdue" ? <StatusPill tone="red">Overdue</StatusPill> : t.state === "soon" ? <StatusPill tone="orange">Due soon</StatusPill> : <StatusPill tone="blue">Upcoming</StatusPill>}
-                  <Link href={`/cases/${t.caseId}`} className={`${i === 1 ? pillBlack : pillGrey} h-8 px-3.5 text-xs`} aria-label={`Open ${t.text}`}>Open</Link></div>
+                  <Link href={`/cases/${t.caseId}`} className={`${pillGrey} h-8 px-3.5 text-xs`} aria-label={`Open ${t.text}`}>Open</Link></div>
                 </li>
               );
             })}
