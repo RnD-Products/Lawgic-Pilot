@@ -36,7 +36,7 @@ function ActiveNav() { return <NavList path={usePathname()} />; }
 export function Logo() {
   return (
     <Link href="/dashboard" className="flex items-center gap-2.5">
-      <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#40ce82] text-[#0c2426]"><Scale size={18} aria-hidden /></span>
+      <Scale size={26} strokeWidth={2} aria-hidden className="shrink-0 text-[#40ce82]" />
       <span className="text-base font-semibold tracking-tight">Lawgic Pilot</span>
     </Link>
   );

@@ -25,7 +25,7 @@ export default function ClientView({ token, c, paid, demoPayments }: { token: st
     <div className="min-h-screen bg-canvas">
     <header className="border-b border-line bg-surface">
       <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-4">
-        <span className="flex items-center gap-2.5"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#40ce82] text-[#0c2426]"><Scale size={17} aria-hidden /></span><span className="font-semibold">{c.firm}</span></span>
+        <span className="flex items-center gap-2.5"><Scale size={26} strokeWidth={2} aria-hidden className="shrink-0 text-[#40ce82]" /><span className="font-semibold">{c.firm}</span></span>
         <Badge tone="blue">Secure client view</Badge>
       </div>
     </header>
