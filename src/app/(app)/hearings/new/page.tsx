@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/Skeleton";
-import { requireUser } from "@/lib/auth";
+import { requireUser, caseScope } from "@/lib/auth";
 import { activeCaseOptions } from "@/lib/queries";
 import { aiEnabled } from "@/lib/ai";
 import HearingForm from "./HearingForm";
 
 async function Content() {
   const user = await requireUser();
-  const cases = await activeCaseOptions(user.firm.id);
+  const cases = await activeCaseOptions(caseScope(user));
   return <HearingForm cases={cases} ai={aiEnabled()} />;
 }
 

@@ -3,7 +3,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, Briefcase, Mic, Gavel, Menu, X } from "lucide-react";
-import { NAV_SECTIONS, NEW_ACTIONS, isActive } from "./nav";
+import { navFor, isActive } from "./nav";
+import { can } from "@/lib/permissions";
 import { Modal } from "./ui/Modal";
 
 const TABS = [
@@ -14,14 +15,16 @@ const TABS = [
 ] as const;
 
 /** Phone navigation: four main places and a raised Record button, plus "More" for everything else. */
-export default function MobileNav() {
+export default function MobileNav({ role, platformAdmin = false }: { role: string | null; platformAdmin?: boolean }) {
   const path = usePathname() ?? "";
+  const { sections, actions } = navFor(role, platformAdmin);
+  const tabs = TABS.filter((t) => t.href !== "/recorder" || !role || can(role, "recordings.manage"));
   const [open, setOpen] = useState(false);
   return (
     <>
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-        <ul className="grid grid-cols-5">
-          {TABS.map((t) => {
+        <ul className={`grid ${tabs.length === 4 ? "grid-cols-5" : "grid-cols-4"}`}>
+          {tabs.map((t) => {
             const active = isActive(path, t.href);
             const Icon = t.icon;
             if ("primary" in t) return (
@@ -50,11 +53,11 @@ export default function MobileNav() {
             <p className="text-base font-semibold">All pages</p>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="grid h-9 w-9 place-items-center rounded-full hover:bg-muted"><X size={18} aria-hidden /></button>
           </div>
-          <p className="mt-3 text-[11px] font-medium uppercase tracking-[0.08em] text-slate-500">Create</p>
+          {actions.length > 0 && <p className="mt-3 text-[11px] font-medium uppercase tracking-[0.08em] text-slate-500">Create</p>}
           <div className="mt-2 grid grid-cols-2 gap-2">
-            {NEW_ACTIONS.map((a) => <Link key={a.href} href={a.href} onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-xl bg-muted px-3 py-2.5 text-sm font-medium"><a.icon size={16} aria-hidden />{a.label}</Link>)}
+            {actions.map((a) => <Link key={a.href} href={a.href} onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-xl bg-muted px-3 py-2.5 text-sm font-medium"><a.icon size={16} aria-hidden />{a.label}</Link>)}
           </div>
-          {NAV_SECTIONS.map((s, i) => (
+          {sections.map((s, i) => (
             <div key={i}>
               {s.title && <p className="mt-5 text-[11px] font-medium uppercase tracking-[0.08em] text-slate-500">{s.title}</p>}
               <div className="mt-2 grid grid-cols-2 gap-1">

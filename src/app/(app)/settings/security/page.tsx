@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { requireUser } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { PageSkeleton } from "@/components/Skeleton";
 import { PageHeader } from "@/components/ui";
@@ -7,7 +7,7 @@ import SettingsNav from "../SettingsNav";
 import SecurityCenter from "./SecurityCenter";
 
 async function Content() {
-  const user = await requireUser();
+  const user = await requirePermission("settings.manage");
   // Real, firm-scoped audit log (read-only). Everything else on this page is a demo control.
   const [rows, users] = await Promise.all([
     db.auditLog.findMany({ where: { firmId: user.firm.id }, orderBy: { at: "desc" }, take: 100 }),
@@ -21,7 +21,7 @@ async function Content() {
   return (
     <>
       <PageHeader title="Settings" subtitle={user.firm.name} />
-      <SettingsNav active="/settings/security" />
+      <SettingsNav active="/settings/security" role={user.role} />
       <SecurityCenter log={log} />
     </>
   );

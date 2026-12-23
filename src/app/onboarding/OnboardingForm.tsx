@@ -79,7 +79,11 @@ export default function OnboardingForm({ initial, initialAreas, editing }: { ini
             <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-muted text-slate-700"><PartyPopper size={24} aria-hidden /></span>
             <h1 className="mt-4 text-xl font-semibold">You&apos;re all set{firm.name ? `, ${firm.name}` : ""}</h1>
             <p className="mt-2 text-sm text-slate-500">{editing ? "Your firm settings are saved." : "Next: add your first case, record a meeting, and share progress with your client."}</p>
-            <Link href="/dashboard" className={`${btn.primary} mt-6 px-5 py-2.5`}>Go to dashboard</Link>
+            <div className="mt-6 flex flex-wrap justify-center gap-2">
+              {!editing && <Link href="/settings/team" className={btn.secondary}>Invite your team</Link>}
+              <Link href="/dashboard" className={btn.primary}>Go to dashboard</Link>
+            </div>
+            {!editing && <p className="mt-3 text-xs text-slate-500">You can invite lawyers, paralegals and staff anytime from Settings, Team &amp; roles.</p>}
           </div>
         )}
         {error && <p className="mt-4 text-sm text-rose-600" role="alert">{error}</p>}

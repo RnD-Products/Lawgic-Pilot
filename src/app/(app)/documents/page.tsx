@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { FolderOpen, FileText, SearchX, Upload } from "lucide-react";
-import { requireUser } from "@/lib/auth";
+import { requireUser, caseScope } from "@/lib/auth";
 import { db, strings } from "@/lib/db";
 import { fmtDate, fmtSize, isoDay } from "@/lib/format";
 import { Card, PageHeader, Badge, SectionTitle, EmptyState, StatTile, Tag, table } from "@/components/ui";
@@ -12,7 +12,7 @@ import DocumentActions from "./DocumentActions";
 async function DocumentsPage({ searchParams }: { searchParams: Promise<{ q?: string; view?: string; type?: string }> }) {
   const user = await requireUser();
   const { q = "", view = "all", type = "" } = await searchParams;
-  const docs = await db.document.findMany({ where: { case: { firmId: user.firm.id } }, include: { case: { select: { id: true, title: true, client: { select: { name: true } } } } }, orderBy: { createdAt: "desc" } });
+  const docs = await db.document.findMany({ where: { case: caseScope(user) }, include: { case: { select: { id: true, title: true, client: { select: { name: true } } } } }, orderBy: { createdAt: "desc" } });
   const types = [...new Set(docs.map((d) => d.docType ?? "Document"))].sort();
   const needle = q.trim().toLowerCase();
   // Search covers the file name, tags, case, client and the document's text.

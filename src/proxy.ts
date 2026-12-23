@@ -8,13 +8,14 @@ import { readSignedSession, usesTempDemoDb } from "@/lib/demo-session";
 //    (valid, unexpired session) still runs in requireUser() on every page, action and route.
 // 2. Real 404s for case pages: pages stream with a 200 once the shell is sent, so a missing or
 //    other-firm case is detected here and rewritten to an unmatched path, which renders not-found with status 404.
-const PUBLIC = ["/", "/login", "/signup"];
+const PUBLIC = ["/", "/login", "/signup", "/forgot-password"];
+const PUBLIC_PREFIX = ["/invite/"];
 const CASE_PAGE = /^\/cases\/([^/]+)\/?$/;
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const token = req.cookies.get("cd_session")?.value;
-  if (!PUBLIC.includes(pathname) && !token) return NextResponse.redirect(new URL("/login", req.url));
+  if (!PUBLIC.includes(pathname) && !PUBLIC_PREFIX.some((p) => pathname.startsWith(p)) && !token) return NextResponse.redirect(new URL("/login", req.url));
 
   const id = pathname.match(CASE_PAGE)?.[1];
   if (id && token) {

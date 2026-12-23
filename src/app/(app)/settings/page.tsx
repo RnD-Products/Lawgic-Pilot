@@ -1,35 +1,21 @@
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/Skeleton";
 import Link from "next/link";
-import { requireUser } from "@/lib/auth";
-import { listTeam } from "@/lib/queries";
-import { aiEnabled } from "@/lib/ai";
-import { transcriptionEnabled } from "@/lib/transcribe";
-import { paymentsEnabled } from "@/lib/payments";
+import { requirePermission } from "@/lib/auth";
 import { Card, PageHeader, Badge } from "@/components/ui";
-import TeamRoles from "./TeamRoles";
 import SettingsNav from "./SettingsNav";
 import SampleData from "./SampleData";
 import { db } from "@/lib/db";
 import { hasSampleData } from "@/lib/sample-seed";
 
 
-function Service({ name, on, envVar }: { name: string; on: boolean; envVar: string }) {
-  return (
-    <li className="flex items-center justify-between gap-2">
-      <span>{name}</span>
-      {on ? <Badge tone="green">Connected</Badge> : <span className="flex items-center gap-2 text-xs text-slate-500"><Badge tone="amber">Demo</Badge>add {envVar}</span>}
-    </li>
-  );
-}
-
 async function SettingsPage() {
-  const user = await requireUser();
-  const [team, sample] = await Promise.all([listTeam(user.firm.id), hasSampleData(db, user.firm.id)]);
+  const user = await requirePermission("settings.manage");
+  const [sample, members] = await Promise.all([hasSampleData(db, user.firm.id), db.user.count({ where: { firmId: user.firm.id, active: true } })]);
   return (
     <>
       <PageHeader title="Settings" subtitle={user.firm.name} />
-      <SettingsNav active="/settings" />
+      <SettingsNav active="/settings" role={user.role} />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <h2 className="font-semibold">Practice areas</h2>
@@ -38,17 +24,13 @@ async function SettingsPage() {
           <Link href="/onboarding" className="mt-4 inline-block text-sm font-medium text-ink hover:underline">Edit firm & practice areas →</Link>
         </Card>
         <Card>
-          <h2 className="font-semibold">Services</h2>
-          <p className="mt-1 text-sm text-slate-500">Each service runs in clearly labeled demo mode until its key is added to <code>.env.local</code>.</p>
-          <ul className="mt-3 space-y-2 text-sm">
-            <Service name="AI summaries & hearing extraction (Claude)" on={aiEnabled()} envVar="ANTHROPIC_API_KEY" />
-            <Service name="Speech-to-text (Deepgram)" on={transcriptionEnabled()} envVar="DEEPGRAM_API_KEY" />
-            <Service name="Online payments (Stripe)" on={paymentsEnabled()} envVar="STRIPE_SECRET_KEY" />
-            <Service name="Cloud file storage (S3)" on={false} envVar="STORAGE_BUCKET (local ./uploads for now)" />
-          </ul>
+          <h2 className="font-semibold">Plan</h2>
+          <p className="mt-1 text-sm text-slate-500">Your subscription and seats.</p>
+          <div className="mt-3 flex items-baseline gap-3"><span className="font-title text-3xl">{user.firm.plan}</span><Badge tone="blue">{members} active {members === 1 ? "seat" : "seats"}</Badge></div>
+          <p className="mt-2 text-sm text-slate-600">Billing for the subscription itself isn&apos;t connected yet. Plans and seat counts are managed by Lawgic Pilot.</p>
+          <Link href="/settings/team" className="mt-4 inline-block text-sm font-medium text-ink hover:underline">Manage team →</Link>
         </Card>
-        <TeamRoles team={team} currentUserId={user.id} />
-        <SampleData loaded={sample} isOwner={user.role === "OWNER"} />
+        <SampleData loaded={sample} isOwner={user.role === "OWNER" || user.role === "ADMIN"} />
         <Card>
           <h2 className="font-semibold">Security</h2>
           <ul className="mt-3 space-y-2 text-sm text-slate-600">

@@ -26,7 +26,7 @@ export const toInvoiceView = (i: InvoiceRow): InvoiceView => ({
 });
 
 const caseInclude = {
-  client: true, lead: true,
+  client: true, lead: true, members: { select: { userId: true } },
   documents: { orderBy: { createdAt: "desc" } },
   meetings: { orderBy: { createdAt: "desc" } },
   hearings: { orderBy: { date: "desc" } },
@@ -44,7 +44,7 @@ function toCaseView(c: CaseRow): CaseView {
   return {
     id: c.id, title: c.title, number: c.number ?? "", area: c.practiceArea, client: c.client.name, clientEmail: c.client.email ?? "",
     court: c.court ?? "", judge: c.judge ?? "", stage: c.stage, opened: isoDay(c.openedAt),
-    nextDate: day(next?.startAt), nextEvent: next?.title, lead: c.lead?.name ?? "—",
+    nextDate: day(next?.startAt), nextEvent: next?.title, lead: c.lead?.name ?? "—", leadId: c.leadId, memberIds: c.members.map((m) => m.userId),
     status: STATUS[c.status], outcome: c.outcome ? OUTCOME[c.outcome] : undefined,
     billed: invoices.filter((i) => i.status !== "Void").reduce((s, i) => s + i.amount, 0),
     paid: invoices.filter((i) => i.status === "Paid").reduce((s, i) => s + i.amount, 0),
@@ -67,27 +67,32 @@ function toCaseView(c: CaseRow): CaseView {
   };
 }
 
-export async function getCase(firmId: string, id: string) {
-  const c = await db.case.findFirst({ where: { id, firmId }, include: caseInclude });
+/** A firm id, or a case scope from caseScope(user) so restricted people only see their own cases. */
+type Scope = string | { firmId: string; OR?: object[] };
+const where = (s: Scope) => (typeof s === "string" ? { firmId: s } : s);
+
+export async function getCase(scope: Scope, id: string) {
+  const c = await db.case.findFirst({ where: { id, ...where(scope) }, include: caseInclude });
   return c ? toCaseView(c) : null;
 }
 
-export async function listCases(firmId: string) {
-  const rows = await db.case.findMany({ where: { firmId }, include: caseInclude, orderBy: [{ status: "asc" }, { openedAt: "desc" }] });
+export async function listCases(scope: Scope) {
+  const rows = await db.case.findMany({ where: where(scope), include: caseInclude, orderBy: [{ status: "asc" }, { openedAt: "desc" }] });
   return rows.map(toCaseView);
 }
 
-export async function activeCaseOptions(firmId: string): Promise<CaseOption[]> {
-  return db.case.findMany({ where: { firmId, status: "ACTIVE" }, select: { id: true, title: true }, orderBy: { title: "asc" } });
+export async function activeCaseOptions(scope: Scope): Promise<CaseOption[]> {
+  return db.case.findMany({ where: { ...where(scope), status: "ACTIVE" }, select: { id: true, title: true }, orderBy: { title: "asc" } });
 }
 
-export async function listInvoices(firmId: string) {
-  const rows = await db.invoice.findMany({ where: { firmId }, include: { client: true, case: { select: { title: true } } }, orderBy: { createdAt: "desc" } });
+export async function listInvoices(scope: Scope) {
+  const w = where(scope);
+  const rows = await db.invoice.findMany({ where: { firmId: w.firmId, ...(w.OR ? { case: w } : {}) }, include: { client: true, case: { select: { title: true } } }, orderBy: { createdAt: "desc" } });
   return rows.map(toInvoiceView);
 }
 
 export async function listTeam(firmId: string) {
-  return db.user.findMany({ where: { firmId }, select: { id: true, name: true, role: true, title: true }, orderBy: { createdAt: "asc" } });
+  return db.user.findMany({ where: { firmId, active: true }, select: { id: true, name: true, role: true, title: true }, orderBy: { createdAt: "asc" } });
 }
 
 export async function listShareLinks(firmId: string, caseId: string): Promise<ShareLinkView[]> {

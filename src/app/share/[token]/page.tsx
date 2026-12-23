@@ -29,7 +29,14 @@ async function Share({ params, searchParams }: { params: Promise<{ token: string
 
   const c = await getCase(share.firmId, share.caseId);
   if (!c) return <Message title="Link not found" text="Ask your lawyer for a new link." />;
-  const firm = await db.firm.findUnique({ where: { id: share.firmId }, select: { name: true } });
+  const [firm, link, kase, events, requests, unread] = await Promise.all([
+    db.firm.findUnique({ where: { id: share.firmId }, select: { name: true } }),
+    db.shareLink.findUnique({ where: { id: share.linkId }, select: { expiresAt: true } }),
+    db.case.findUnique({ where: { id: c.id }, select: { client: { select: { name: true } }, lead: { select: { name: true, email: true, title: true } } } }),
+    db.calendarEvent.findMany({ where: { caseId: c.id, startAt: { gte: new Date() }, kind: { in: ["hearing", "meeting", "deadline"] } }, orderBy: { startAt: "asc" }, take: 5 }),
+    db.clientMessage.findMany({ where: { caseId: c.id, kind: "request", done: false }, orderBy: { createdAt: "asc" } }),
+    db.clientMessage.count({ where: { caseId: c.id, author: "firm" } }),
+  ]);
   await audit(share.firmId, `share:${share.linkId}`, "view", "Case", c.id);
 
   // Only the sections the lawyer switched on ever leave the server.
@@ -40,9 +47,16 @@ async function Share({ params, searchParams }: { params: Promise<{ token: string
     updates: on.has("updates") ? c.updates.filter((u) => u.shared && u.approved).map((u) => ({ id: u.id, date: u.date, text: u.text })) : undefined,
     stats: on.has("stats") ? { daysOpen: c.opened, hearings: c.hearings.length, documents: c.docs.filter((d) => d.sharedWithClient).length } : undefined,
     documents: on.has("documents") ? c.docs.filter((d) => d.sharedWithClient).map((d) => ({ id: d.id, name: d.name })) : undefined,
-    invoices: on.has("invoices") ? c.invoices.filter((i) => i.status !== "Draft" && i.status !== "Void").map((i) => ({ id: i.id, number: i.number, amount: i.amount, due: i.due, status: i.status })) : undefined,
+    invoices: on.has("invoices") ? c.invoices.filter((i) => i.status !== "Draft" && i.status !== "Void").map((i) => ({ id: i.id, number: i.number, amount: i.amount, due: i.due, status: i.status, description: i.description })) : undefined,
+    dates: on.has("nextDate") ? events.map((e) => ({ id: e.id, date: e.startAt.toISOString(), title: e.title, kind: e.kind })) : undefined,
+    requests: requests.map((r) => ({ id: r.id, text: r.text, date: r.createdAt.toISOString() })),
+    clientName: kase?.client.name ?? "",
+    lawyer: kase?.lead ? { name: kase.lead.name, email: kase.lead.email, title: kase.lead.title ?? "Your lawyer" } : undefined,
+    expires: link?.expiresAt.toISOString() ?? "",
+    hasMessages: unread > 0,
   };
-  return <ClientView token={token} c={data} paid={sp.paid === "1"} demoPayments={!paymentsEnabled()} />;
+  const tab = typeof sp.tab === "string" ? sp.tab : "overview";
+  return <ClientView token={token} c={data} tab={tab} paid={sp.paid === "1"} demoPayments={!paymentsEnabled()} />;
 }
 
 export default function SharePage(props: { params: Promise<{ token: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {

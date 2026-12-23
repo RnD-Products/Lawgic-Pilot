@@ -1,12 +1,12 @@
 import { Suspense } from "react";
-import { requireUser } from "@/lib/auth";
+import { requirePermission, caseScope } from "@/lib/auth";
 import { listCases } from "@/lib/queries";
 import { PageSkeleton } from "@/components/Skeleton";
 import AnalyticsClient from "./AnalyticsClient";
 
 async function Content() {
-  const user = await requireUser();
-  const cases = await listCases(user.firm.id);
+  const user = await requirePermission("ai.use");
+  const cases = await listCases(caseScope(user));
   return <AnalyticsClient firmCases={cases.map((c) => ({ id: c.id, title: c.title, judge: c.judge, court: c.court, area: c.area, outcome: c.outcome ?? c.status }))} />;
 }
 

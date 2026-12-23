@@ -2,7 +2,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { audit, requireUser } from "@/lib/auth";
+import { audit, requireUser, NOT_ALLOWED, caseScope } from "@/lib/auth";
+import { can } from "@/lib/permissions";
 import { extractHearing, type HearingResult } from "@/lib/ai";
 import { MAX_UPLOAD_BYTES, storage, storageKey } from "@/lib/storage";
 import { fmtDate } from "@/lib/format";
@@ -35,10 +36,11 @@ const Save = z.object({
 /** Saves the checked hearing result: Hearing row, next court date on the calendar, court instructions as tasks, draft client update. */
 export async function saveHearing(input: z.input<typeof Save>, form?: FormData): Promise<{ ok: boolean; error?: string }> {
   const user = await requireUser();
+  if (!can(user.role, "cases.edit")) return { ok: false, error: NOT_ALLOWED };
   const parsed = Save.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const v = parsed.data;
-  const c = await db.case.findFirst({ where: { id: v.caseId, firmId: user.firm.id } });
+  const c = await db.case.findFirst({ where: { id: v.caseId, ...caseScope(user) } });
   if (!c) return { ok: false, error: "Case not found" };
 
   let sourceKey: string | null = null;

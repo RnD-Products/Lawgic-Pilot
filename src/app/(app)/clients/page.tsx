@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Users, ChevronRight, SearchX, Mail } from "lucide-react";
-import { requireUser } from "@/lib/auth";
+import { caseScope, requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { money, invoiceDue } from "@/lib/clients";
 import { Card, PageHeader, Badge, SectionTitle, EmptyState, StatTile, table } from "@/components/ui";
@@ -12,7 +12,7 @@ import { FilterTabs, SearchBox, qs } from "@/components/ListControls";
 async function ClientsPage({ searchParams }: { searchParams: Promise<{ q?: string; view?: string }> }) {
   const user = await requireUser();
   const { q = "", view = "all" } = await searchParams;
-  const clients = await db.client.findMany({ where: { firmId: user.firm.id }, include: { cases: { select: { id: true, title: true, status: true } }, invoices: true }, orderBy: { name: "asc" } });
+  const clients = await db.client.findMany({ where: { firmId: user.firm.id, ...("OR" in caseScope(user) ? { cases: { some: caseScope(user) } } : {}) }, include: { cases: { where: caseScope(user), select: { id: true, title: true, status: true } }, invoices: true }, orderBy: { name: "asc" } });
   const rows = clients.map((c) => ({
     id: c.id, name: c.name, email: c.email ?? "", phone: c.phone ?? "",
     active: c.cases.filter((x) => x.status === "ACTIVE").length, total: c.cases.length,

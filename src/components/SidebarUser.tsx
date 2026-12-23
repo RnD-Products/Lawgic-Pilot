@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ChevronsUpDown, LogOut, Settings } from "lucide-react";
+import { ChevronsUpDown, LogOut, Settings, UserRound, Users } from "lucide-react";
+import { can, roleLabel } from "@/lib/permissions";
 import { getCurrentUser } from "@/lib/auth";
 import { signOut } from "@/app/actions/auth";
 
@@ -27,8 +28,10 @@ export default async function SidebarUser() {
         <ChevronsUpDown size={16} aria-hidden className="shrink-0 text-slate-500" />
       </summary>
       <div className="absolute inset-x-0 bottom-full mb-2 rounded-xl bg-surface p-1.5 shadow-pop ring-1 ring-line">
-        <p className="truncate px-3 py-2 text-xs text-slate-500">{user.firm.name}</p>
-        <Link href="/settings" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-muted"><Settings size={16} aria-hidden />Settings</Link>
+        <p className="truncate px-3 py-2 text-xs text-slate-500">{user.firm.name} · {roleLabel(user.role)}</p>
+        <Link href="/settings/account" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-muted"><UserRound size={16} aria-hidden />My account</Link>
+        {can(user.role, "team.manage") && <Link href="/settings/team" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-muted"><Users size={16} aria-hidden />Team & roles</Link>}
+        {can(user.role, "settings.manage") && <Link href="/settings" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-muted"><Settings size={16} aria-hidden />Firm settings</Link>}
         <form action={signOut}>
           <button className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-muted"><LogOut size={16} aria-hidden />Sign out</button>
         </form>

@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { requireUser } from "@/lib/auth";
+import { requireUser, caseScope } from "@/lib/auth";
 import { listCases } from "@/lib/queries";
 import { today } from "@/lib/format";
 import { PageSkeleton } from "@/components/Skeleton";
@@ -7,7 +7,7 @@ import DocketsClient from "./DocketsClient";
 
 async function Content() {
   const user = await requireUser(); // reads the session, so the request time below is per-request
-  const cases = (await listCases(user.firm.id)).filter((c) => c.status !== "Closed");
+  const cases = (await listCases(caseScope(user))).filter((c) => c.status !== "Closed");
   return <DocketsClient cases={cases} todayIso={today()} />;
 }
 

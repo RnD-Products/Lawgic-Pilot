@@ -30,14 +30,15 @@ export const INTAKE_FIELDS: Record<string, IntakeField[]> = {
 export type IntakeSubmission = {
   id: string; name: string; email: string; area: string; received: string; otherParty: string; summary: string;
   status: "New" | "Conflict check" | "Engagement sent" | "Signed" | "Converted" | "Declined";
+  followUp?: string; // date to get back to this lead
 };
 export const SAMPLE_SUBMISSIONS: IntakeSubmission[] = [
   { id: "s1", name: "Leah Brooks", email: "leah.brooks@example.com", area: "Personal injury", received: daysFromToday(-1), otherParty: "Westfield Logistics", summary: "Rear-ended by a delivery truck on the freeway; neck and back pain, two weeks of physical therapy.", status: "New" },
   { id: "s2", name: "Omar Haddad", email: "omar.h@example.com", area: "Employment", received: daysFromToday(-2), otherParty: "Sunfield Packaging", summary: "Let go a month after reporting a safety issue in writing.", status: "New" },
-  { id: "s3", name: "Grace Chen", email: "grace.c@example.com", area: "Family law", received: daysFromToday(-4), otherParty: "Daniel Chen", summary: "Wants to modify the custody schedule after a job change.", status: "Conflict check" },
-  { id: "s4", name: "Tom Alvarado", email: "t.alvarado@example.com", area: "Business & corporate", received: daysFromToday(-7), otherParty: "Brightline Foods", summary: "Supplier contract dispute over late deliveries.", status: "Engagement sent" },
+  { id: "s3", name: "Grace Chen", email: "grace.c@example.com", area: "Family law", received: daysFromToday(-4), otherParty: "Daniel Chen", summary: "Wants to modify the custody schedule after a job change.", status: "Conflict check", followUp: daysFromToday(0) },
+  { id: "s4", name: "Tom Alvarado", email: "t.alvarado@example.com", area: "Business & corporate", received: daysFromToday(-7), otherParty: "Brightline Foods", summary: "Supplier contract dispute over late deliveries.", status: "Engagement sent", followUp: daysFromToday(-1) },
   { id: "s5", name: "Priscilla Owens", email: "p.owens@example.com", area: "Estate planning & probate", received: daysFromToday(-3), otherParty: "—", summary: "Mother passed away without a will; house in Glendale and two bank accounts. Siblings disagree on selling.", status: "New" },
-  { id: "s6", name: "Ivan Sokolov", email: "ivan.s@example.com", area: "Immigration", received: daysFromToday(-5), otherParty: "—", summary: "H-1B holder laid off; needs options to stay within the 60-day grace period.", status: "Engagement sent" },
+  { id: "s6", name: "Ivan Sokolov", email: "ivan.s@example.com", area: "Immigration", received: daysFromToday(-5), otherParty: "—", summary: "H-1B holder laid off; needs options to stay within the 60-day grace period.", status: "Engagement sent", followUp: daysFromToday(2) },
   { id: "s7", name: "Tasha Greene", email: "tasha.greene@example.com", area: "Criminal defense", received: daysFromToday(-9), otherParty: "People of the State of California", summary: "Arrested for DUI after a minor collision; arraignment in three weeks.", status: "Signed" },
   { id: "s8", name: "Ben Whitaker", email: "ben.w@example.com", area: "Real estate", received: daysFromToday(-12), otherParty: "Lakeside Property Group", summary: "Landlord kept the full security deposit with no itemized list.", status: "Declined" },
 ];

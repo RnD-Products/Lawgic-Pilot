@@ -2,7 +2,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Plus } from "lucide-react";
+import { Plus, BellRing } from "lucide-react";
 import { createCase } from "@/app/actions/cases";
 import { INTAKE_FIELDS, SAMPLE_SUBMISSIONS, conflictCheck, type IntakeField, type IntakeSubmission } from "@/lib/demo/intake";
 import { TEMPLATES, fillTemplate } from "@/lib/demo/templates";
@@ -10,14 +10,21 @@ import { fmtDate, today } from "@/lib/format";
 import { Card, PageHeader, Badge, DemoBadge, Tabs, ConfirmButton, Modal, btn, toast, fieldBlock as input, listRow, listWrap } from "@/components/ui";
 
 type CaseLite = { id: string; title: string; client: string };
-const TABS = ["Submissions", "Form builder"] as const;
+const TABS = ["Board", "Submissions", "Form builder"] as const;
+const BOARD: IntakeSubmission["status"][] = ["New", "Conflict check", "Engagement sent", "Signed", "Converted", "Declined"];
+const addDays = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+function FollowUp({ date }: { date?: string }) {
+  if (!date) return null;
+  const t = today(), late = date < t, now = date === t;
+  return <span className={`inline-flex items-center gap-1 text-[11px] font-medium ${late ? "text-rose-600" : now ? "text-amber-700" : "text-slate-500"}`}><BellRing size={11} aria-hidden />{late ? "Follow-up overdue" : now ? "Follow up today" : `Follow up ${fmtDate(date)}`}</span>;
+}
 const SIGN_STEPS = ["Draft", "Sent", "Viewed", "Signed"] as const;
 const STATUS_TONE: Record<IntakeSubmission["status"], string> = {
   New: "blue", "Conflict check": "amber", "Engagement sent": "violet", Signed: "green", Converted: "slate", Declined: "red",
 };
 
 export default function IntakeClient({ cases, areas, firm, lawyer }: { cases: CaseLite[]; areas: string[]; firm: string; lawyer: string }) {
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Submissions");
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Board");
   const [subs, setSubs] = useState(SAMPLE_SUBMISSIONS);
   const [selected, setSelected] = useState(SAMPLE_SUBMISSIONS[0].id);
   const sub = subs.find((s) => s.id === selected)!;
@@ -48,7 +55,32 @@ export default function IntakeClient({ cases, areas, firm, lawyer }: { cases: Ca
         </Modal>
       )}
       <Tabs tabs={TABS} value={tab} onChange={setTab} label="Intake sections">
-      {tab === "Form builder" ? <FormBuilder areas={areas} firm={firm} /> : (
+      {tab === "Board" ? (
+        <div className="-mx-1 overflow-x-auto pb-2">
+          <div className="grid min-w-[1080px] grid-cols-6 gap-3 px-1">
+            {BOARD.map((st) => {
+              const items = subs.filter((x) => x.status === st);
+              return (
+                <section key={st} aria-label={st} className="rounded-2xl bg-muted/60 p-2.5">
+                  <h2 className="flex items-center justify-between px-1.5 pb-2 pt-1 font-sans text-[13px] font-medium"><span className="flex items-center gap-2"><Badge tone={STATUS_TONE[st]}>{st}</Badge></span><span className="text-xs tabular-nums text-slate-500">{items.length}</span></h2>
+                  <ul className="grid gap-2">
+                    {items.map((x) => (
+                      <li key={x.id}>
+                        <button type="button" onClick={() => { setSelected(x.id); setTab("Submissions"); }} className="w-full rounded-xl bg-surface p-3 text-left text-sm transition hover:shadow-[0_2px_10px_rgba(12,36,38,0.08)] focus-visible:ring-2 focus-visible:ring-[#0c2426]">
+                          <span className="block truncate font-medium">{x.name}</span>
+                          <span className="mt-0.5 block truncate text-xs text-slate-500">{x.area}</span>
+                          <span className="mt-2 flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-500"><span>{fmtDate(x.received)}</span><FollowUp date={x.followUp} /></span>
+                        </button>
+                      </li>
+                    ))}
+                    {items.length === 0 && <li className="rounded-xl border border-dashed border-line px-3 py-6 text-center text-xs text-slate-500">No leads</li>}
+                  </ul>
+                </section>
+              );
+            })}
+          </div>
+        </div>
+      ) : tab === "Form builder" ? <FormBuilder areas={areas} firm={firm} /> : (
         <div className="grid gap-6 lg:grid-cols-5">
           <Card className="h-fit p-0 lg:col-span-2">
             <h2 className="px-5 pt-5 font-semibold">Submissions</h2>
@@ -58,7 +90,7 @@ export default function IntakeClient({ cases, areas, firm, lawyer }: { cases: Ca
                   <button onClick={() => setSelected(s.id)} aria-current={s.id === selected}
                     className={listRow(s.id === selected)}>
                     <span className="min-w-0"><span className={`block truncate ${s.id === selected ? "font-semibold" : "font-medium"}`}>{s.name}</span>
-                    <span className="mt-0.5 block text-xs text-slate-500">{s.area} · {fmtDate(s.received)}</span></span>
+                    <span className="mt-0.5 block text-xs text-slate-500">{s.area} · {fmtDate(s.received)}</span>{s.followUp && <span className="mt-0.5 block"><FollowUp date={s.followUp} /></span>}</span>
                     <Badge tone={STATUS_TONE[s.status]}>{s.status}</Badge>
                   </button>
                 </li>
@@ -78,6 +110,16 @@ export default function IntakeClient({ cases, areas, firm, lawyer }: { cases: Ca
                 <div><dt className="text-slate-500">Received</dt><dd>{fmtDate(sub.received)}</dd></div>
                 <div className="sm:col-span-2"><dt className="text-slate-500">Summary</dt><dd>{sub.summary}</dd></div>
               </dl>
+              {sub.status !== "Declined" && sub.status !== "Converted" && (
+                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4 text-sm">
+                  <span className="mr-1 text-slate-500">Follow up</span>
+                  {([["Tomorrow", 1], ["In 3 days", 3], ["Next week", 7]] as const).map(([l, n]) => (
+                    <button key={l} type="button" aria-pressed={sub.followUp === addDays(n)} onClick={() => { update({ followUp: addDays(n) }); toast(`Follow-up set for ${fmtDate(addDays(n))}`); }}
+                      className={`h-8 rounded-full px-3 text-xs transition ${sub.followUp === addDays(n) ? "bg-[#0c2426] font-medium text-white" : "border border-[#0c2426]/20 bg-white hover:border-[#0c2426]/40"}`}>{l}</button>
+                  ))}
+                  {sub.followUp && <><FollowUp date={sub.followUp} /><button type="button" onClick={() => update({ followUp: undefined })} className="text-xs text-slate-500 hover:underline">Clear</button></>}
+                </div>
+              )}
             </Card>
             <ConflictCheck key={`c-${sub.id}`} sub={sub} cases={cases} onRun={() => sub.status === "New" && update({ status: "Conflict check" })} />
             <Engagement key={`e-${sub.id}`} sub={sub} firm={firm} lawyer={lawyer} onStatus={(status) => update({ status })} />

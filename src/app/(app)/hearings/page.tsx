@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Gavel, CalendarClock, ChevronRight, SearchX, Plus } from "lucide-react";
-import { requireUser } from "@/lib/auth";
+import { requireUser, caseScope } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { fmtDate, isoDay, today, daysFromToday } from "@/lib/format";
 import { Card, PageHeader, SectionTitle, EmptyState, StatTile, ButtonLink, table } from "@/components/ui";
@@ -15,8 +15,8 @@ async function HearingsPage({ searchParams }: { searchParams: Promise<{ q?: stri
   const { q = "", view = "upcoming" } = await searchParams;
   const t0 = today();
   const [events, hearings] = await Promise.all([
-    db.calendarEvent.findMany({ where: { kind: "hearing", case: { firmId: user.firm.id } }, include: { case: { include: { client: true } } }, orderBy: { startAt: "asc" } }),
-    db.hearing.findMany({ where: { case: { firmId: user.firm.id } }, include: { case: { include: { client: true } } }, orderBy: { date: "desc" } }),
+    db.calendarEvent.findMany({ where: { kind: "hearing", case: caseScope(user) }, include: { case: { include: { client: true } } }, orderBy: { startAt: "asc" } }),
+    db.hearing.findMany({ where: { case: caseScope(user) }, include: { case: { include: { client: true } } }, orderBy: { date: "desc" } }),
   ]);
   const rows: Row[] = [
     ...events.filter((e) => isoDay(e.startAt) >= t0).map((e) => ({ key: `e${e.id}`, date: isoDay(e.startAt), title: e.title, caseId: e.caseId, caseTitle: e.case.title, client: e.case.client.name, court: e.case.court ?? "", judge: e.case.judge ?? "", kind: "upcoming" as const })),

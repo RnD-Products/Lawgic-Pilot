@@ -40,8 +40,11 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
     const hint = usesTempDemoDb() ? " This demo site only has the demo account: demo@lawgicpilot.test / lawgicpilot-demo-2026." : "";
     return { error: `Email or password is incorrect.${hint}`, email };
   }
-  await createSession(user.id);
   const firm = await db.firm.findUnique({ where: { id: user.firmId } });
+  if (!user.active) return { error: "This account has been turned off. Ask your firm's owner or admin to turn it back on.", email };
+  if (firm?.suspendedAt) return { error: "Your firm's account is paused. Contact Lawgic Pilot support to restore access.", email };
+  await createSession(user.id, form.get("remember") === "on");
+  await db.user.update({ where: { id: user.id }, data: { lastActiveAt: new Date() } });
   redirect(firm?.onboarded ? "/dashboard" : "/onboarding");
 }
 
@@ -70,4 +73,25 @@ export async function saveOnboarding(input: z.input<typeof Onboarding>): Promise
   // Demo build: a new firm starts with the sample practice so no page is empty. Settings → Sample data removes it.
   if (!user.firm.onboarded) await seedFirmSampleData(db, user.firm.id, user.id);
   return {};
+}
+
+/**
+ * Always answers the same way, so it can't reveal which emails have accounts.
+ * No email service is connected yet, so no link is sent; the page says an owner or admin can create one.
+ */
+export async function requestPasswordReset(email: string): Promise<{ emailing: boolean }> {
+  void email;
+  return { emailing: false };
+}
+
+export async function changePassword(current: string, next: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const me = await requireUser({ allowUnonboarded: true });
+  const u = await db.user.findUnique({ where: { id: me.id } });
+  if (!u || !(await verifyPassword(current, u.passwordHash))) return { ok: false, error: "Your current password isn't right." };
+  if (next.length < 10) return { ok: false, error: "Use 10 or more characters." };
+  if (next === current) return { ok: false, error: "Choose a password you haven't used here." };
+  await db.user.update({ where: { id: me.id }, data: { passwordHash: await hashPassword(next) } });
+  await db.session.deleteMany({ where: { userId: me.id } }); // sign out other devices
+  await createSession(me.id);
+  return { ok: true };
 }

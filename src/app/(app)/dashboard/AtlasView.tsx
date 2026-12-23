@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireUser } from "@/lib/auth";
+import { requireUser, caseScope } from "@/lib/auth";
 import { listCases, listInvoices, listTeam } from "@/lib/queries";
 import { money, fmtDate, today, daysFromToday, daysSince, stagesFor } from "@/lib/format";
 import { db } from "@/lib/db";
@@ -67,7 +67,7 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
   const { range: r } = await searchParams;
   const range: Range = r === "today" || r === "month" ? r : "week";
   const user = await requireUser();
-  const [cases, invoices, team, sample] = await Promise.all([listCases(user.firm.id), listInvoices(user.firm.id), listTeam(user.firm.id), hasSampleData(db, user.firm.id)]);
+  const [cases, invoices, team, sample] = await Promise.all([listCases(caseScope(user)), listInvoices(caseScope(user)), listTeam(user.firm.id), hasSampleData(db, user.firm.id)]);
   const now = new Date();
   const t0 = today();
   const until = daysFromToday(RANGES[range].days);
@@ -162,9 +162,11 @@ export async function Atlas({ searchParams }: { searchParams: Promise<{ range?: 
           <p className="font-title mt-1 text-balance text-[36px] leading-[1.05] sm:text-[44px]"><LocalTime kind="greeting" initial={greeting()} />, {first}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Link href="/research" className="inline-flex h-11 w-72 max-w-full items-center gap-2 rounded-full border border-[#e7e7ea] bg-white px-4 text-sm text-[#5f6268] transition hover:border-[#d6d6da]">
-            <Sparkles size={16} aria-hidden className="text-[#111214]" />Ask Lawgic anything…<kbd className="ml-auto rounded-md bg-[#f1f1f3] px-1.5 py-0.5 text-[11px] font-medium text-[#5f6268]">⌘K</kbd>
-          </Link>
+          <form action="/search" role="search" aria-label="Find anything" className="relative w-72 max-w-full">
+            <Sparkles size={16} aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#111214]" />
+            <label htmlFor="dash-ask" className="sr-only">Find a case, client, document or transcript</label>
+            <input id="dash-ask" name="q" type="search" placeholder="Find a case, client, transcript…" className="h-11 w-full rounded-full border border-[#e7e7ea] bg-white pl-11 pr-4 text-sm placeholder:text-[#5f6268] transition hover:border-[#d6d6da] focus:border-[#0c2426]" />
+          </form>
           <nav aria-label="Range" className="flex h-11 items-center rounded-full border border-[#e7e7ea] bg-white p-1">
             {(Object.keys(RANGES) as Range[]).map((k) => (
               <Link key={k} href={`?range=${k}`} aria-current={k === range ? "page" : undefined}

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { ListChecks, SearchX } from "lucide-react";
-import { requireUser } from "@/lib/auth";
+import { requireUser, caseScope } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { isoDay, today, daysFromToday } from "@/lib/format";
 import { Card, PageHeader, SectionTitle, EmptyState, StatTile } from "@/components/ui";
@@ -11,7 +11,7 @@ import TaskList, { type TaskRow } from "./TaskList";
 async function TasksPage({ searchParams }: { searchParams: Promise<{ q?: string; view?: string }> }) {
   const user = await requireUser();
   const { q = "", view = "mine" } = await searchParams;
-  const tasks = await db.task.findMany({ where: { case: { firmId: user.firm.id } }, include: { owner: true, case: { select: { id: true, title: true } } }, orderBy: [{ done: "asc" }, { dueAt: "asc" }] });
+  const tasks = await db.task.findMany({ where: { case: caseScope(user) }, include: { owner: true, case: { select: { id: true, title: true } } }, orderBy: [{ done: "asc" }, { dueAt: "asc" }] });
   const t0 = today(), wk = daysFromToday(7);
   const rows: TaskRow[] = tasks.map((t) => ({ id: t.id, text: t.text, due: t.dueAt ? isoDay(t.dueAt) : undefined, done: t.done, owner: t.owner?.name ?? "Unassigned", mine: t.ownerId === user.id, caseId: t.case.id, caseTitle: t.case.title, source: t.source ?? undefined }));
   const open = rows.filter((r) => !r.done);

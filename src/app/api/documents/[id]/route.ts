@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { audit, getCurrentUser } from "@/lib/auth";
+import { audit, caseScope, getCurrentUser } from "@/lib/auth";
 import { storage } from "@/lib/storage";
 import { isInlineSafe } from "@/lib/uploads";
 
@@ -8,7 +8,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/documents/[id]"
   const user = await getCurrentUser();
   if (!user) return new Response("Unauthorized", { status: 401 });
   const { id } = await ctx.params;
-  const doc = await db.document.findFirst({ where: { id, case: { firmId: user.firm.id } } });
+  const doc = await db.document.findFirst({ where: { id, case: caseScope(user) } });
   if (!doc || !doc.storageKey) return new Response("Not found", { status: 404 });
   const data = await storage.get(doc.storageKey);
   await audit(user.firm.id, user.id, "view", "Document", doc.id);

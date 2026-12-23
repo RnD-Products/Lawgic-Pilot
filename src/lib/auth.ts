@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { createHash, randomBytes } from "node:crypto";
 import { db, strings } from "./db";
 import { createSignedSession, readSignedSession, usesTempDemoDb } from "./demo-session";
+import { can, type Permission } from "./permissions";
 export { hashPassword, verifyPassword } from "./password";
 
 // Email + password auth with server-side sessions.
@@ -17,8 +18,9 @@ const SESSION_DAYS = 30;
 
 export const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 
-export async function createSession(userId: string) {
-  const expiresAt = new Date(Date.now() + SESSION_DAYS * 864e5);
+/** remember=false keeps the session for 12 hours and drops the cookie when the browser closes. */
+export async function createSession(userId: string, remember = true) {
+  const expiresAt = new Date(Date.now() + (remember ? SESSION_DAYS * 864e5 : 12 * 36e5));
   let token: string;
   if (usesTempDemoDb()) {
     token = createSignedSession(userId, expiresAt); // see ./demo-session.ts
@@ -27,7 +29,7 @@ export async function createSession(userId: string) {
     await db.session.create({ data: { tokenHash: sha256(token), userId, expiresAt } });
   }
   (await cookies()).set(SESSION_COOKIE, token, {
-    httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", expires: expiresAt,
+    httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", ...(remember ? { expires: expiresAt } : {}),
   });
 }
 
@@ -40,8 +42,23 @@ export async function destroySession() {
 
 export type CurrentUser = {
   id: string; name: string; email: string; role: string; title: string | null;
-  firm: { id: string; name: string; onboarded: boolean; practiceAreas: string[]; region: string | null; country: string; size: string | null };
+  /** Can open the platform console (/admin): every firm on this installation. */
+  platformAdmin: boolean;
+  firm: {
+    id: string; name: string; onboarded: boolean; practiceAreas: string[]; region: string | null; country: string; size: string | null;
+    plan: string; restrictCaseAccess: boolean;
+  };
 };
+
+/**
+ * Platform admins run the Lawgic Pilot service itself (not a law firm). Set PLATFORM_ADMIN_EMAILS
+ * (comma-separated) in production. Outside production the demo owner is a platform admin so the console can be reviewed.
+ */
+export function isPlatformAdmin(email: string) {
+  const list = (process.env.PLATFORM_ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+  if (list.length) return list.includes(email.toLowerCase());
+  return process.env.NODE_ENV !== "production" && email.toLowerCase() === "demo@lawgicpilot.test";
+}
 
 /** The signed-in user, or null. Deduplicated per request. */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
@@ -56,12 +73,15 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     const session = await db.session.findUnique({ where: { tokenHash: sha256(token) }, include: { user: { include: { firm: true } } } });
     user = session && session.expiresAt >= new Date() ? session.user : null;
   }
-  if (!user) return null;
+  // Deactivated people and suspended firms are signed out everywhere at once.
+  if (!user || !user.active || user.firm.suspendedAt) return null;
   return {
     id: user.id, name: user.name, email: user.email, role: user.role, title: user.title,
+    platformAdmin: isPlatformAdmin(user.email),
     firm: {
       id: user.firm.id, name: user.firm.name, onboarded: user.firm.onboarded, practiceAreas: strings(user.firm.practiceAreas),
       region: user.firm.region, country: user.firm.country, size: user.firm.size,
+      plan: user.firm.plan, restrictCaseAccess: user.firm.restrictCaseAccess,
     },
   };
 });
@@ -72,6 +92,37 @@ export async function requireUser(opts: { allowUnonboarded?: boolean } = {}) {
   if (!user) redirect("/login");
   if (!user.firm.onboarded && !opts.allowUnonboarded) redirect("/onboarding");
   return user;
+}
+
+/** Like requireUser, but also needs a permission. People without it see the "no access" page. */
+export async function requirePermission(perm: Permission, opts: { allowUnonboarded?: boolean } = {}) {
+  const user = await requireUser(opts);
+  if (!can(user.role, perm)) redirect("/no-access");
+  return user;
+}
+
+export const NOT_ALLOWED = "Your role doesn't allow this. Ask an owner or admin.";
+
+/** For server actions inside try/catch: throws a friendly error the action returns to the screen. */
+export async function requireCan(perm: Permission) {
+  const user = await requireUser();
+  if (!can(user.role, perm)) throw new Error(NOT_ALLOWED);
+  return user;
+}
+
+/** For server actions: returns an error result instead of redirecting. */
+export async function permissionError(perm: Permission): Promise<{ ok: false; error: string } | null> {
+  const user = await requireUser();
+  return can(user.role, perm) ? null : { ok: false, error: "Your role doesn't allow this. Ask an owner or admin." };
+}
+
+/**
+ * Which cases this person may see. Owners and admins see every case in the firm. When the firm restricts
+ * case access, everyone else sees only cases they lead or are assigned to. Use it wherever cases are read.
+ */
+export function caseScope(user: CurrentUser) {
+  if (!user.firm.restrictCaseAccess || can(user.role, "cases.viewAll")) return { firmId: user.firm.id };
+  return { firmId: user.firm.id, OR: [{ leadId: user.id }, { members: { some: { userId: user.id } } }] };
 }
 
 export async function audit(firmId: string, actor: string, action: string, entity: string, entityId: string) {

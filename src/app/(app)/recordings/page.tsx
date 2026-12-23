@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Mic, ChevronRight, FileAudio, SearchX } from "lucide-react";
-import { requireUser } from "@/lib/auth";
+import { requirePermission, caseScope } from "@/lib/auth";
 import { db, strings } from "@/lib/db";
 import { fmtDate, fmtDuration, isoDay, daysFromToday } from "@/lib/format";
 import { Card, PageHeader, Badge, SectionTitle, EmptyState, StatTile, ButtonLink, table } from "@/components/ui";
@@ -11,10 +11,10 @@ import { FilterTabs, SearchBox, qs } from "@/components/ListControls";
 type Seg = { text?: string };
 
 async function RecordingsPage({ searchParams }: { searchParams: Promise<{ q?: string; view?: string; case?: string }> }) {
-  const user = await requireUser();
+  const user = await requirePermission("recordings.view");
   const { q = "", view = "all", case: caseId } = await searchParams;
   const rows = await db.meeting.findMany({
-    where: { case: { firmId: user.firm.id }, ...(caseId ? { caseId } : {}) },
+    where: { case: caseScope(user), ...(caseId ? { caseId } : {}) },
     include: { case: { select: { id: true, title: true, client: { select: { name: true } } } } },
     orderBy: { createdAt: "desc" },
   });

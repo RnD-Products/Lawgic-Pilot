@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import CaseActions from "./CaseActions";
+import { can, type Permission } from "@/lib/permissions";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { Briefcase, LayoutGrid, Sparkles, FileText, Mic, Gavel, ListChecks, Receipt, Share2 } from "lucide-react";
@@ -25,13 +26,15 @@ type Tab = (typeof TABS)[number];
 const ICONS = { Overview: LayoutGrid, "AI insights": Sparkles, Documents: FileText, Meetings: Mic, Hearings: Gavel, Tasks: ListChecks, Billing: Receipt, "Client portal": Share2 } as const;
 const Count = ({ n }: { n: number }) => n > 0 ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-muted px-1.5 text-[11px] font-semibold text-slate-600 group-data-[active]/tab:bg-brand-600 group-data-[active]/tab:text-white">{n}</span> : null;
 
-type Props = { c: CaseView; links: ShareLinkView[]; team: TeamMember[]; currentUserId: string };
+type Props = { c: CaseView; links: ShareLinkView[]; team: TeamMember[]; currentUserId: string; role: string };
+const TAB_PERM: Partial<Record<Tab, Permission>> = { Meetings: "recordings.view", Billing: "billing.view", "AI insights": "ai.use", "Client portal": "share.manage" };
 
 /** Case workspace: header plus one tab per area of the case. Each tab lives in ./tabs or its own file. */
-export default function CaseTabs({ c, links, team, currentUserId }: Props) {
+export default function CaseTabs({ c, links, team, currentUserId, role }: Props) {
   const params = useSearchParams();
+  const tabs = TABS.filter((t) => !TAB_PERM[t] || can(role, TAB_PERM[t]!));
   // The open tab lives in the address (?tab=billing), so refresh, Back and shared links land on the same tab.
-  const fromUrl = (v: string | null): Tab => TABS.find((t) => slug(t) === v) ?? (v === "meetings" ? "Meetings" : "Overview");
+  const fromUrl = (v: string | null): Tab => tabs.find((t) => slug(t) === v) ?? "Overview";
   const [tab, setTabState] = useState<Tab>(() => fromUrl(params.get("tab")));
   const [aiView, setAiView] = useState<(typeof AI_VIEWS)[number]>("Case prep");
   const setTab = (t: Tab) => {
@@ -45,15 +48,15 @@ export default function CaseTabs({ c, links, team, currentUserId }: Props) {
   return (
     <>
       <h1 className="sr-only">{c.title}</h1>
-      <Tabs tabs={TABS} value={tab} onChange={setTab} label="Case sections" icons={ICONS}
+      <Tabs tabs={tabs} value={tab} onChange={setTab} label="Case sections" icons={ICONS}
         extra={(t) => t === "Overview" ? (drafts > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-muted px-1.5 text-[11px] font-semibold text-slate-700">{drafts}<span className="sr-only"> client updates to approve</span></span>)
           : t === "Documents" ? <Count n={c.docs.length} /> : t === "Meetings" ? <Count n={c.meetings.length} /> : t === "Hearings" ? <Count n={c.hearings.length} />
           : t === "Tasks" ? <Count n={c.tasks.filter((x) => !x.done).length} /> : t === "Billing" ? <Count n={c.invoices.length} /> : null}>
       <SummaryHeader icon={Briefcase} title={c.title}
         action={<>
-          <button type="button" onClick={() => setTab("Client portal")} className={btn.secondary}><Share2 size={16} aria-hidden />Share with client</button>
-          <Link href={`/recorder?case=${c.id}`} className={btn.primary}><Plus size={16} aria-hidden />Record meeting</Link>
-          <CaseActions c={c} />
+          {can(role, "share.manage") && <button type="button" onClick={() => setTab("Client portal")} className={btn.secondary}><Share2 size={16} aria-hidden />Share with client</button>}
+          {can(role, "recordings.manage") && <Link href={`/recorder?case=${c.id}`} className={btn.primary}><Plus size={16} aria-hidden />Record meeting</Link>}
+          <CaseActions c={c} team={team} role={role} />
         </>}
         status={<><Badge tone={c.status === "Active" ? "green" : c.status === "On hold" ? "amber" : "slate"} dot>{c.status}</Badge><Badge tone={stageTone(c.stage)} dot>{c.stage}</Badge>{c.outcome && <Badge tone="green">{c.outcome}</Badge>}</>}
         description={<>{c.area} · Client: <span className="font-medium text-ink">{c.client}</span></>}

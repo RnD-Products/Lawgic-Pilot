@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireUser } from "@/lib/auth";
+import { requireUser, caseScope } from "@/lib/auth";
 import { listCases, listInvoices } from "@/lib/queries";
 import { money, fmtDate, today, daysFromToday } from "@/lib/format";
 import { CalendarDays, ListChecks, Receipt, Mic, Gavel, Circle, ArrowUpRight, Briefcase, FileText, MessageSquareText, TrendingUp, TrendingDown, Activity } from "lucide-react";
@@ -69,7 +69,7 @@ function StatCard({ icon: Icon, label, value, hint, hintWarn, spark, tint }: { i
 
 export default async function DashboardView() {
   const user = await requireUser();
-  const [cases, invoices, sample] = await Promise.all([listCases(user.firm.id), listInvoices(user.firm.id), hasSampleData(db, user.firm.id)]);
+  const [cases, invoices, sample] = await Promise.all([listCases(caseScope(user)), listInvoices(caseScope(user)), hasSampleData(db, user.firm.id)]);
   const active = cases.filter((c) => c.status === "Active");
   const in30 = daysFromToday(30);
   const upcoming = active.filter((c) => c.nextDate).sort((a, b) => a.nextDate!.localeCompare(b.nextDate!));

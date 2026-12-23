@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { requireUser } from "@/lib/auth";
+import { requirePermission, caseScope } from "@/lib/auth";
 import { listCases } from "@/lib/queries";
 import { suggestTime } from "@/lib/demo/time";
 import { PageSkeleton } from "@/components/Skeleton";
@@ -8,8 +8,8 @@ import { Card, PageHeader, Stat } from "@/components/ui";
 import TimeSuggestions from "@/components/TimeSuggestions";
 
 async function Content() {
-  const user = await requireUser();
-  const cases = (await listCases(user.firm.id)).filter((c) => c.status !== "Closed");
+  const user = await requirePermission("billing.view");
+  const cases = (await listCases(caseScope(user))).filter((c) => c.status !== "Closed");
   const suggestions = cases.flatMap(suggestTime).sort((a, b) => b.date.localeCompare(a.date));
   const hours = suggestions.reduce((s, x) => s + x.hours, 0);
   return (

@@ -11,6 +11,7 @@ datasource db {
 
 enum Role {
   OWNER
+  ADMIN
   LAWYER
   PARALEGAL
   STAFF
@@ -56,6 +57,9 @@ model Firm {
   region        String? // state, used for recording-consent rules
   practiceAreas Json       @default("[]") // string[]
   onboarded     Boolean    @default(false)
+  plan          String     @default("Trial") // Trial, Solo, Firm, Enterprise
+  restrictCaseAccess Boolean @default(false) // when on, only owners/admins see every case; others see cases they're on
+  suspendedAt   DateTime? // set by a platform admin; nobody in the firm can sign in
   createdAt     DateTime   @default(now())
   users         User[]
   clients       Client[]
@@ -72,8 +76,13 @@ model User {
   passwordHash String? // null = team member who hasn't set a password yet
   role         Role      @default(LAWYER)
   title        String?
+  active       Boolean   @default(true) // false = deactivated: can't sign in, history kept
+  inviteTokenHash String? @unique // sha256 of the invite token; set until the invite is accepted
+  invitedAt    DateTime?
+  lastActiveAt DateTime?
   createdAt    DateTime  @default(now())
   leadCases    Case[]    @relation("LeadLawyer")
+  caseMemberships CaseMember[]
   tasks        Task[]
   sessions     Session[]
 }
@@ -126,6 +135,7 @@ model Case {
   events       CalendarEvent[]
   shareLinks   ShareLink[]
   messages     ClientMessage[]
+  members      CaseMember[]
 
   @@index([firmId, status])
 }
@@ -278,4 +288,15 @@ model ClientMessage {
   createdAt  DateTime  @default(now())
 
   @@index([caseId, createdAt])
+}
+
+// People assigned to a case besides the lead. Used when the firm restricts case access.
+model CaseMember {
+  caseId String
+  case   Case   @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([caseId, userId])
+  @@index([userId])
 }

@@ -20,7 +20,7 @@ export type ShareLinkView = { id: string; token: string; sections: string[]; has
 export type CaseView = {
   id: string; title: string; number: string; area: string; client: string; clientEmail: string;
   court: string; judge: string; stage: CaseStage | string; opened: string; nextDate?: string; nextEvent?: string;
-  lead: string; status: "Active" | "On hold" | "Closed"; outcome?: string;
+  lead: string; leadId: string | null; memberIds: string[]; status: "Active" | "On hold" | "Closed"; outcome?: string;
   billed: number; paid: number; hours: number;
   docs: DocView[]; meetings: MeetingView[]; hearings: HearingView[];
   updates: UpdateView[]; tasks: TaskView[]; invoices: InvoiceView[];
@@ -29,4 +29,4 @@ export type CaseView = {
 export type CaseOption = { id: string; title: string };
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
 
-export type TeamMember = { id: string; name: string };
+export type TeamMember = { id: string; name: string; role?: string; title?: string | null };

@@ -1,7 +1,8 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
-import { audit, requireUser } from "@/lib/auth";
+import { audit, requireUser, NOT_ALLOWED, caseScope } from "@/lib/auth";
+import { can } from "@/lib/permissions";
 import { loadShare } from "@/lib/share-server";
 import { MAX_UPLOAD_BYTES, storage, storageKey } from "@/lib/storage";
 import { extensionOf, isAllowedUpload } from "@/lib/uploads";
@@ -19,17 +20,19 @@ const clean = (s: string) => s.trim().slice(0, 2000);
 
 export async function firmMessages(caseId: string): Promise<MessageView[]> {
   const user = await requireUser();
-  const rows = await db.clientMessage.findMany({ where: { caseId, case: { firmId: user.firm.id } }, orderBy: { createdAt: "asc" } });
+  if (!can(user.role, "share.manage")) return [];
+  const rows = await db.clientMessage.findMany({ where: { caseId, case: caseScope(user) }, orderBy: { createdAt: "asc" } });
   // Opening the thread marks the client's messages as read.
-  await db.clientMessage.updateMany({ where: { caseId, case: { firmId: user.firm.id }, author: "client", readAt: null }, data: { readAt: new Date() } });
+  await db.clientMessage.updateMany({ where: { caseId, case: caseScope(user), author: "client", readAt: null }, data: { readAt: new Date() } });
   return rows.map(view);
 }
 
 export async function firmSend(caseId: string, text: string, kind: "message" | "request" = "message"): Promise<Result> {
   const user = await requireUser();
+  if (!can(user.role, "share.manage")) return { ok: false, error: NOT_ALLOWED };
   const t = clean(text);
   if (!t) return { ok: false, error: kind === "request" ? "Say which document you need" : "Write a message first" };
-  const c = await db.case.findFirst({ where: { id: caseId, firmId: user.firm.id }, select: { id: true } });
+  const c = await db.case.findFirst({ where: { id: caseId, ...caseScope(user) }, select: { id: true } });
   if (!c) return { ok: false, error: "Case not found" };
   const m = await db.clientMessage.create({ data: { caseId, author: "firm", kind, text: t } });
   await audit(user.firm.id, user.id, "create", "ClientMessage", m.id);
@@ -39,7 +42,8 @@ export async function firmSend(caseId: string, text: string, kind: "message" | "
 
 export async function firmCancelRequest(id: string): Promise<Result> {
   const user = await requireUser();
-  const m = await db.clientMessage.findFirst({ where: { id, kind: "request", case: { firmId: user.firm.id } } });
+  if (!can(user.role, "share.manage")) return { ok: false, error: NOT_ALLOWED };
+  const m = await db.clientMessage.findFirst({ where: { id, kind: "request", case: caseScope(user) } });
   if (!m) return { ok: false, error: "Request not found" };
   await db.clientMessage.delete({ where: { id } });
   revalidatePath("/", "layout");

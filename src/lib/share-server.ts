@@ -14,8 +14,8 @@ export type ShareState =
 export async function loadShare(token: string): Promise<ShareState> {
   if (!/^[A-Za-z0-9_-]{20,100}$/.test(token)) return { state: "invalid" };
   await io(); // synchronous SQLite driver + clock check: request-time work
-  const link = await db.shareLink.findUnique({ where: { token }, include: { case: { select: { firmId: true } } } });
-  if (!link) return { state: "invalid" };
+  const link = await db.shareLink.findUnique({ where: { token }, include: { case: { select: { firmId: true, firm: { select: { suspendedAt: true } } } } } });
+  if (!link || link.case.firm.suspendedAt) return { state: "invalid" };
   if (link.revokedAt) return { state: "revoked" };
   if (link.expiresAt < new Date()) return { state: "expired" };
   if (link.pinHash && (await cookies()).get(pinCookieName(link.id))?.value !== link.pinHash) return { state: "pin", linkId: link.id };

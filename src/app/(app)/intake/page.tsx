@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { requireUser } from "@/lib/auth";
+import { requireUser, caseScope } from "@/lib/auth";
 import { listCases } from "@/lib/queries";
 import { PRACTICE_AREAS } from "@/lib/format";
 import { PageSkeleton } from "@/components/Skeleton";
@@ -7,7 +7,7 @@ import IntakeClient from "./IntakeClient";
 
 async function Content() {
   const user = await requireUser();
-  const cases = await listCases(user.firm.id);
+  const cases = await listCases(caseScope(user));
   return (
     <IntakeClient
       cases={cases.map((c) => ({ id: c.id, title: c.title, client: c.client }))}

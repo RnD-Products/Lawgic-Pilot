@@ -1,12 +1,12 @@
 import { Suspense } from "react";
-import { requireUser } from "@/lib/auth";
+import { requireUser, caseScope } from "@/lib/auth";
 import { listCases } from "@/lib/queries";
 import { PageSkeleton } from "@/components/Skeleton";
 import TemplatesClient from "./TemplatesClient";
 
 async function Content() {
   const user = await requireUser();
-  const cases = (await listCases(user.firm.id)).filter((c) => c.status !== "Closed");
+  const cases = (await listCases(caseScope(user))).filter((c) => c.status !== "Closed");
   return (
     <TemplatesClient
       firm={user.firm.name} lawyer={user.name} areas={user.firm.practiceAreas}

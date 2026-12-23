@@ -18,6 +18,7 @@ export default function TimeSuggestions({ suggestions, showCase = false }: { sug
   const [msg, setMsg] = useState<Msg>();
   const [pending, start] = useTransition();
   const [showAll, setShowAll] = useState(false);
+  const [view, setView] = useState<"open" | "billed" | "dismissed">("open");
   const [loaded, setLoaded] = useState(false);
   // Entries billed or dismissed earlier (saved on the server) never come back as suggestions.
   useEffect(() => {
@@ -59,8 +60,11 @@ export default function TimeSuggestions({ suggestions, showCase = false }: { sug
     toast(done.length === 1 ? "Draft invoice created" : `${done.length} draft invoices created`);
   });
 
-  const visible = rows.filter((r) => r.state !== "dismissed" && r.state !== "invoiced");
-  const billedCount = rows.filter((r) => r.state === "invoiced").length;
+  const open = rows.filter((r) => r.state !== "dismissed" && r.state !== "invoiced");
+  const billedRows = rows.filter((r) => r.state === "invoiced"), dismissedRows = rows.filter((r) => r.state === "dismissed");
+  const billedCount = billedRows.length;
+  const visible = view === "billed" ? billedRows : view === "dismissed" ? dismissedRows : open;
+  const restore = (id: string) => { set(id, { state: "suggested" }); void markTimeEntries([id], "restore"); toast("Entry moved back to review"); };
   if (!loaded) return <div aria-busy="true" className="space-y-3"><div className="h-6 w-56 animate-pulse rounded bg-muted" />{[0, 1, 2].map((i) => <div key={i} className="h-14 animate-pulse rounded-xl bg-muted" />)}</div>;
   return (
     <div>
@@ -69,7 +73,16 @@ export default function TimeSuggestions({ suggestions, showCase = false }: { sug
         action={<label className="flex items-center gap-2 text-[13px] text-slate-600">Rate $/h
           <input type="number" min={1} value={rate} onChange={(e) => setRate(Number(e.target.value) || 0)} className={`${field} w-24`} />
         </label>} />
-      {visible.length === 0 && <EmptyState compact icon={Timer} title={billedCount ? "All caught up" : "No suggestions yet"} hint={billedCount ? `${billedCount} entr${billedCount === 1 ? "y has" : "ies have"} been billed. New suggestions appear after meetings, hearings and uploads.` : "Record a meeting, log a hearing or upload documents."} />}
+      <div role="tablist" aria-label="Time entries" className="mb-3 flex flex-wrap gap-1">
+        {([["open", "To review", open.length], ["billed", "Billed", billedRows.length], ["dismissed", "Dismissed", dismissedRows.length]] as const).map(([k, label, n]) => (
+          <button key={k} role="tab" aria-selected={view === k} onClick={() => { setView(k); setShowAll(false); }}
+            className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-xs transition ${view === k ? "bg-[#0c2426] font-medium text-white" : "bg-muted text-slate-600 hover:bg-slate-200"}`}>
+            {label}<span className={`tabular-nums ${view === k ? "text-white/70" : "text-slate-400"}`}>{n}</span>
+          </button>
+        ))}
+      </div>
+      {view !== "open" && visible.length === 0 && <EmptyState compact icon={Timer} title={view === "billed" ? "Nothing billed yet" : "Nothing dismissed"} hint={view === "billed" ? "Entries you add to an invoice show here, so you can always see what was billed." : "Entries you dismiss show here. You can move them back to review."} />}
+      {view === "open" && visible.length === 0 && <EmptyState compact icon={Timer} title={billedCount ? "All caught up" : "No suggestions yet"} hint={billedCount ? `${billedCount} entr${billedCount === 1 ? "y has" : "ies have"} been billed. New suggestions appear after meetings, hearings and uploads.` : "Record a meeting, log a hearing or upload documents."} />}
       <ul className="divide-y divide-line">
         {(showAll ? visible : visible.slice(0, PAGE)).map((r) => (
           <li key={r.id} className="flex flex-col gap-2 py-3.5 text-sm sm:flex-row sm:items-center sm:justify-between">
@@ -84,7 +97,9 @@ export default function TimeSuggestions({ suggestions, showCase = false }: { sug
               {editing === r.id
                 ? <input aria-label="Hours" type="number" step={0.1} min={0.1} value={r.hours} onChange={(e) => set(r.id, { hours: Number(e.target.value) || 0 })} className={`${field} w-20`} />
                 : <span className="mr-1 tabular-nums text-slate-600">{r.hours.toFixed(1)} h · <span className="font-semibold text-ink">{money(r.hours * rate)}</span></span>}
-              {r.state === "invoiced" ? <Badge tone="green">Invoiced</Badge> : r.state === "accepted" ? (
+              {r.state === "invoiced" ? <Badge tone="green" dot>Billed</Badge> : r.state === "dismissed" ? (
+                <><Badge tone="slate">Dismissed</Badge><button onClick={() => restore(r.id)} className={btn.small}>Move back to review</button></>
+              ) : r.state === "accepted" ? (
                 <><Badge tone="blue">Accepted</Badge><button onClick={() => set(r.id, { state: "suggested" })} className="text-xs text-slate-500 hover:underline">Undo</button></>
               ) : (
                 <>
@@ -100,10 +115,10 @@ export default function TimeSuggestions({ suggestions, showCase = false }: { sug
       {visible.length > PAGE && (
         <button onClick={() => setShowAll(!showAll)} className={`mt-2 ${btn.ghost}`}>{showAll ? "Show fewer" : `Show all ${visible.length}`}</button>
       )}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+      {view === "open" && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
         <span className="text-sm">{accepted.length} accepted · {hours.toFixed(1)} h · <b>{money(hours * rate)}</b></span>
         <button disabled={!accepted.length || pending} onClick={bill} className={btn.primary}>{pending ? "Creating draft invoice…" : "Add accepted to draft invoice"}</button>
-      </div>
+      </div>}
       <StatusMessage msg={msg} className="mt-2 text-sm" />
     </div>
   );

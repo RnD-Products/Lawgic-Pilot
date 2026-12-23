@@ -1,7 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import type { CaseView } from "@/lib/types";
-import { Check, Milestone, MessageSquareText, Sparkles } from "lucide-react";
+import { Check, Milestone, MessageSquareText, History, FileText, Mic, Gavel, Receipt, FolderOpen, type LucideIcon } from "lucide-react";
 import { stagesFor, fmtDate } from "@/lib/format";
 import { approveClientUpdate, updateStage } from "@/app/actions/cases";
 import { Card, Badge, SectionTitle, EmptyState, StatusMessage, btn, field, type Msg } from "@/components/ui";
@@ -59,13 +59,43 @@ export default function Overview({ c }: { c: CaseView }) {
           ))}
         </ol>
       </Card>
-      <Card>
-        <SectionTitle className="mb-2" icon={Sparkles} title="Case brief" />
-        <p className="text-sm text-slate-600">For the case brief, timeline and evidence gaps, open <b className="font-medium">AI Prep</b>. Meeting and hearing summaries are in their own tabs.</p>
-      </Card>
+      <Activity c={c} />
     </div>
   );
 }
+
+type Event = { key: string; date: string; icon: LucideIcon; text: string; detail?: string };
+const clip = (t: string) => (t.length > 120 ? t.slice(0, 117) + "…" : t);
+
+/** Everything that happened on the case, newest first: case opened, documents, meetings, hearings, updates, invoices. */
+function Activity({ c }: { c: CaseView }) {
+  const [all, setAll] = useState(false);
+  const events: Event[] = [
+    { key: "open", date: c.opened, icon: FolderOpen, text: "Case opened", detail: `${c.area} · lead ${c.lead}` },
+    ...c.docs.map((d) => ({ key: "d" + d.id, date: d.uploaded, icon: FileText, text: "Document added: " + d.name, detail: d.sharedWithClient ? "Shared with the client" : undefined })),
+    ...c.meetings.map((m) => ({ key: "m" + m.id, date: m.date, icon: Mic, text: "Meeting recorded: " + m.title, detail: m.duration + (m.state === "APPROVED" ? " · summary approved" : " · summary waiting for review") })),
+    ...c.hearings.map((h) => ({ key: "h" + h.id, date: h.date, icon: Gavel, text: "Hearing: " + h.title, detail: h.outcome })),
+    ...c.updates.filter((u) => u.approved).map((u) => ({ key: "u" + u.id, date: u.date, icon: MessageSquareText, text: u.shared ? "Update shared with the client" : "Internal update approved", detail: clip(u.text) })),
+    ...c.invoices.filter((i) => i.status !== "Draft").map((i) => ({ key: "i" + i.id, date: i.due ?? c.opened, icon: Receipt, text: `Invoice ${i.number}: ${i.status === "Paid" ? "paid" : i.status === "Void" ? "voided" : i.status.toLowerCase()}`, detail: "$" + i.amount.toLocaleString("en-US") })),
+  ].filter((e) => e.date).sort((a, b) => b.date.localeCompare(a.date));
+  const shown = all ? events : events.slice(0, 8);
+  return (
+    <Card>
+      <SectionTitle icon={History} title="Activity" subtitle={`${events.length} events on this case`} />
+      <ol className="relative ml-3 space-y-5 border-l border-line pl-6">
+        {shown.map((e) => (
+          <li key={e.key} className="relative">
+            <span aria-hidden className="absolute -left-[37px] top-0 grid h-6 w-6 place-items-center rounded-full bg-muted text-slate-600 ring-4 ring-surface"><e.icon size={12} /></span>
+            <p className="text-sm font-medium">{e.text}</p>
+            <p className="text-xs text-slate-500">{fmtDate(e.date.slice(0, 10))}{e.detail ? " · " + e.detail : ""}</p>
+          </li>
+        ))}
+      </ol>
+      {events.length > 8 && <button type="button" onClick={() => setAll(!all)} className={"mt-4 " + btn.ghost}>{all ? "Show less" : `Show all ${events.length}`}</button>}
+    </Card>
+  );
+}
+
 
 function DraftUpdate({ id, text }: { id: string; text: string }) {
   const [value, setValue] = useState(text);

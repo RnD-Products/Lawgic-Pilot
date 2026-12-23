@@ -3,12 +3,13 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Scale } from "lucide-react";
-import { NAV_SECTIONS, isActive } from "./nav";
+import { navFor, isActive } from "./nav";
 
-export function NavList({ path }: { path: string | null }) {
+export function NavList({ path, role = null, platformAdmin = false }: { path: string | null; role?: string | null; platformAdmin?: boolean }) {
+  const { sections } = navFor(role, platformAdmin);
   return (
     <nav aria-label="Main" className="no-scrollbar hidden min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4 md:flex">
-      {NAV_SECTIONS.map((s, i) => (
+      {sections.map((s, i) => (
         <div key={i}>
           {s.title ? <p className="px-3 pb-2 pt-5 text-[11px] font-medium uppercase tracking-[0.08em] text-slate-500">{s.title}</p> : <div className="h-4" />}
           <div className="flex flex-col gap-0.5">
@@ -30,7 +31,7 @@ export function NavList({ path }: { path: string | null }) {
 }
 
 // The pathname is URL data, so the highlighted nav streams in behind Suspense; the plain nav is in the static shell.
-function ActiveNav() { return <NavList path={usePathname()} />; }
+export function ActiveNav({ role, platformAdmin }: { role: string | null; platformAdmin: boolean }) { return <NavList path={usePathname()} role={role} platformAdmin={platformAdmin} />; }
 
 export function Logo() {
   return (
@@ -41,11 +42,12 @@ export function Logo() {
   );
 }
 
-export default function Sidebar({ footer }: { footer?: React.ReactNode }) {
+/** `nav` is the role-aware nav, streamed in by the layout; until then the full list shows. */
+export default function Sidebar({ footer, nav }: { footer?: React.ReactNode; nav?: React.ReactNode }) {
   return (
     <aside className="hidden w-full shrink-0 flex-col border-line bg-canvas md:sticky md:top-0 md:flex md:h-screen md:w-[256px] md:border-r">
       <div className="px-7 pb-2 pt-7"><Logo /></div>
-      <Suspense fallback={<NavList path={null} />}><ActiveNav /></Suspense>
+      <Suspense fallback={<NavList path={null} />}>{nav}</Suspense>
       <div className="hidden px-4 pb-5 pt-2 md:block">{footer}</div>
     </aside>
   );

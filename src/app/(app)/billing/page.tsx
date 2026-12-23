@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/Skeleton";
 import Link from "next/link";
-import { Receipt, Wallet, Landmark, AlertCircle, Info } from "lucide-react";
-import { requireUser } from "@/lib/auth";
+import { Receipt, Wallet, Landmark, AlertCircle, Info, Users } from "lucide-react";
+import { db } from "@/lib/db";
+import { requirePermission, caseScope } from "@/lib/auth";
 import { listInvoices } from "@/lib/queries";
 import { paymentsEnabled } from "@/lib/payments";
 import { money, fmtDate } from "@/lib/format";
@@ -12,15 +13,24 @@ import InvoiceActions from "@/components/InvoiceActions";
 const VIEWS = ["All", "Drafts", "Unpaid", "Overdue", "Paid"] as const;
 
 async function BillingPage({ searchParams }: { searchParams: Promise<{ view?: string; all?: string }> }) {
-  const user = await requireUser();
+  const user = await requirePermission("billing.view");
   const { view = "All", all } = await searchParams;
   const PAGE = 12;
-  const invoices = await listInvoices(user.firm.id);
+  const invoices = await listInvoices(caseScope(user));
   const due = invoices.filter((i) => i.status === "Due" || i.status === "Overdue");
   const overdue = invoices.filter((i) => i.status === "Overdue");
   const paid = invoices.filter((i) => i.status === "Paid");
   const drafts = invoices.filter((i) => i.status === "Draft");
   const shown = view === "Drafts" ? drafts : view === "Unpaid" ? due : view === "Overdue" ? overdue : view === "Paid" ? paid : invoices;
+  const balances = (await db.client.findMany({
+    where: { firmId: user.firm.id, cases: { some: caseScope(user) } },
+    select: { id: true, name: true, invoices: { where: { status: { in: ["SENT", "OVERDUE", "PAID"] }, case: caseScope(user) }, select: { amountCents: true, status: true, dueAt: true, paidAt: true } } },
+  })).map((c) => {
+    const billed = c.invoices.reduce((s, i) => s + i.amountCents, 0) / 100;
+    const paidSum = c.invoices.filter((i) => i.status === "PAID").reduce((s, i) => s + i.amountCents, 0) / 100;
+    const late = c.invoices.some((i) => i.status !== "PAID" && i.dueAt && i.dueAt < new Date());
+    return { id: c.id, name: c.name, billed, owed: billed - paidSum, late, count: c.invoices.length };
+  }).filter((c) => c.count > 0).sort((a, b) => b.owed - a.owed);
   const count = { All: invoices.length, Drafts: drafts.length, Unpaid: due.length, Overdue: overdue.length, Paid: paid.length };
   return (
     <>
@@ -68,6 +78,27 @@ async function BillingPage({ searchParams }: { searchParams: Promise<{ view?: st
           </div>
         )}
         {shown.length === 0 && <EmptyState icon={Receipt} title={invoices.length ? `No ${view.toLowerCase()} invoices` : "No invoices yet"} hint={invoices.length ? undefined : "Create one from a case's Billing tab."} />}
+      </Card>
+      <Card className="mt-6 p-0">
+        <div className="px-6 pt-5"><SectionTitle icon={Users} title="Client balances" subtitle="What each client has been billed and still owes. Open a statement to print or save it as a PDF." /></div>
+        {balances.length === 0 ? <div className="px-6 pb-6"><EmptyState compact icon={Users} title="No balances yet" hint="Balances appear once invoices are sent." /></div> : (
+          <div className={table.wrap}>
+            <table className={`${table.table} min-w-[560px]`}>
+              <thead className={table.head}><tr>{["Client", "Invoices", "Billed", "Balance due", ""].map((h, k) => <th key={k} className={`${table.th} ${h === "Billed" || h === "Balance due" ? "text-right" : ""}`}>{h || <span className="sr-only">Statement</span>}</th>)}</tr></thead>
+              <tbody className={table.body}>
+                {balances.slice(0, all ? undefined : 8).map((c) => (
+                  <tr key={c.id} className={table.row}>
+                    <td className={table.td}><span className="font-medium">{c.name}</span>{c.late && <span className="ml-2"><Badge tone="red" dot>Overdue</Badge></span>}</td>
+                    <td className={`${table.td} text-slate-600`}>{c.count}</td>
+                    <td className={`${table.td} text-right tabular-nums text-slate-600`}>{money(c.billed)}</td>
+                    <td className={`${table.td} text-right font-semibold tabular-nums`}>{c.owed > 0 ? money(c.owed) : <span className="font-normal text-slate-500">Paid up</span>}</td>
+                    <td className={`${table.td} text-right`}><Link href={`/billing/statement/${c.id}`} className="text-[13px] font-medium text-ink hover:underline">Statement</Link></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </Card>
       <p className="mt-4 flex items-start gap-2 text-xs text-slate-500">
         <Info size={14} aria-hidden className="mt-px shrink-0" />

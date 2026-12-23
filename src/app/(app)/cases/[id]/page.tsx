@@ -1,16 +1,16 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { requireUser } from "@/lib/auth";
+import { requireUser, caseScope } from "@/lib/auth";
 import { getCase, listShareLinks, listTeam } from "@/lib/queries";
 import CaseTabs from "./CaseTabs";
 
 // The case id is URL data, so it is read inside a Suspense boundary; the skeleton approximates the final layout.
 async function CaseDetails({ params }: { params: Promise<{ id: string }> }) {
   const [{ id }, user] = await Promise.all([params, requireUser()]);
-  const c = await getCase(user.firm.id, id);
+  const c = await getCase(caseScope(user), id);
   if (!c) notFound();
   const [links, team] = await Promise.all([listShareLinks(user.firm.id, c.id), listTeam(user.firm.id)]);
-  return <CaseTabs c={c} links={links} team={team.map(({ id, name }) => ({ id, name }))} currentUserId={user.id} />;
+  return <CaseTabs c={c} links={links} team={team.map(({ id, name, role, title }) => ({ id, name, role, title }))} currentUserId={user.id} role={user.role} />;
 }
 
 function CaseSkeleton() {

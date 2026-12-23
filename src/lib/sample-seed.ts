@@ -9,6 +9,8 @@ import { CASES, TEAM } from "../../prisma/sample-data";
 /** Sample clients use this domain; it is how sample records are told apart from the firm's own. */
 export const SAMPLE_CLIENT_DOMAIN = "@example.com";
 const SAMPLE_TEAM_DOMAIN = "sample.lawgicpilot.test";
+/** Sample team members look like active accounts but can never sign in: this is not a valid password hash. */
+export const SAMPLE_PASSWORD_MARK = "sample$no-sign-in";
 
 const at = (days: number, hour = 10) => { const d = new Date(); d.setHours(hour, 0, 0, 0); d.setDate(d.getDate() + days); return d; };
 const STATUS = { Active: "ACTIVE", "On hold": "ON_HOLD", Closed: "CLOSED" } as const;
@@ -35,7 +37,7 @@ export async function seedFirmSampleData(db: PrismaClient, firmId: string, owner
     const email = teamEmail(p.name.split(" ")[0].toLowerCase());
     const existing = await db.user.findUnique({ where: { email } });
     const user = existing?.firmId === firmId ? existing
-      : await db.user.create({ data: { firmId, name: p.name, email: existing ? `${email}.${Date.now()}` : email, role: p.role, title: p.title, passwordHash: null, createdAt: at(-690) } });
+      : await db.user.create({ data: { firmId, name: p.name, email: existing ? `${email}.${Date.now()}` : email, role: p.role, title: p.title, passwordHash: SAMPLE_PASSWORD_MARK, lastActiveAt: at(-(TEAM.indexOf(p) % 4)), createdAt: at(-690) } });
     users.set(p.name, user.id);
   }
 
@@ -147,10 +149,10 @@ export async function clearFirmSampleData(db: PrismaClient, firmId: string) {
     db.auditLog.deleteMany({ where: { firmId, entityId: { in: caseIds } } }),
     db.case.deleteMany({ where: { id: { in: caseIds } } }), db.client.deleteMany({ where: { id: { in: clientIds } } }),
   ]);
-  const team = await db.user.findMany({ where: { firmId, passwordHash: null, email: { contains: SAMPLE_TEAM_DOMAIN } }, select: { id: true } });
+  const team = await db.user.findMany({ where: { firmId, passwordHash: SAMPLE_PASSWORD_MARK, email: { contains: SAMPLE_TEAM_DOMAIN } }, select: { id: true } });
   for (const u of team) {
     const used = await db.case.count({ where: { leadId: u.id } }) + await db.task.count({ where: { ownerId: u.id } });
-    if (!used) await db.user.delete({ where: { id: u.id } });
+    if (!used) { await db.caseMember.deleteMany({ where: { userId: u.id } }); await db.user.delete({ where: { id: u.id } }); }
   }
   return caseIds.length;
 }

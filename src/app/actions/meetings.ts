@@ -2,7 +2,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { audit, requireUser } from "@/lib/auth";
+import { audit, requireUser, NOT_ALLOWED, requireCan, caseScope } from "@/lib/auth";
+import { can } from "@/lib/permissions";
 import { MAX_UPLOAD_BYTES, storage, storageKey } from "@/lib/storage";
 import { transcribe } from "@/lib/transcribe";
 import { summarizeMeeting } from "@/lib/ai";
@@ -16,9 +17,9 @@ export type MeetingResult = { ok: true; draft: MeetingDraft } | { ok: false; err
 /** Stores the recording, transcribes it, drafts a summary and saves a DRAFT meeting. Consent is required. */
 export async function processMeeting(form: FormData): Promise<MeetingResult> {
   try {
-    const user = await requireUser();
+    const user = await requireCan("recordings.manage");
     const caseId = String(form.get("caseId") ?? "");
-    const c = await db.case.findFirst({ where: { id: caseId, firmId: user.firm.id } });
+    const c = await db.case.findFirst({ where: { id: caseId, ...caseScope(user) } });
     if (!c) return { ok: false, error: "Case not found" };
     if (form.get("consent") !== "true") return { ok: false, error: "Recording consent must be confirmed before a meeting is saved." };
 
@@ -72,7 +73,8 @@ const Approve = z.object({
 /** Lawyer approves the (edited) summary: action items become tasks and a client update is drafted. */
 export async function approveMeeting(meetingId: string, input: z.input<typeof Approve>): Promise<{ ok: boolean; error?: string; tasks?: number }> {
   const user = await requireUser();
-  const m = await db.meeting.findFirst({ where: { id: meetingId, case: { firmId: user.firm.id } } });
+  if (!can(user.role, "recordings.manage")) return { ok: false, error: NOT_ALLOWED };
+  const m = await db.meeting.findFirst({ where: { id: meetingId, case: caseScope(user) } });
   if (!m) return { ok: false, error: "Meeting not found" };
   if (m.state === "APPROVED") return { ok: false, error: "This meeting was already approved" };
   const parsed = Approve.safeParse(input);
@@ -94,14 +96,16 @@ export async function approveMeeting(meetingId: string, input: z.input<typeof Ap
 
 export async function meetingTranscript(meetingId: string) {
   const user = await requireUser();
-  const m = await db.meeting.findFirst({ where: { id: meetingId, case: { firmId: user.firm.id } }, select: { transcript: true } });
+  if (!can(user.role, "recordings.view")) return null;
+  const m = await db.meeting.findFirst({ where: { id: meetingId, case: caseScope(user) }, select: { transcript: true } });
   return Array.isArray(m?.transcript) ? (m.transcript as { speaker: string; start: number; text: string }[]) : [];
 }
 
 /** Deletes a meeting and its audio file. Used by "Discard" and by the Recordings page. */
 export async function deleteMeeting(meetingId: string): Promise<{ ok: boolean; error?: string }> {
   const user = await requireUser();
-  const m = await db.meeting.findFirst({ where: { id: meetingId, case: { firmId: user.firm.id } } });
+  if (!can(user.role, "recordings.manage")) return { ok: false, error: NOT_ALLOWED };
+  const m = await db.meeting.findFirst({ where: { id: meetingId, case: caseScope(user) } });
   if (!m) return { ok: false, error: "Recording not found" };
   if (m.audioKey) await storage.remove(m.audioKey).catch(() => {});
   await db.meeting.delete({ where: { id: m.id } });
@@ -113,9 +117,10 @@ export async function deleteMeeting(meetingId: string): Promise<{ ok: boolean; e
 /** Renames a recording. */
 export async function renameMeeting(meetingId: string, title: string): Promise<{ ok: boolean; error?: string }> {
   const user = await requireUser();
+  if (!can(user.role, "recordings.manage")) return { ok: false, error: NOT_ALLOWED };
   const t = title.trim().slice(0, 150);
   if (!t) return { ok: false, error: "Give the recording a name" };
-  const m = await db.meeting.findFirst({ where: { id: meetingId, case: { firmId: user.firm.id } } });
+  const m = await db.meeting.findFirst({ where: { id: meetingId, case: caseScope(user) } });
   if (!m) return { ok: false, error: "Recording not found" };
   await db.meeting.update({ where: { id: m.id }, data: { title: t } });
   await audit(user.firm.id, user.id, "update", "Meeting", m.id);

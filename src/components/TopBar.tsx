@@ -3,16 +3,17 @@ import Link from "next/link";
 import { Search, Scale } from "lucide-react";
 import { notificationsFor } from "@/lib/notifications";
 import Notifications from "./Notifications";
-import NewMenu from "./NewMenu";
+import { RoleNewMenu } from "./RoleNav";
 import { getCurrentUser } from "@/lib/auth";
 import { Avatar } from "./SidebarUser";
 import TopBarTitle from "./TopBarTitle";
+import SearchShortcut from "./SearchShortcut";
 
 async function TopAvatar() {
   const user = await getCurrentUser();
   if (!user) return null;
   return (
-    <Link href="/settings" className="rounded-full" title={`${user.name} · settings`} aria-label="Your settings">
+    <Link href="/settings/account" className="rounded-full" title={`${user.name} · my account`} aria-label="My account">
       <Avatar name={user.name} size={40} />
     </Link>
   );
@@ -21,7 +22,7 @@ async function TopAvatar() {
 async function Bell() {
   const user = await getCurrentUser();
   if (!user) return null;
-  return <Notifications notes={await notificationsFor(user.firm.id)} />;
+  return <Notifications notes={await notificationsFor(user)} />;
 }
 
 /** Sticky top of the main area: page title + breadcrumb, search and quick actions. */
@@ -34,10 +35,12 @@ export default function TopBar() {
         <form action="/search" role="search" aria-label="Search the workspace" className="relative flex-1 sm:w-[320px] sm:flex-none">
           <Search size={17} aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" />
           <label htmlFor="global-search" className="sr-only">Search everything</label>
-          <input id="global-search" name="q" type="search" placeholder="Search cases, clients, documents, transcripts…"
-            className="h-10 w-full rounded-full border border-transparent bg-field pl-11 pr-4 text-sm placeholder:text-slate-500 hover:border-line focus:border-accent-500 focus:bg-surface" />
+          <input id="global-search" name="q" type="search" placeholder="Search cases, clients, documents, transcripts…" aria-keyshortcuts="Meta+K Control+K"
+            className="h-10 w-full rounded-full border border-transparent bg-field pl-11 pr-14 text-sm placeholder:text-slate-500 hover:border-line focus:border-accent-500 focus:bg-surface" />
+          <kbd aria-hidden className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md bg-surface px-1.5 py-0.5 text-[11px] font-medium text-slate-500 sm:block">⌘K</kbd>
+          <SearchShortcut />
         </form>
-        <NewMenu />
+        <Suspense fallback={<span className="hidden h-10 w-[92px] rounded-full bg-muted sm:inline-block" />}><RoleNewMenu /></Suspense>
         <Suspense fallback={<span className="h-10 w-10 rounded-full bg-muted" />}><Bell /></Suspense>
         <Suspense fallback={<span className="h-10 w-10 rounded-full bg-muted" />}><TopAvatar /></Suspense>
       </div>

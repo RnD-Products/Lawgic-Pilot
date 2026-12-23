@@ -3,7 +3,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { audit, requireUser } from "@/lib/auth";
+import { audit, caseScope, requireCan, requireUser, NOT_ALLOWED, type CurrentUser } from "@/lib/auth";
+import { can } from "@/lib/permissions";
 import { MAX_UPLOAD_BYTES, storage, storageKey } from "@/lib/storage";
 import { MAX_FILES_PER_UPLOAD, extensionOf, isAllowedUpload } from "@/lib/uploads";
 import { stagesFor } from "@/lib/format";
@@ -11,8 +12,8 @@ import type { ActionResult } from "@/lib/types";
 
 // Every action re-checks the session and scopes writes to the signed-in user's firm.
 
-async function ownCase(firmId: string, caseId: string) {
-  const c = await db.case.findFirst({ where: { id: caseId, firmId }, select: { id: true, clientId: true, title: true, practiceArea: true } });
+async function ownCase(user: CurrentUser, caseId: string) {
+  const c = await db.case.findFirst({ where: { id: caseId, ...caseScope(user) }, select: { id: true, clientId: true, title: true, practiceArea: true } });
   if (!c) throw new Error("Case not found");
   return c;
 }
@@ -32,6 +33,7 @@ const NewCase = z.object({
 
 export async function createCase(_: ActionResult | undefined, form: FormData): Promise<ActionResult> {
   const user = await requireUser();
+  if (!can(user.role, "cases.create")) return { ok: false, error: NOT_ALLOWED };
   const parsed = NewCase.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const v = parsed.data;
@@ -49,8 +51,8 @@ export async function createCase(_: ActionResult | undefined, form: FormData): P
 
 export async function updateStage(caseId: string, stage: string): Promise<ActionResult> {
   try {
-    const user = await requireUser();
-    const c = await ownCase(user.firm.id, caseId);
+    const user = await requireCan("cases.edit");
+    const c = await ownCase(user, caseId);
     if (!(stagesFor(c.practiceArea) as readonly string[]).includes(stage)) return { ok: false, error: "That stage doesn't apply to this case" };
     await db.case.update({ where: { id: caseId }, data: { stage, status: stage === "Closed" ? "CLOSED" : "ACTIVE", closedAt: stage === "Closed" ? new Date() : null } });
     await audit(user.firm.id, user.id, "update", "Case", caseId);
@@ -61,8 +63,8 @@ export async function updateStage(caseId: string, stage: string): Promise<Action
 
 export async function uploadDocuments(caseId: string, form: FormData): Promise<ActionResult> {
   try {
-    const user = await requireUser();
-    await ownCase(user.firm.id, caseId);
+    const user = await requireCan("cases.edit");
+    await ownCase(user, caseId);
     const files = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
     if (!files.length) return { ok: false, error: "Choose a file to upload" };
     if (files.length > MAX_FILES_PER_UPLOAD) return { ok: false, error: `Upload up to ${MAX_FILES_PER_UPLOAD} files at a time` };
@@ -92,8 +94,8 @@ export async function uploadDocuments(caseId: string, form: FormData): Promise<A
 
 export async function setDocumentShared(docId: string, shared: boolean): Promise<ActionResult> {
   try {
-    const user = await requireUser();
-    const doc = await db.document.findFirst({ where: { id: docId, case: { firmId: user.firm.id } } });
+    const user = await requireCan("share.manage");
+    const doc = await db.document.findFirst({ where: { id: docId, case: caseScope(user) } });
     if (!doc) return { ok: false, error: "Document not found" };
     await db.document.update({ where: { id: docId }, data: { sharedWithClient: shared } });
     await audit(user.firm.id, user.id, shared ? "share" : "update", "Document", docId);
@@ -104,8 +106,8 @@ export async function setDocumentShared(docId: string, shared: boolean): Promise
 
 export async function addTask(caseId: string, form: FormData): Promise<ActionResult> {
   try {
-    const user = await requireUser();
-    await ownCase(user.firm.id, caseId);
+    const user = await requireCan("cases.edit");
+    await ownCase(user, caseId);
     const text = String(form.get("text") ?? "").trim().slice(0, 300);
     if (!text) return { ok: false, error: "Describe the task" };
     const ownerId = String(form.get("ownerId") ?? "") || user.id;
@@ -118,8 +120,8 @@ export async function addTask(caseId: string, form: FormData): Promise<ActionRes
 
 export async function toggleTask(taskId: string, done: boolean): Promise<ActionResult> {
   try {
-    const user = await requireUser();
-    const t = await db.task.findFirst({ where: { id: taskId, case: { firmId: user.firm.id } } });
+    const user = await requireCan("cases.edit");
+    const t = await db.task.findFirst({ where: { id: taskId, case: caseScope(user) } });
     if (!t) return { ok: false, error: "Task not found" };
     await db.task.update({ where: { id: taskId }, data: { done } });
     refreshAll();
@@ -129,8 +131,8 @@ export async function toggleTask(taskId: string, done: boolean): Promise<ActionR
 
 export async function approveClientUpdate(updateId: string, text: string, share: boolean): Promise<ActionResult> {
   try {
-    const user = await requireUser();
-    const u = await db.clientUpdate.findFirst({ where: { id: updateId, case: { firmId: user.firm.id } } });
+    const user = await requireCan("share.manage");
+    const u = await db.clientUpdate.findFirst({ where: { id: updateId, case: caseScope(user) } });
     if (!u) return { ok: false, error: "Update not found" };
     await db.clientUpdate.update({ where: { id: updateId }, data: { text: text.trim().slice(0, 4000) || u.text, state: "APPROVED", shared: share } });
     await audit(user.firm.id, user.id, "approve", "ClientUpdate", updateId);
@@ -148,8 +150,8 @@ const NewInvoice = z.object({
 
 export async function createInvoice(caseId: string, form: FormData): Promise<ActionResult> {
   try {
-    const user = await requireUser();
-    const c = await ownCase(user.firm.id, caseId);
+    const user = await requireCan("billing.edit");
+    const c = await ownCase(user, caseId);
     const parsed = NewInvoice.safeParse(Object.fromEntries(form));
     if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
     const v = parsed.data;
@@ -169,7 +171,7 @@ export async function createInvoice(caseId: string, form: FormData): Promise<Act
 
 export async function markInvoicePaid(invoiceId: string): Promise<ActionResult> {
   try {
-    const user = await requireUser();
+    const user = await requireCan("billing.edit");
     const inv = await db.invoice.findFirst({ where: { id: invoiceId, firmId: user.firm.id } });
     if (!inv) return { ok: false, error: "Invoice not found" };
     await db.invoice.update({ where: { id: invoiceId }, data: { status: "PAID", paidAt: new Date(), provider: inv.provider ?? "manual" } });
@@ -182,7 +184,7 @@ export async function markInvoicePaid(invoiceId: string): Promise<ActionResult> 
 /** Draft → sent. In demo mode nothing is emailed; the client sees it on their shared link. */
 export async function sendInvoice(invoiceId: string): Promise<ActionResult> {
   try {
-    const user = await requireUser();
+    const user = await requireCan("billing.edit");
     const inv = await db.invoice.findFirst({ where: { id: invoiceId, firmId: user.firm.id }, include: { client: true } });
     if (!inv) return { ok: false, error: "Invoice not found" };
     if (inv.status !== "DRAFT") return { ok: false, error: "Only draft invoices can be sent" };
@@ -193,10 +195,26 @@ export async function sendInvoice(invoiceId: string): Promise<ActionResult> {
   } catch (e) { return fail(e); }
 }
 
+/** Reminds the client about an unpaid invoice: a message on their case page (and email once connected). */
+export async function remindInvoice(invoiceId: string): Promise<ActionResult> {
+  try {
+    const user = await requireCan("billing.edit");
+    const inv = await db.invoice.findFirst({ where: { id: invoiceId, firmId: user.firm.id, case: caseScope(user) } });
+    if (!inv) return { ok: false, error: "Invoice not found" };
+    if (inv.status !== "SENT" && inv.status !== "OVERDUE") return { ok: false, error: "Only unpaid invoices can be reminded" };
+    const late = inv.dueAt && inv.dueAt < new Date();
+    const amount = (inv.amountCents / 100).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+    await db.clientMessage.create({ data: { caseId: inv.caseId, author: "firm", kind: "message", text: `A friendly reminder: invoice ${inv.number} for ${amount} ${late ? "is past due" : "is due soon"}. You can pay it securely from the Invoices screen of this page. Reply here if you have any questions.` } });
+    await audit(user.firm.id, user.id, "remind", "Invoice", invoiceId);
+    refreshAll();
+    return { ok: true, message: `Reminder for ${inv.number} posted to the client's case page` };
+  } catch (e) { return fail(e); }
+}
+
 /** Cancels an invoice. Drafts are deleted; sent invoices are kept and marked void for the record. */
 export async function voidInvoice(invoiceId: string): Promise<ActionResult> {
   try {
-    const user = await requireUser();
+    const user = await requireCan("billing.edit");
     const inv = await db.invoice.findFirst({ where: { id: invoiceId, firmId: user.firm.id } });
     if (!inv) return { ok: false, error: "Invoice not found" };
     if (inv.status === "PAID") return { ok: false, error: "Paid invoices can't be voided. Record a refund instead." };
@@ -220,8 +238,8 @@ const EditCase = z.object({
 
 export async function updateCase(caseId: string, form: FormData): Promise<ActionResult> {
   try {
-    const user = await requireUser();
-    const c = await ownCase(user.firm.id, caseId);
+    const user = await requireCan("cases.edit");
+    const c = await ownCase(user, caseId);
     const parsed = EditCase.safeParse(Object.fromEntries(form));
     if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
     const v = parsed.data;
@@ -238,8 +256,8 @@ export async function updateCase(caseId: string, form: FormData): Promise<Action
 /** Put on hold, archive (close) or reopen a case. Nothing is deleted. */
 export async function setCaseStatus(caseId: string, status: "ACTIVE" | "ON_HOLD" | "CLOSED", outcome?: "WON" | "SETTLED" | "LOST" | "DISMISSED" | "OTHER"): Promise<ActionResult> {
   try {
-    const user = await requireUser();
-    await ownCase(user.firm.id, caseId);
+    const user = await requireCan("cases.archive");
+    await ownCase(user, caseId);
     await db.case.update({ where: { id: caseId }, data: { status, closedAt: status === "CLOSED" ? new Date() : null, ...(status === "CLOSED" ? { outcome: outcome ?? null } : {}) } });
     await audit(user.firm.id, user.id, status === "CLOSED" ? "archive" : "update", "Case", caseId);
     refreshAll();
@@ -250,8 +268,8 @@ export async function setCaseStatus(caseId: string, status: "ACTIVE" | "ON_HOLD"
 /** Removes a document and its file. */
 export async function deleteDocument(docId: string): Promise<ActionResult> {
   try {
-    const user = await requireUser();
-    const d = await db.document.findFirst({ where: { id: docId, case: { firmId: user.firm.id } } });
+    const user = await requireCan("cases.edit");
+    const d = await db.document.findFirst({ where: { id: docId, case: caseScope(user) } });
     if (!d) return { ok: false, error: "Document not found" };
     await storage.remove(d.storageKey).catch(() => {});
     await db.document.delete({ where: { id: docId } });

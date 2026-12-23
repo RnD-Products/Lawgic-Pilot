@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Search, Briefcase, Users, FileText, Mic, Receipt, ListChecks, SearchX } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { requireUser } from "@/lib/auth";
+import { caseScope, requireUser } from "@/lib/auth";
+import { can } from "@/lib/permissions";
 import { db, strings } from "@/lib/db";
 import { fmtDate, isoDay, money } from "@/lib/format";
 import { Card, PageHeader, EmptyState, field } from "@/components/ui";
@@ -27,14 +28,16 @@ async function Results({ q }: { q: string }) {
   const user = await requireUser();
   const n = q.trim().toLowerCase();
   const firmId = user.firm.id;
+  const scope = caseScope(user);
+  const restricted = "OR" in scope;
   const has = (...v: (string | null | undefined)[]) => v.some((x) => x?.toLowerCase().includes(n));
   const [cases, clients, docs, meetings, invoices, tasks] = await Promise.all([
-    db.case.findMany({ where: { firmId }, include: { client: true } }),
-    db.client.findMany({ where: { firmId }, include: { cases: { select: { id: true } } } }),
-    db.document.findMany({ where: { case: { firmId } }, include: { case: { select: { id: true, title: true } } } }),
-    db.meeting.findMany({ where: { case: { firmId } }, include: { case: { select: { title: true } } } }),
-    db.invoice.findMany({ where: { firmId }, include: { client: true, case: { select: { title: true } } } }),
-    db.task.findMany({ where: { case: { firmId } }, include: { case: { select: { id: true, title: true } } } }),
+    db.case.findMany({ where: scope, include: { client: true } }),
+    db.client.findMany({ where: { firmId, ...(restricted ? { cases: { some: scope } } : {}) }, include: { cases: { select: { id: true } } } }),
+    db.document.findMany({ where: { case: scope }, include: { case: { select: { id: true, title: true } } } }),
+    can(user.role, "recordings.view") ? db.meeting.findMany({ where: { case: scope }, include: { case: { select: { title: true } } } }) : Promise.resolve([]),
+    can(user.role, "billing.view") ? db.invoice.findMany({ where: { firmId, ...(restricted ? { case: scope } : {}) }, include: { client: true, case: { select: { title: true } } } }) : Promise.resolve([]),
+    db.task.findMany({ where: { case: scope }, include: { case: { select: { id: true, title: true } } } }),
   ]);
   const groups: { label: string; icon: LucideIcon; hits: Hit[]; more?: string }[] = [
     { label: "Cases", icon: Briefcase, more: `/cases?q=${encodeURIComponent(q)}`, hits: cases.filter((c) => has(c.title, c.number, c.client.name, c.court, c.judge, c.practiceArea)).map((c) => ({ href: `/cases/${c.id}`, title: c.title, detail: `${c.client.name} · ${c.practiceArea}${c.number ? ` · ${c.number}` : ""}` })) },

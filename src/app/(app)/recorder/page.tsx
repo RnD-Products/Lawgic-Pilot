@@ -1,14 +1,14 @@
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/Skeleton";
-import { requireUser } from "@/lib/auth";
+import { requirePermission, caseScope } from "@/lib/auth";
 import { activeCaseOptions } from "@/lib/queries";
 import { aiEnabled } from "@/lib/ai";
 import { transcriptionEnabled } from "@/lib/transcribe";
 import Recorder from "./Recorder";
 
 async function Content() {
-  const user = await requireUser();
-  const cases = await activeCaseOptions(user.firm.id);
+  const user = await requirePermission("recordings.manage");
+  const cases = await activeCaseOptions(caseScope(user));
   return <Recorder cases={cases} region={user.firm.region} lawyer={user.name} firm={user.firm.name} demo={{ ai: !aiEnabled(), stt: !transcriptionEnabled() }} />;
 }
 

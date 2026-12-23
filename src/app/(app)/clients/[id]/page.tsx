@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Briefcase, Mail, Phone, Receipt, ArrowLeft, Mic, Link2 } from "lucide-react";
-import { requireUser } from "@/lib/auth";
+import { caseScope, requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { invoiceStatus } from "@/lib/queries";
 import { fmtDate, isoDay, money } from "@/lib/format";
@@ -14,8 +14,8 @@ import { PageSkeleton } from "@/components/Skeleton";
 async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
   const [{ id }, user] = await Promise.all([params, requireUser()]);
   const c = await db.client.findFirst({
-    where: { id, firmId: user.firm.id },
-    include: { cases: { include: { meetings: { select: { id: true } }, shareLinks: true }, orderBy: { openedAt: "desc" } }, invoices: { include: { case: { select: { title: true } } }, orderBy: { createdAt: "desc" } } },
+    where: { id, firmId: user.firm.id, ...("OR" in caseScope(user) ? { cases: { some: caseScope(user) } } : {}) },
+    include: { cases: { where: caseScope(user), include: { meetings: { select: { id: true } }, shareLinks: true }, orderBy: { openedAt: "desc" } }, invoices: { include: { case: { select: { title: true } } }, orderBy: { createdAt: "desc" } } },
   });
   if (!c) notFound();
   const owed = invoiceDue(c.invoices);

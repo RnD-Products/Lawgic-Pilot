@@ -39,10 +39,15 @@ export default function AuthForm({ mode, demo = false }: { mode: "login" | "sign
         <label className="grid gap-1.5"><span className="font-medium">Email</span>
           <input name="email" type="email" required autoComplete="email" placeholder="you@yourfirm.com" defaultValue={state?.email} className={field} />
         </label>
-        <label className="grid gap-1.5"><span className="font-medium">Password</span>
+        <label className="grid gap-1.5"><span className="flex items-center justify-between font-medium">Password{isLogin && <Link href="/forgot-password" className="text-xs font-medium text-[#0c2426] underline-offset-4 hover:underline">Forgot password?</Link>}</span>
           <input name="password" type="password" required minLength={mode === "signup" ? 10 : undefined} autoComplete={isLogin ? "current-password" : "new-password"}
             placeholder={isLogin ? "Your password" : "10 or more characters"} className={field} />
         </label>
+        {isLogin && (
+          <label className="flex cursor-pointer items-center gap-2 text-[13px] text-[#5f6268]">
+            <input type="checkbox" name="remember" defaultChecked className="h-4 w-4 rounded accent-[#0c2426]" />Keep me signed in for 30 days
+          </label>
+        )}
         {state?.error && <p className="text-[#c2372f]" role="alert">{state.error}</p>}
         <button disabled={pending} className="mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover font-medium text-primary-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition disabled:opacity-50">
           {pending ? "Please wait…" : isLogin ? "Sign in" : "Create account"}{!pending && <ArrowRight size={16} aria-hidden />}

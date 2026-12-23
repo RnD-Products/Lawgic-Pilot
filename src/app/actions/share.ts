@@ -3,7 +3,8 @@ import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { randomBytes, randomInt } from "node:crypto";
 import { db } from "@/lib/db";
-import { audit, requireUser, sha256 } from "@/lib/auth";
+import { audit, requireUser, sha256, NOT_ALLOWED } from "@/lib/auth";
+import { can } from "@/lib/permissions";
 import { SHARE_SECTIONS } from "@/lib/share";
 import { paymentsEnabled, createCheckout } from "@/lib/payments";
 import { loadShare, pinCookieName } from "@/lib/share-server";
@@ -15,6 +16,7 @@ export type CreateShareResult = { ok: true; token: string; pin?: string } | { ok
 /** Creates a share link: 32 random bytes, chosen sections, expiry and optional 6-digit PIN (shown once to the lawyer). */
 export async function createShareLink(caseId: string, input: { sections: string[]; expiresDays: number; pin: boolean }): Promise<CreateShareResult> {
   const user = await requireUser();
+  if (!can(user.role, "share.manage")) return { ok: false, error: NOT_ALLOWED };
   const c = await db.case.findFirst({ where: { id: caseId, firmId: user.firm.id } });
   if (!c) return { ok: false, error: "Case not found" };
   const sections = input.sections.filter((s) => KEYS.has(s));
@@ -32,6 +34,7 @@ export async function createShareLink(caseId: string, input: { sections: string[
 
 export async function revokeShareLink(linkId: string): Promise<{ ok: boolean }> {
   const user = await requireUser();
+  if (!can(user.role, "share.manage")) return { ok: false };
   const link = await db.shareLink.findFirst({ where: { id: linkId, case: { firmId: user.firm.id } } });
   if (!link) return { ok: false };
   await db.shareLink.update({ where: { id: linkId }, data: { revokedAt: new Date() } });

@@ -1,10 +1,12 @@
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/Skeleton";
-import { requireUser } from "@/lib/auth";
+import { requirePermission, caseScope } from "@/lib/auth";
 import { listCases, listInvoices } from "@/lib/queries";
 import { money } from "@/lib/format";
-import { Briefcase, Trophy, Receipt, Percent } from "lucide-react";
-import { Card, PageHeader, Stat } from "@/components/ui";
+import Link from "next/link";
+import { Briefcase, Trophy, Receipt, Percent, Download } from "lucide-react";
+import { Card, PageHeader, Stat, btn } from "@/components/ui";
+import { STAT_RANGES, inRange, type StatRange } from "@/lib/stat-range";
 
 function Bars({ rows, fmt = (v: number) => v.toLocaleString("en-US"), fill = "bg-accent-500" }: { rows: [string, number][]; fmt?: (v: number) => string; fill?: string }) {
   const max = Math.max(1, ...rows.map((r) => r[1]));
@@ -22,9 +24,13 @@ function Bars({ rows, fmt = (v: number) => v.toLocaleString("en-US"), fill = "bg
 }
 const count = (keys: string[]) => Object.entries(keys.reduce<Record<string, number>>((a, k) => ({ ...a, [k]: (a[k] ?? 0) + 1 }), {}));
 
-async function StatsPage() {
-  const user = await requireUser();
-  const [cases, invoices] = await Promise.all([listCases(user.firm.id), listInvoices(user.firm.id)]);
+async function StatsPage({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
+  const user = await requirePermission("reports.view");
+  const { range: r } = await searchParams;
+  const range: StatRange = r && r in STAT_RANGES ? (r as StatRange) : "all";
+  const [allCases, allInvoices] = await Promise.all([listCases(caseScope(user)), listInvoices(caseScope(user))]);
+  const cases = allCases.filter((c) => inRange(c.opened, range));
+  const invoices = allInvoices.filter((i) => cases.some((c) => c.id === i.caseId));
   const closed = cases.filter((c) => c.status === "Closed");
   const favorable = closed.filter((c) => c.outcome === "Won" || c.outcome === "Settled").length;
   const billed = cases.reduce((s, c) => s + c.billed, 0);
@@ -32,7 +38,15 @@ async function StatsPage() {
   const outstanding = invoices.filter((i) => i.status === "Due" || i.status === "Overdue").reduce((s, i) => s + i.amount, 0);
   return (
     <>
-      <PageHeader title="Statistics" subtitle="Firm-wide view. Open a case to see its own statistics." />
+      <PageHeader title="Statistics" subtitle={`Firm-wide view of cases opened ${STAT_RANGES[range].phrase}. Open a case to see its own statistics.`} action={
+        <a href={`/api/stats/export?range=${range}`} className={btn.secondary} download><Download size={16} aria-hidden />Export CSV</a>} />
+      <nav aria-label="Date range" className="mb-5 flex h-10 w-fit max-w-full items-center overflow-x-auto rounded-full bg-muted p-1 text-[13px]">
+        {(Object.keys(STAT_RANGES) as StatRange[]).map((k) => (
+          <Link key={k} href={k === "all" ? "/stats" : `/stats?range=${k}`} aria-current={k === range ? "page" : undefined}
+            className={`flex h-8 shrink-0 items-center rounded-full px-3.5 ${k === range ? "bg-[#0c2426] font-medium text-white" : "text-slate-500 hover:text-ink"}`}>{STAT_RANGES[k].label}</Link>
+        ))}
+      </nav>
+      {cases.length === 0 && <p className="mb-5 rounded-2xl bg-surface px-5 py-4 text-sm text-slate-600">No cases were opened {STAT_RANGES[range].phrase}. <Link href="/stats" className="font-medium text-ink underline">See all time</Link></p>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat icon={Briefcase} label="Total cases" value={cases.length} hint={`${cases.length - closed.length} open`} />
         <Stat icon={Trophy} label="Favorable outcomes" value={closed.length ? `${Math.round((favorable / closed.length) * 100)}%` : "—"} hint="Won or settled, closed cases" />
@@ -44,13 +58,13 @@ async function StatsPage() {
         <Card><h2 className="font-semibold">Active cases by stage</h2><Bars rows={count(cases.filter((c) => c.status === "Active").map((c) => c.stage))} /></Card>
         <Card><h2 className="font-semibold">Workload by lawyer (hours)</h2><Bars rows={Object.entries(cases.reduce<Record<string, number>>((a, c) => ({ ...a, [c.lead]: (a[c.lead] ?? 0) + c.hours }), {}))} /></Card>
         <Card><h2 className="font-semibold">Outcomes (closed cases)</h2><Bars rows={count(closed.map((c) => c.outcome ?? "Other"))} /></Card>
-        <Card className="lg:col-span-2"><h2 className="font-semibold">Revenue by case</h2><Bars fill="bg-highlight-500" fmt={(v) => "$" + Math.round(v).toLocaleString("en-US")} rows={cases.filter((c) => c.billed > 0).sort((a, b) => b.billed - a.billed).map((c) => [c.title, c.billed])} /></Card>
+        <Card className="lg:col-span-2"><h2 className="font-semibold">Revenue by case <span className="font-normal text-slate-500">(top 10)</span></h2><Bars fill="bg-highlight-500" fmt={(v) => "$" + Math.round(v).toLocaleString("en-US")} rows={cases.filter((c) => c.billed > 0).sort((a, b) => b.billed - a.billed).slice(0, 10).map((c) => [c.title, c.billed])} /></Card>
       </div>
     </>
   );
 }
 
 // Data is read at request time; the page streams in behind its own boundary so client navigations show a skeleton instantly.
-export default function Page() {
-  return <Suspense fallback={<PageSkeleton />}><StatsPage /></Suspense>;
+export default function Page(props: { searchParams: Promise<{ range?: string }> }) {
+  return <Suspense fallback={<PageSkeleton />}><StatsPage {...props} /></Suspense>;
 }
