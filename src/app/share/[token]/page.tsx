@@ -30,7 +30,7 @@ async function Share({ params, searchParams }: { params: Promise<{ token: string
   const c = await getCase(share.firmId, share.caseId);
   if (!c) return <Message title="Link not found" text="Ask your lawyer for a new link." />;
   const [firm, link, kase, events, requests, unread] = await Promise.all([
-    db.firm.findUnique({ where: { id: share.firmId }, select: { name: true } }),
+    db.firm.findUnique({ where: { id: share.firmId }, select: { name: true, invoiceNote: true } }),
     db.shareLink.findUnique({ where: { id: share.linkId }, select: { expiresAt: true } }),
     db.case.findUnique({ where: { id: c.id }, select: { client: { select: { name: true } }, lead: { select: { name: true, email: true, title: true } } } }),
     db.calendarEvent.findMany({ where: { caseId: c.id, startAt: { gte: new Date() }, kind: { in: ["hearing", "meeting", "deadline"] } }, orderBy: { startAt: "asc" }, take: 5 }),
@@ -56,7 +56,7 @@ async function Share({ params, searchParams }: { params: Promise<{ token: string
     hasMessages: unread > 0,
   };
   const tab = typeof sp.tab === "string" ? sp.tab : "overview";
-  return <ClientView token={token} c={data} tab={tab} paid={sp.paid === "1"} demoPayments={!paymentsEnabled()} />;
+  return <ClientView token={token} c={data} tab={tab} paid={sp.paid === "1"} demoPayments={!paymentsEnabled()} payNote={firm?.invoiceNote ?? undefined} />;
 }
 
 export default function SharePage(props: { params: Promise<{ token: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {

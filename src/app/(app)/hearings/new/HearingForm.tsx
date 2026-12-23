@@ -36,7 +36,7 @@ export default function HearingForm({ cases, ai }: { cases: CaseOption[]; ai: bo
   return (
     <>
       <PageHeader title="Hearing update" subtitle="Upload the order or transcript, or paste your notes. We pull out the outcome, next date and what the court asked for." />
-      {!ai && <p className="mb-4 rounded-lg bg-muted px-3 py-2 text-sm text-slate-700">Automatic reading isn't turned on for your firm, so dates and outcomes are picked out with simple rules. Check them before saving.</p>}
+      {!ai && <p className="mb-4 rounded-lg bg-muted px-3 py-2 text-sm text-slate-700">Automatic reading isn&apos;t turned on for your firm, so dates and outcomes are picked out with simple rules. Check them before saving.</p>}
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <div className="grid grid-cols-2 gap-3 text-sm">

@@ -1,16 +1,18 @@
 "use client";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Plus, BellRing } from "lucide-react";
 import { createCase } from "@/app/actions/cases";
-import { INTAKE_FIELDS, SAMPLE_SUBMISSIONS, conflictCheck, type IntakeField, type IntakeSubmission } from "@/lib/demo/intake";
+import { addLead as addLeadAction, updateLead, deleteLead } from "@/app/actions/intake";
+import { INTAKE_FIELDS, conflictCheck, type IntakeField, type IntakeSubmission } from "@/lib/demo/intake";
 import { TEMPLATES, fillTemplate } from "@/lib/demo/templates";
 import { fmtDate, today } from "@/lib/format";
-import { Card, PageHeader, Badge, DemoBadge, Tabs, ConfirmButton, Modal, btn, toast, fieldBlock as input, listRow, listWrap } from "@/components/ui";
+import { Card, PageHeader, Badge, Tabs, ConfirmButton, Modal, EmptyState, btn, toast, fieldBlock as input, listRow, listWrap } from "@/components/ui";
+import { Inbox } from "lucide-react";
 
 type CaseLite = { id: string; title: string; client: string };
-const TABS = ["Board", "Submissions", "Form builder"] as const;
+const ALL_TABS = ["Board", "Submissions", "Form builder"] as const;
 const BOARD: IntakeSubmission["status"][] = ["New", "Conflict check", "Engagement sent", "Signed", "Converted", "Declined"];
 const addDays = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 function FollowUp({ date }: { date?: string }) {
@@ -18,38 +20,58 @@ function FollowUp({ date }: { date?: string }) {
   const t = today(), late = date < t, now = date === t;
   return <span className={`inline-flex items-center gap-1 text-[11px] font-medium ${late ? "text-rose-600" : now ? "text-amber-700" : "text-slate-500"}`}><BellRing size={11} aria-hidden />{late ? "Follow-up overdue" : now ? "Follow up today" : `Follow up ${fmtDate(date)}`}</span>;
 }
-const SIGN_STEPS = ["Draft", "Sent", "Viewed", "Signed"] as const;
 const STATUS_TONE: Record<IntakeSubmission["status"], string> = {
   New: "blue", "Conflict check": "amber", "Engagement sent": "violet", Signed: "green", Converted: "slate", Declined: "red",
 };
 
-export default function IntakeClient({ cases, areas, firm, lawyer }: { cases: CaseLite[]; areas: string[]; firm: string; lawyer: string }) {
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Board");
-  const [subs, setSubs] = useState(SAMPLE_SUBMISSIONS);
-  const [selected, setSelected] = useState(SAMPLE_SUBMISSIONS[0].id);
-  const sub = subs.find((s) => s.id === selected)!;
-  const update = (patch: Partial<IntakeSubmission>) => setSubs((all) => all.map((s) => (s.id === selected ? { ...s, ...patch } : s)));
+export default function IntakeClient({ leads, cases, areas, firm, lawyer, preview }: { leads: IntakeSubmission[]; cases: CaseLite[]; areas: string[]; firm: string; lawyer: string; preview: boolean }) {
+  const TABS = preview ? ALL_TABS : ALL_TABS.filter((t) => t !== "Form builder");
+  const router = useRouter();
+  const [tab, setTab] = useState<(typeof ALL_TABS)[number]>("Board");
+  // Leads come from the server; local edits show at once and the page refreshes behind them.
+  const [local, setLocal] = useState<Record<string, Partial<IntakeSubmission>>>({});
+  const subs = leads.map((l) => ({ ...l, ...local[l.id] }));
+  const [selected, setSelected] = useState(leads[0]?.id ?? "");
+  const sub = subs.find((s) => s.id === selected) ?? subs[0];
+  const update = async (patch: Partial<IntakeSubmission>) => {
+    if (!sub) return;
+    const id = sub.id;
+    setLocal((m) => ({ ...m, [id]: { ...m[id], ...patch } }));
+    const r = await updateLead(id, { ...(patch.status ? { status: patch.status } : {}), ...("followUp" in patch ? { followUpAt: patch.followUp ?? null } : {}) });
+    if (!r.ok) { toast(r.error); setLocal((m) => { const n = { ...m }; delete n[id]; return n; }); }
+    router.refresh();
+  };
   const params = useSearchParams();
   const [adding, setAdding] = useState(() => params.get("new") === "1");
-  const addLead = (fd: FormData) => {
-    const sub: IntakeSubmission = { ...SAMPLE_SUBMISSIONS[0], id: `new-${Date.now()}`, name: String(fd.get("name")), email: String(fd.get("email") ?? ""), area: String(fd.get("area")), otherParty: String(fd.get("otherParty") ?? "") || "Not given", summary: String(fd.get("summary") ?? "") || "Added by phone.", received: today(), status: "New" };
-    setSubs((all) => [sub, ...all]); setSelected(sub.id); setTab("Submissions"); setAdding(false);
-    toast(`${sub.name} added. Run a conflict check next.`);
+  const [addError, setAddError] = useState<string>();
+  const addLead = async (fd: FormData) => {
+    const r = await addLeadAction(fd);
+    if (!r.ok) { setAddError(r.error); return; }
+    setAddError(undefined); setAdding(false); if (r.id) setSelected(r.id); setTab("Submissions");
+    toast(`${String(fd.get("name"))} added. Run a conflict check next.`);
+    router.refresh();
   };
 
   return (
     <>
-      <PageHeader title="Client intake" subtitle="Intake forms, conflict checks, engagement letters and e-signature." action={<><DemoBadge label="Demo: sample submissions" /><button type="button" onClick={() => setAdding(true)} className={btn.primary}><Plus size={16} aria-hidden />Add lead</button></>} />
+      <PageHeader title="Client intake" subtitle="Intake forms, conflict checks, engagement letters and e-signature." action={<button type="button" onClick={() => setAdding(true)} className={btn.primary}><Plus size={16} aria-hidden />Add lead</button>} />
       {adding && (
         <Modal onClose={() => setAdding(false)} labelledBy="add-lead" className="w-full max-w-lg rounded-2xl bg-surface p-6">
           <h2 id="add-lead" className="text-lg font-semibold">Add a lead</h2>
-          <p className="text-sm text-slate-500">For enquiries by phone or in person. Web form submissions arrive here on their own.</p>
+          <p className="text-sm text-slate-500">For enquiries by phone, email, referral or in person.</p>
           <form action={addLead} className="mt-4 grid gap-3 text-sm">
             <label>Name<input name="name" required maxLength={150} className={input} /></label>
-            <label>Email<input name="email" type="email" className={input} /></label>
-            <label>Practice area<select name="area" className={input}>{areas.map((a) => <option key={a}>{a}</option>)}</select></label>
+            <div className="grid grid-cols-2 gap-3">
+              <label>Email<input name="email" type="email" className={input} /></label>
+              <label>Phone<input name="phone" type="tel" maxLength={40} className={input} /></label>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <label>Practice area<select name="practiceArea" className={input}>{areas.map((a) => <option key={a}>{a}</option>)}</select></label>
+              <label>How they found you<select name="source" className={input}>{["Phone", "Walk-in", "Referral", "Email", "Website form"].map((a) => <option key={a}>{a}</option>)}</select></label>
+            </div>
             <label>Other party<input name="otherParty" maxLength={150} className={input} placeholder="Used for the conflict check" /></label>
-            <label>What happened<textarea name="summary" rows={3} maxLength={1000} className={`${input} h-auto py-2.5`} /></label>
+            <label>What happened<textarea name="matter" rows={3} maxLength={2000} className={`${input} h-auto py-2.5`} /></label>
+            {addError && <p className="text-sm text-rose-600" role="alert">{addError}</p>}
             <div className="mt-2 flex justify-end gap-2"><button type="button" onClick={() => setAdding(false)} className={btn.secondary}>Cancel</button><button className={btn.primary}>Add lead</button></div>
           </form>
         </Modal>
@@ -80,7 +102,9 @@ export default function IntakeClient({ cases, areas, firm, lawyer }: { cases: Ca
             })}
           </div>
         </div>
-      ) : tab === "Form builder" ? <FormBuilder areas={areas} firm={firm} /> : (
+      ) : tab === "Form builder" ? <FormBuilder areas={areas} firm={firm} /> : !sub ? (
+        <EmptyState icon={Inbox} title="No leads yet" hint="When someone asks about hiring you, add them here to run a conflict check and send an engagement letter." action={<button type="button" onClick={() => setAdding(true)} className={btn.primary}><Plus size={16} aria-hidden />Add lead</button>} />
+      ) : (
         <div className="grid gap-6 lg:grid-cols-5">
           <Card className="h-fit p-0 lg:col-span-2">
             <h2 className="px-5 pt-5 font-semibold">Submissions</h2>
@@ -100,14 +124,21 @@ export default function IntakeClient({ cases, areas, firm, lawyer }: { cases: Ca
           <div className="space-y-6 lg:col-span-3">
             <Card>
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <div><h2 className="font-semibold">{sub.name}</h2><p className="text-sm text-slate-500">{sub.email} · {sub.area}</p></div>
-                {sub.status !== "Declined" && sub.status !== "Converted" && (
-                  <ConfirmButton className="rounded-full border border-line px-3 py-1.5 text-xs text-rose-700 hover:bg-rose-50" confirmLabel="Decline matter" onConfirm={() => update({ status: "Declined" })}>Decline</ConfirmButton>
-                )}
+                <div><h2 className="font-semibold">{sub.name}</h2><p className="text-sm text-slate-500">{[sub.email, sub.phone, sub.area].filter(Boolean).join(" · ")}</p></div>
+                <div className="flex flex-wrap gap-2">
+                  {sub.status === "Declined" && <button type="button" onClick={() => update({ status: "New" })} className="rounded-full border border-line px-3 py-1.5 text-xs hover:bg-muted">Reopen</button>}
+                  {sub.status !== "Declined" && sub.status !== "Converted" && (
+                    <ConfirmButton className="rounded-full border border-line px-3 py-1.5 text-xs text-rose-700 hover:bg-rose-50" confirmLabel="Decline matter" onConfirm={() => update({ status: "Declined" })}>Decline</ConfirmButton>
+                  )}
+                  {sub.status !== "Converted" && (
+                    <ConfirmButton className="rounded-full border border-line px-3 py-1.5 text-xs text-slate-600 hover:bg-muted" confirmLabel="Delete lead"
+                      onConfirm={async () => { const r = await deleteLead(sub.id); if (!r.ok) return toast(r.error); toast(`${sub.name} deleted`); setSelected(""); router.refresh(); }}>Delete</ConfirmButton>
+                  )}
+                </div>
               </div>
               <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-                <div><dt className="text-slate-500">Other party</dt><dd>{sub.otherParty}</dd></div>
-                <div><dt className="text-slate-500">Received</dt><dd>{fmtDate(sub.received)}</dd></div>
+                <div><dt className="text-slate-500">Other party</dt><dd>{sub.otherParty || "Not given"}</dd></div>
+                <div><dt className="text-slate-500">Received</dt><dd>{fmtDate(sub.received)}{sub.source ? ` · ${sub.source}` : ""}</dd></div>
                 <div className="sm:col-span-2"><dt className="text-slate-500">Summary</dt><dd>{sub.summary}</dd></div>
               </dl>
               {sub.status !== "Declined" && sub.status !== "Converted" && (
@@ -123,7 +154,7 @@ export default function IntakeClient({ cases, areas, firm, lawyer }: { cases: Ca
             </Card>
             <ConflictCheck key={`c-${sub.id}`} sub={sub} cases={cases} onRun={() => sub.status === "New" && update({ status: "Conflict check" })} />
             <Engagement key={`e-${sub.id}`} sub={sub} firm={firm} lawyer={lawyer} onStatus={(status) => update({ status })} />
-            <Convert key={`v-${sub.id}`} sub={sub} areas={areas} onDone={() => update({ status: "Converted" })} />
+            <Convert key={`v-${sub.id}`} sub={sub} areas={areas} />
           </div>
         </div>
       )}
@@ -141,7 +172,7 @@ function ConflictCheck({ sub, cases, onRun }: { sub: IntakeSubmission; cases: Ca
         <h2 className="font-semibold">Conflict check</h2>
         <button onClick={() => { setMatches(conflictCheck(sub, cases)); setCleared(false); onRun(); }} className="rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-primary-ink">{matches ? "Run again" : "Run conflict check"}</button>
       </div>
-      <p className="mt-1 text-xs text-slate-500">Checks “{sub.name}” and “{sub.otherParty}” against every client and party in your {cases.length} cases.</p>
+      <p className="mt-1 text-xs text-slate-500">Checks “{sub.name}”{sub.otherParty ? <> and “{sub.otherParty}”</> : null} against every client and party in your {cases.length} cases.</p>
       {matches && (
         <div className="mt-4">
           {matches.length === 0 ? <p className="rounded-lg bg-muted px-3 py-2 text-sm text-slate-700">✓ No matches found.</p> : (
@@ -171,58 +202,66 @@ function ConflictCheck({ sub, cases, onRun }: { sub: IntakeSubmission; cases: Ca
   );
 }
 
+const LETTER_STEPS = ["Draft", "Sent", "Signed"] as const;
+
+/** The firm sends the letter from its own email or e-signature tool and records each step here. */
 function Engagement({ sub, firm, lawyer, onStatus }: { sub: IntakeSubmission; firm: string; lawyer: string; onStatus: (s: IntakeSubmission["status"]) => void }) {
-  const [step, setStep] = useState(sub.status === "Engagement sent" ? 1 : sub.status === "Signed" ? 3 : 0);
+  const step = sub.status === "Engagement sent" ? 1 : sub.status === "Signed" || sub.status === "Converted" ? 2 : 0;
   const [show, setShow] = useState(false);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const letter = fillTemplate(TEMPLATES[0].body, {
     today: fmtDate(today()), "client.name": sub.name, "firm.name": firm, "lawyer.name": lawyer,
     "case.title": `${sub.name} — ${sub.area} matter`, "case.court": "the appropriate court",
   });
-  const send = () => {
-    setStep(1); onStatus("Engagement sent");
-    timers.current.push(setTimeout(() => setStep(2), 2500), setTimeout(() => { setStep(3); onStatus("Signed"); }, 5500));
-  };
+  const copy = async () => { try { await navigator.clipboard.writeText(letter); toast("Letter copied. Paste it into your email or e-signature tool."); } catch { toast("Couldn't copy. Open the letter and select the text."); } };
+  const closed = sub.status === "Declined";
   return (
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2"><h2 className="font-semibold">Engagement letter</h2><DemoBadge label="Demo e-signature" /></div>
-        <button onClick={() => setShow(!show)} className="text-xs text-brand-600">{show ? "Hide letter" : "Preview letter"}</button>
+        <h2 className="font-semibold">Engagement letter</h2>
+        <div className="flex gap-3 text-xs"><button onClick={() => setShow(!show)} className="text-brand-600">{show ? "Hide letter" : "Preview letter"}</button><button onClick={copy} className="text-brand-600">Copy letter</button></div>
       </div>
       {show && <pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-muted p-3 font-sans text-sm text-slate-700">{letter}</pre>}
-      <ol className="mt-4 grid grid-cols-4 gap-1" aria-label="E-signature status">
-        {SIGN_STEPS.map((s, i) => (
-          <li key={s} className="text-center text-xs">
-            <div className={`h-1.5 rounded-full ${i <= step ? "bg-accent-500" : "track-hatch"}`} />
+      <ol className="mt-4 grid grid-cols-3 gap-1" aria-label="Engagement letter status">
+        {LETTER_STEPS.map((s, i) => (
+          <li key={s} className="text-center text-xs" aria-current={i === step ? "step" : undefined}>
+            <div className={`h-1.5 rounded-full ${i <= step ? "bg-[#0c2426]" : "bg-muted"}`} />
             <span className={`mt-1 block ${i === step ? "font-semibold" : "text-slate-500"}`}>{s}</span>
           </li>
         ))}
       </ol>
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-        {step === 0 && <button onClick={send} className="rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-primary-ink">Send for e-signature to {sub.email}</button>}
-        {step === 1 && <span className="text-slate-600">Sent. Waiting for {sub.name} to open it…</span>}
-        {step === 2 && <span className="text-slate-600">Viewed by {sub.name}. Waiting for signature…</span>}
-        {step === 3 && <span className="text-slate-700">✓ Signed. A signed copy is filed when the matter becomes a case.</span>}
-      </div>
+      {!closed && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+          {step === 0 && <><span className="text-slate-600">Send the letter from your email or e-signature tool, then:</span><button onClick={() => onStatus("Engagement sent")} className={btn.smallPrimary}>Mark as sent</button></>}
+          {step === 1 && <><span className="text-slate-600">Waiting for {sub.name} to sign.</span><button onClick={() => onStatus("Signed")} className={btn.smallPrimary}>Mark as signed</button><button onClick={() => onStatus("New")} className="text-xs text-slate-500 hover:underline">Undo</button></>}
+          {step === 2 && <span className="text-slate-700">✓ Signed. File the signed copy in the case once it&apos;s created.</span>}
+        </div>
+      )}
     </Card>
   );
 }
 
-function Convert({ sub, areas, onDone }: { sub: IntakeSubmission; areas: string[]; onDone: () => void }) {
+function Convert({ sub, areas }: { sub: IntakeSubmission; areas: string[] }) {
   const [state, action, pending] = useActionState(createCase, undefined);
   const area = areas.includes(sub.area) ? sub.area : areas[0];
+  if (sub.caseId) return (
+    <Card>
+      <h2 className="font-semibold">Converted to a case</h2>
+      <p className="mt-1 text-sm text-slate-500">{sub.name} is now a client. <Link href={`/cases/${sub.caseId}`} className="font-medium text-brand-600 hover:underline">Open the case →</Link></p>
+    </Card>
+  );
   return (
     <Card>
       <h2 className="font-semibold">Convert to case</h2>
       <p className="mt-1 text-sm text-slate-500">Creates a real case with {sub.name} as the client. You&apos;ll be taken to the new case.</p>
-      <form action={(fd) => { onDone(); return action(fd); }} className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
-        <label className="sm:col-span-2">Case title<input name="title" required defaultValue={`${sub.name} v. ${sub.otherParty}`} className={input} /></label>
+      <form action={action} className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+        <label className="sm:col-span-2">Case title<input name="title" required defaultValue={sub.otherParty ? `${sub.name} v. ${sub.otherParty}` : `${sub.name} — ${sub.area}`} className={input} /></label>
         <label>Practice area<select name="practiceArea" defaultValue={area} className={input}>{areas.map((a) => <option key={a}>{a}</option>)}</select></label>
         <label>Client email<input name="clientEmail" type="email" defaultValue={sub.email} className={input} /></label>
         <input type="hidden" name="clientName" value={sub.name} />
+        <input type="hidden" name="leadId" value={sub.id} />
         <div className="flex items-end sm:col-span-2">
-          <button disabled={pending || sub.status === "Declined"} className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-ink disabled:opacity-40">{pending ? "Creating…" : "Create case"}</button>
+          {sub.status === "Declined" ? <p className="text-sm text-slate-500">Reopen this lead to turn it into a case.</p>
+            : <button disabled={pending} className={btn.primary}>{pending ? "Creating…" : "Create case"}</button>}
         </div>
       </form>
       {state && !state.ok && <p className="mt-2 text-sm text-rose-600" role="alert">{state.error}</p>}
@@ -268,7 +307,7 @@ function FormBuilder({ areas, firm }: { areas: string[]; firm: string }) {
         </form>
         <div className="mt-5 flex flex-wrap items-center gap-2 rounded-lg bg-muted p-3 text-sm">
           <span className="min-w-0 flex-1 truncate font-mono text-xs">lawgicpilot.com/intake/{slug}</span>
-          <button onClick={() => setCopied(true)} className="rounded-full border border-line bg-surface px-3 py-1 text-xs">{copied ? "Copied (demo)" : "Copy public link"}</button>
+          <button onClick={() => setCopied(true)} className="rounded-full border border-line bg-surface px-3 py-1 text-xs">{copied ? "Copied (preview)" : "Copy public link"}</button>
         </div>
       </Card>
       <Card>

@@ -36,7 +36,7 @@ const firstName = (n: string) => n.split(/\s+/)[0] ?? n;
  * The client's side of a case: a small portal with an overview and one screen each for updates, documents,
  * invoices and messages. Sections the lawyer switched off never reach the browser (see page.tsx).
  */
-export default function ClientView({ token, c, tab, paid, demoPayments }: { token: string; c: ClientCase; tab: string; paid: boolean; demoPayments: boolean }) {
+export default function ClientView({ token, c, tab, paid, demoPayments, payNote }: { token: string; c: ClientCase; tab: string; paid: boolean; demoPayments: boolean; payNote?: string }) {
   const tabs = ([
     { key: "overview", label: "Overview", icon: LayoutGrid, on: true },
     { key: "updates", label: "Updates", icon: MessageSquareText, on: !!c.updates },
@@ -81,7 +81,7 @@ export default function ClientView({ token, c, tab, paid, demoPayments }: { toke
         {active === "overview" && <Overview c={c} href={href} dueTotal={dueTotal} dueCount={due.length} demoPayments={demoPayments} />}
         {active === "updates" && c.updates && <Updates updates={c.updates} />}
         {active === "documents" && <Documents token={token} c={c} />}
-        {active === "invoices" && c.invoices && <Invoices token={token} invoices={c.invoices} demoPayments={demoPayments} />}
+        {active === "invoices" && c.invoices && <Invoices token={token} invoices={c.invoices} demoPayments={demoPayments} payNote={payNote} />}
         {active === "messages" && (
           <Card>
             <SectionTitle icon={MessagesSquare} title={`Messages with ${c.firm}`} subtitle={c.lawyer ? `${c.lawyer.name} gets a notification when you write.` : "Your lawyer gets a notification when you write."} />
@@ -248,7 +248,7 @@ function Documents({ token, c }: { token: string; c: ClientCase }) {
   );
 }
 
-function Invoices({ token, invoices, demoPayments }: { token: string; invoices: NonNullable<ClientCase["invoices"]>; demoPayments: boolean }) {
+function Invoices({ token, invoices, demoPayments, payNote }: { token: string; invoices: NonNullable<ClientCase["invoices"]>; demoPayments: boolean; payNote?: string }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [paying, setPaying] = useState<string>();
@@ -277,7 +277,7 @@ function Invoices({ token, invoices, demoPayments }: { token: string; invoices: 
         {open.length === 0 ? <div className="px-6"><p className="flex items-center gap-2 pb-2 text-sm text-slate-600"><CircleCheck size={16} aria-hidden className="text-[#2f9e63]" />You&apos;re all paid up. Thank you.</p></div>
           : <ul className="divide-y divide-line border-t border-line">{open.map(row)}</ul>}
         {error && <p role="alert" className="mx-6 mt-3 flex items-center gap-2 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700"><CircleAlert size={15} aria-hidden />{error}</p>}
-        <p className="px-6 pt-3 text-xs text-slate-500">{demoPayments ? "Online payment isn't set up yet. Please pay by bank transfer or cheque, or message your lawyer to ask how to pay." : "Card and bank payments are handled securely by Stripe. Your lawyer never sees your card details."}</p>
+        <p className="whitespace-pre-line px-6 pt-3 text-xs text-slate-500">{demoPayments ? (payNote ? `How to pay: ${payNote}` : "Online payment isn't set up yet. Please pay by bank transfer or cheque, or message your lawyer to ask how to pay.") : "Card and bank payments are handled securely by Stripe. Your lawyer never sees your card details."}</p>
       </Card>
       {paid.length > 0 && (
         <Card className="px-0">

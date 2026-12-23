@@ -12,7 +12,7 @@ export default function SampleData({ loaded, isOwner }: { loaded: boolean; isOwn
   const run = (fn: () => Promise<{ ok: boolean; message: string }>) => start(async () => { const r = await fn(); setMsg({ ok: r.ok, text: r.message }); setConfirm(false); });
   return (
     <Card>
-      <SectionTitle icon={Database} title={<span className="flex items-center gap-2">Sample data {loaded ? <Badge tone="blue">Loaded</Badge> : <Badge>Not loaded</Badge>}</span>}
+      <SectionTitle icon={Database} title={<span className="flex items-center gap-2">Sample data <span className="font-sans">{loaded ? <Badge tone="blue">Loaded</Badge> : <Badge>Not loaded</Badge>}</span></span>}
         subtitle="17 sample cases with clients, team, documents, meetings, hearings, tasks, invoices and client links, so every page shows a working practice." />
       {!isOwner ? <p className="text-sm text-slate-500">Only the firm owner can change this.</p>
         : loaded ? (

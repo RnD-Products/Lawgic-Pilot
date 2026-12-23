@@ -31,6 +31,7 @@ export type IntakeSubmission = {
   id: string; name: string; email: string; area: string; received: string; otherParty: string; summary: string;
   status: "New" | "Conflict check" | "Engagement sent" | "Signed" | "Converted" | "Declined";
   followUp?: string; // date to get back to this lead
+  phone?: string; source?: string; caseId?: string;
 };
 export const SAMPLE_SUBMISSIONS: IntakeSubmission[] = [
   { id: "s1", name: "Leah Brooks", email: "leah.brooks@example.com", area: "Personal injury", received: daysFromToday(-1), otherParty: "Westfield Logistics", summary: "Rear-ended by a delivery truck on the freeway; neck and back pain, two weeks of physical therapy.", status: "New" },

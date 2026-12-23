@@ -7,6 +7,9 @@ import { can, pagePermission, type Permission } from "@/lib/permissions";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon };
 
+/** Features that still run on sample data or need an outside service. Hidden unless the firm turns on Preview features in Settings. */
+export const PREVIEW_PAGES = ["/research", "/knowledge", "/analytics", "/dockets", "/receptionist"];
+
 /** The app's places (never one-off actions: those live in the top bar's New menu). Used by the sidebar, the phone menu and the top bar title. */
 export const NAV_SECTIONS: { title?: string; items: NavItem[] }[] = [
   { title: "Workspace", items: [
@@ -49,8 +52,8 @@ export const NEW_ACTIONS: { href: string; label: string; hint: string; icon: Luc
  * The places and actions this person can use. `role` null (still loading) shows everything except the platform console.
  * Settings points at "My account" for people who can't manage firm settings.
  */
-export function navFor(role: string | null | undefined, platformAdmin = false) {
-  const ok = (href: string) => { const p = pagePermission(href); return !role || !p || can(role, p); };
+export function navFor(role: string | null | undefined, platformAdmin = false, preview = false) {
+  const ok = (href: string) => { const p = pagePermission(href); return (preview || !PREVIEW_PAGES.includes(href)) && (!role || !p || can(role, p)); };
   const sections = NAV_SECTIONS.map((s) => ({
     ...s,
     items: s.items

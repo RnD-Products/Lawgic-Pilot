@@ -13,6 +13,7 @@ CREATE TABLE "IntakeLead" (
     "email" TEXT,
     "phone" TEXT,
     "practiceArea" TEXT,
+    "otherParty" TEXT,
     "matter" TEXT NOT NULL,
     "source" TEXT NOT NULL DEFAULT 'Manual',
     "status" TEXT NOT NULL DEFAULT 'New',

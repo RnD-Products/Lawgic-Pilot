@@ -96,6 +96,13 @@ export async function seedFirmSampleData(db: PrismaClient, firmId: string, owner
         },
       });
       if (i.status === "Paid") audit.push({ actor: "system", action: "pay", entity: "Invoice", entityId: inv.id, at: at(i.due - 3) });
+      // Trust-paid invoices were funded from the client's retainer: money in, then applied to the invoice.
+      if (i.account === "Trust" && i.status === "Paid") {
+        await db.trustEntry.createMany({ data: [
+          { firmId, clientId: client.id, caseId: row.id, amountCents: i.amount * 100, kind: "deposit", memo: "Retainer received", createdAt: at(i.due - 20) },
+          { firmId, clientId: client.id, caseId: row.id, amountCents: -i.amount * 100, kind: "applied", memo: `Applied to ${inv.number}`, invoiceId: inv.id, createdAt: at(i.due - 3) },
+        ] });
+      }
     }
     if (c.earlierFees) {
       const end = Math.min(c.closed ?? -20, -20);
@@ -133,6 +140,26 @@ export async function seedFirmSampleData(db: PrismaClient, firmId: string, owner
     audit.push({ actor: `share:${link.id}`, action: "view", entity: "Case", entityId: row.id, at: at(-2, 19) });
   }
   await db.auditLog.createMany({ data: audit.map((a) => ({ ...a, firmId })) });
+
+  // Retainers still held in trust for a few open matters.
+  const open = await db.case.findMany({ where: { firmId, status: "ACTIVE", client: { email: { endsWith: SAMPLE_CLIENT_DOMAIN } } }, take: 4, orderBy: { openedAt: "desc" } });
+  await db.trustEntry.createMany({ data: open.map((c, n) => ({ firmId, clientId: c.clientId, caseId: c.id, amountCents: [500000, 250000, 150000, 300000][n], kind: "deposit", memo: "Retainer received", createdAt: at(-20 + n * 3) })) });
+
+  // Prospective clients in the intake pipeline.
+  const LEADS = [
+    ["Leah Brooks", "Personal injury", "Westfield Logistics", "Rear-ended by a delivery truck on the freeway; neck and back pain, two weeks of physical therapy.", "New", -1, null, "Website form"],
+    ["Omar Haddad", "Employment", "Sunfield Packaging", "Let go a month after reporting a safety issue in writing.", "New", -2, null, "Website form"],
+    ["Grace Chen", "Family law", "Daniel Chen", "Wants to modify the custody schedule after a job change.", "Conflict check", -4, 0, "Referral"],
+    ["Tom Alvarado", "Business & corporate", "Brightline Foods", "Supplier contract dispute over late deliveries.", "Engagement sent", -7, -1, "Phone"],
+    ["Priscilla Owens", "Estate planning & probate", "", "Mother passed away without a will; house and two bank accounts. Siblings disagree on selling.", "New", -3, null, "Website form"],
+    ["Ivan Sokolov", "Immigration", "", "H-1B holder laid off; needs options to stay within the 60-day grace period.", "Engagement sent", -5, 2, "Referral"],
+    ["Tasha Greene", "Criminal defense", "People of the State of California", "Arrested for DUI after a minor collision; arraignment in three weeks.", "Signed", -9, null, "Phone"],
+    ["Ben Whitaker", "Real estate", "Lakeside Property Group", "Landlord kept the full security deposit with no itemized list.", "Declined", -12, null, "Website form"],
+  ] as const;
+  await db.intakeLead.createMany({ data: LEADS.map(([name, practiceArea, otherParty, matter, status, received, follow, source]) => ({
+    firmId, name, practiceArea, otherParty: otherParty || null, matter, status, source,
+    email: `${name.toLowerCase().replace(/[^a-z]+/g, ".")}${SAMPLE_CLIENT_DOMAIN}`, followUpAt: follow === null ? null : at(follow, 9), createdAt: at(received, 11),
+  })) });
   return CASES.length;
 }
 
@@ -145,7 +172,8 @@ export async function clearFirmSampleData(db: PrismaClient, firmId: string) {
   await db.$transaction([
     db.document.deleteMany({ where: byCase }), db.meeting.deleteMany({ where: byCase }), db.hearing.deleteMany({ where: byCase }),
     db.task.deleteMany({ where: byCase }), db.clientUpdate.deleteMany({ where: byCase }), db.clientMessage.deleteMany({ where: byCase }), db.calendarEvent.deleteMany({ where: byCase }),
-    db.shareLink.deleteMany({ where: byCase }), db.invoice.deleteMany({ where: { OR: [byCase, { clientId: { in: clientIds } }] } }),
+    db.shareLink.deleteMany({ where: byCase }), db.trustEntry.deleteMany({ where: { clientId: { in: clientIds } } }),
+    db.intakeLead.deleteMany({ where: { firmId, email: { endsWith: SAMPLE_CLIENT_DOMAIN } } }), db.invoice.deleteMany({ where: { OR: [byCase, { clientId: { in: clientIds } }] } }),
     db.auditLog.deleteMany({ where: { firmId, entityId: { in: caseIds } } }),
     db.case.deleteMany({ where: { id: { in: caseIds } } }), db.client.deleteMany({ where: { id: { in: clientIds } } }),
   ]);

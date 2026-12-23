@@ -22,7 +22,7 @@ async function Content() {
     <>
       <PageHeader title="Settings" subtitle={user.firm.name} />
       <SettingsNav active="/settings/security" role={user.role} />
-      <SecurityCenter log={log} />
+      <SecurityCenter log={log} preview={user.firm.previewFeatures} />
     </>
   );
 }

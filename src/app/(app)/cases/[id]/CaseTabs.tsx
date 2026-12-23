@@ -26,13 +26,14 @@ type Tab = (typeof TABS)[number];
 const ICONS = { Overview: LayoutGrid, "AI insights": Sparkles, Documents: FileText, Meetings: Mic, Hearings: Gavel, Tasks: ListChecks, Billing: Receipt, "Client portal": Share2 } as const;
 const Count = ({ n }: { n: number }) => n > 0 ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-muted px-1.5 text-[11px] font-semibold text-slate-600 group-data-[active]/tab:bg-brand-600 group-data-[active]/tab:text-white">{n}</span> : null;
 
-type Props = { c: CaseView; links: ShareLinkView[]; team: TeamMember[]; currentUserId: string; role: string };
+type Props = { c: CaseView; links: ShareLinkView[]; team: TeamMember[]; currentUserId: string; role: string; preview?: boolean };
 const TAB_PERM: Partial<Record<Tab, Permission>> = { Meetings: "recordings.view", Billing: "billing.view", "AI insights": "ai.use", "Client portal": "share.manage" };
 
 /** Case workspace: header plus one tab per area of the case. Each tab lives in ./tabs or its own file. */
-export default function CaseTabs({ c, links, team, currentUserId, role }: Props) {
+export default function CaseTabs({ c, links, team, currentUserId, role, preview = false }: Props) {
   const params = useSearchParams();
-  const tabs = TABS.filter((t) => !TAB_PERM[t] || can(role, TAB_PERM[t]!));
+  // AI insights runs on sample data, so it only shows for firms that turned on Preview features.
+  const tabs = TABS.filter((t) => (t !== "AI insights" || preview) && (!TAB_PERM[t] || can(role, TAB_PERM[t]!)));
   // The open tab lives in the address (?tab=billing), so refresh, Back and shared links land on the same tab.
   const fromUrl = (v: string | null): Tab => tabs.find((t) => slug(t) === v) ?? "Overview";
   const [tab, setTabState] = useState<Tab>(() => fromUrl(params.get("tab")));

@@ -1,11 +1,12 @@
 import { Suspense } from "react";
-import { requireUser, caseScope } from "@/lib/auth";
+import { requireUser, caseScope, requirePreview } from "@/lib/auth";
 import { activeCaseOptions } from "@/lib/queries";
 import { PageSkeleton } from "@/components/Skeleton";
 import KnowledgeClient from "./KnowledgeClient";
 
 async function Content() {
   const user = await requireUser();
+  requirePreview(user);
   return <KnowledgeClient cases={await activeCaseOptions(caseScope(user))} />;
 }
 

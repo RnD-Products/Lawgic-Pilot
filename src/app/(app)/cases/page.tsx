@@ -7,6 +7,7 @@ import { listCases } from "@/lib/queries";
 import { fmtDate, daysFromToday, PRACTICE_AREAS } from "@/lib/format";
 import { Card, PageHeader, Badge, SectionTitle, EmptyState, StatTile, stageTone, table, field } from "@/components/ui";
 import { Avatar } from "@/components/SidebarUser";
+import { db } from "@/lib/db";
 import NewCaseButton from "./NewCaseButton";
 import { can } from "@/lib/permissions";
 
@@ -19,6 +20,7 @@ async function CasesPage({ searchParams }: { searchParams: Promise<{ q?: string;
   const areas = user.firm.practiceAreas.length ? user.firm.practiceAreas : [...PRACTICE_AREAS];
   const needle = q.trim().toLowerCase();
   const canCreate = can(user.role, "cases.create");
+  const clients = canCreate ? await db.client.findMany({ where: { firmId: user.firm.id }, select: { id: true, name: true, email: true }, orderBy: { name: "asc" } }) : [];
   const counts = { all: all.length, active: all.filter((c) => c.status === "Active").length, closed: all.filter((c) => c.status === "Closed").length };
   const cases = all
     .filter((c) => view === "active" ? c.status === "Active" : view === "closed" ? c.status === "Closed" : true)
@@ -27,7 +29,7 @@ async function CasesPage({ searchParams }: { searchParams: Promise<{ q?: string;
 
   return (
     <>
-      <PageHeader title="Cases" subtitle={`${all.length} matter${all.length === 1 ? "" : "s"} across your practice areas`} action={canCreate ? <NewCaseButton areas={areas} /> : undefined} />
+      <PageHeader title="Cases" subtitle={`${all.length} matter${all.length === 1 ? "" : "s"} across your practice areas`} action={canCreate ? <NewCaseButton areas={areas} clients={clients} /> : undefined} />
       <div className="mb-6 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         <StatTile onCanvas label="Active matters" value={counts.active} hint={`of ${counts.all} total`} />
         <StatTile onCanvas label="Hearings · 30 days" value={all.filter((c) => c.status === "Active" && c.nextDate && c.nextDate <= daysFromToday(30)).length} hint="Across active matters" />
@@ -80,7 +82,7 @@ async function CasesPage({ searchParams }: { searchParams: Promise<{ q?: string;
           </table>
         </div>
         {cases.length === 0 && (all.length === 0
-          ? <EmptyState icon={Briefcase} title="No cases yet" hint={canCreate ? "Add your first matter to start tracking documents, hearings and billing." : "Cases you are assigned to will show here."} action={canCreate ? <NewCaseButton areas={areas} /> : undefined} />
+          ? <EmptyState icon={Briefcase} title="No cases yet" hint={canCreate ? "Add your first matter to start tracking documents, hearings and billing." : "Cases you are assigned to will show here."} action={canCreate ? <NewCaseButton areas={areas} clients={clients} /> : undefined} />
           : <EmptyState icon={SearchX} title="No cases match" hint={needle ? `Nothing matches “${q}”. Try a client name or case number.` : "No cases in this view."} />)}
       </Card>
     </>

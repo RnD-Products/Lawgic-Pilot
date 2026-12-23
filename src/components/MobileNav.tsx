@@ -15,9 +15,9 @@ const TABS = [
 ] as const;
 
 /** Phone navigation: four main places and a raised Record button, plus "More" for everything else. */
-export default function MobileNav({ role, platformAdmin = false }: { role: string | null; platformAdmin?: boolean }) {
+export default function MobileNav({ role, platformAdmin = false, preview = false }: { role: string | null; platformAdmin?: boolean; preview?: boolean }) {
   const path = usePathname() ?? "";
-  const { sections, actions } = navFor(role, platformAdmin);
+  const { sections, actions } = navFor(role, platformAdmin, preview);
   const tabs = TABS.filter((t) => t.href !== "/recorder" || !role || can(role, "recordings.manage"));
   const [open, setOpen] = useState(false);
   return (

@@ -46,7 +46,7 @@ export type CurrentUser = {
   platformAdmin: boolean;
   firm: {
     id: string; name: string; onboarded: boolean; practiceAreas: string[]; region: string | null; country: string; size: string | null;
-    plan: string; restrictCaseAccess: boolean;
+    plan: string; restrictCaseAccess: boolean; previewFeatures: boolean; hourlyRate: number;
   };
 };
 
@@ -86,7 +86,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     firm: {
       id: user.firm.id, name: user.firm.name, onboarded: user.firm.onboarded, practiceAreas: strings(user.firm.practiceAreas),
       region: user.firm.region, country: user.firm.country, size: user.firm.size,
-      plan: user.firm.plan, restrictCaseAccess: user.firm.restrictCaseAccess,
+      plan: user.firm.plan, restrictCaseAccess: user.firm.restrictCaseAccess, previewFeatures: user.firm.previewFeatures, hourlyRate: user.firm.hourlyRateCents / 100,
     },
   };
 });
@@ -113,6 +113,11 @@ export async function requireCan(perm: Permission) {
   const user = await requireUser();
   if (!can(user.role, perm)) throw new Error(NOT_ALLOWED);
   return user;
+}
+
+/** Pages that still run on sample data or need an outside service: only for firms that turned on Preview features. */
+export function requirePreview(user: CurrentUser) {
+  if (!user.firm.previewFeatures) redirect("/dashboard");
 }
 
 /** For server actions: returns an error result instead of redirecting. */

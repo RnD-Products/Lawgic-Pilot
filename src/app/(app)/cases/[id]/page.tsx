@@ -18,7 +18,7 @@ async function CaseDetails({ params }: { params: Promise<{ id: string }> }) {
     ...(can(user.role, "billing.view") ? {} : { billed: 0, paid: 0 }),
   };
   const [links, team] = await Promise.all([can(user.role, "share.manage") ? listShareLinks(user.firm.id, c.id) : Promise.resolve([]), listTeam(user.firm.id)]);
-  return <CaseTabs c={c} links={links} team={team.map(({ id, name, role, title }) => ({ id, name, role, title }))} currentUserId={user.id} role={user.role} />;
+  return <CaseTabs c={c} links={links} team={team.map(({ id, name, role, title }) => ({ id, name, role, title }))} currentUserId={user.id} role={user.role} preview={user.firm.previewFeatures} />;
 }
 
 function CaseSkeleton() {

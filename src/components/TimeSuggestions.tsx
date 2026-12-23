@@ -11,9 +11,9 @@ import { Badge, DemoBadge, SourceChips, StatusMessage, SectionTitle, EmptyState,
 type Row = TimeSuggestion & { state: "suggested" | "accepted" | "dismissed" | "invoiced" };
 
 /** Suggested time entries: accept, edit or dismiss each one, then bill the accepted ones (one invoice per case). */
-export default function TimeSuggestions({ suggestions, showCase = false }: { suggestions: TimeSuggestion[]; showCase?: boolean }) {
+export default function TimeSuggestions({ suggestions, showCase = false, defaultRate = DEFAULT_RATE }: { suggestions: TimeSuggestion[]; showCase?: boolean; defaultRate?: number }) {
   const [rows, setRows] = useState<Row[]>(suggestions.map((s) => ({ ...s, state: "suggested" })));
-  const [rate, setRate] = useState(DEFAULT_RATE);
+  const [rate, setRate] = useState(defaultRate);
   const [editing, setEditing] = useState<string>();
   const [msg, setMsg] = useState<Msg>();
   const [pending, start] = useTransition();

@@ -20,7 +20,7 @@ async function Content() {
         <Stat icon={Clock} label="Suggested hours" value={hours.toFixed(1)} />
         <Stat icon={Briefcase} label="Open cases" value={String(cases.length)} />
       </div>
-      <Card><TimeSuggestions suggestions={suggestions} showCase /></Card>
+      <Card><TimeSuggestions suggestions={suggestions} showCase defaultRate={user.firm.hourlyRate} /></Card>
     </>
   );
 }

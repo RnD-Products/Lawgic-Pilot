@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import { Scale } from "lucide-react";
 import { navFor, isActive } from "./nav";
 
-export function NavList({ path, role = null, platformAdmin = false }: { path: string | null; role?: string | null; platformAdmin?: boolean }) {
-  const { sections } = navFor(role, platformAdmin);
+export function NavList({ path, role = null, platformAdmin = false, preview = false }: { path: string | null; role?: string | null; platformAdmin?: boolean; preview?: boolean }) {
+  const { sections } = navFor(role, platformAdmin, preview);
   return (
     <nav aria-label="Main" className="no-scrollbar hidden min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4 md:flex">
       {sections.map((s, i) => (
@@ -31,7 +31,7 @@ export function NavList({ path, role = null, platformAdmin = false }: { path: st
 }
 
 // The pathname is URL data, so the highlighted nav streams in behind Suspense; the plain nav is in the static shell.
-export function ActiveNav({ role, platformAdmin }: { role: string | null; platformAdmin: boolean }) { return <NavList path={usePathname()} role={role} platformAdmin={platformAdmin} />; }
+export function ActiveNav({ role, platformAdmin, preview }: { role: string | null; platformAdmin: boolean; preview: boolean }) { return <NavList path={usePathname()} role={role} platformAdmin={platformAdmin} preview={preview} />; }
 
 export function Logo() {
   return (

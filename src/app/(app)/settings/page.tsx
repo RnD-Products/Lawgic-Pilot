@@ -5,23 +5,28 @@ import { requirePermission } from "@/lib/auth";
 import { Card, PageHeader, Badge } from "@/components/ui";
 import SettingsNav from "./SettingsNav";
 import SampleData from "./SampleData";
+import { FirmProfile, PreviewFeatures } from "./FirmProfile";
 import { db } from "@/lib/db";
 import { hasSampleData } from "@/lib/sample-seed";
 
 
 async function SettingsPage() {
   const user = await requirePermission("settings.manage");
-  const [sample, members] = await Promise.all([hasSampleData(db, user.firm.id), db.user.count({ where: { firmId: user.firm.id, active: true } })]);
+  const [sample, members, firm] = await Promise.all([
+    hasSampleData(db, user.firm.id), db.user.count({ where: { firmId: user.firm.id, active: true } }),
+    db.firm.findUniqueOrThrow({ where: { id: user.firm.id } }),
+  ]);
   return (
     <>
       <PageHeader title="Settings" subtitle={user.firm.name} />
       <SettingsNav active="/settings" role={user.role} />
       <div className="grid gap-6 lg:grid-cols-2">
+        <FirmProfile firm={{ name: firm.name, address: firm.address ?? "", phone: firm.phone ?? "", website: firm.website ?? "", hourlyRate: firm.hourlyRateCents / 100, invoiceDueDays: firm.invoiceDueDays, invoiceNote: firm.invoiceNote ?? "" }} />
         <Card>
           <h2 className="font-semibold">Practice areas</h2>
           <p className="mt-1 text-sm text-slate-500">These set your case types, stages, templates and statistics.</p>
           <div className="mt-3 flex flex-wrap gap-2">{user.firm.practiceAreas.map((a) => <Badge key={a} tone="violet">{a}</Badge>)}</div>
-          <Link href="/onboarding" className="mt-4 inline-block text-sm font-medium text-ink hover:underline">Edit firm & practice areas →</Link>
+          <Link href="/onboarding" className="mt-4 inline-block text-sm font-medium text-ink hover:underline">Change practice areas →</Link>
         </Card>
         <Card>
           <h2 className="font-semibold">Plan</h2>
@@ -38,10 +43,11 @@ async function SettingsPage() {
             <li>✓ Every record scoped to your firm</li>
             <li>✓ Audit log of share-link views, downloads and changes</li>
             <li>✓ Client data never used to train AI</li>
-            <li className="text-slate-500">○ Two-factor sign-in and encryption at rest: production hardening step</li>
+            <li>✓ Sign-in paused for 15 minutes after 5 wrong passwords</li>
           </ul>
-          <Link href="/settings/security" className="mt-4 inline-block text-sm font-medium text-ink hover:underline">Open security & compliance center →</Link>
+          <Link href="/settings/security" className="mt-4 inline-block text-sm font-medium text-ink hover:underline">Open the audit log →</Link>
         </Card>
+        <PreviewFeatures on={firm.previewFeatures} />
       </div>
     </>
   );

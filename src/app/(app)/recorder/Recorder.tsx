@@ -12,7 +12,7 @@ import OnlineBot from "./OnlineBot";
 type Phase = "setup" | "recording" | "processing" | "failed" | "review" | "approved";
 const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
 
-export default function Recorder({ cases, region, lawyer, firm, demo }: { cases: CaseOption[]; region: string | null; lawyer: string; firm: string; demo: { ai: boolean; stt: boolean } }) {
+export default function Recorder({ cases, region, lawyer, firm, demo, preview = false }: { cases: CaseOption[]; region: string | null; lawyer: string; firm: string; demo: { ai: boolean; stt: boolean }; preview?: boolean }) {
   const params = useSearchParams();
   const initial = cases.find((c) => c.id === params.get("case"))?.id ?? cases[0]?.id ?? "";
   const [caseId, setCaseId] = useState(initial);
@@ -129,8 +129,8 @@ export default function Recorder({ cases, region, lawyer, firm, demo }: { cases:
               <input value={title} onChange={(e) => setTitle(e.target.value)} className={`${fieldBlock} font-normal`} />
             </label>
             <p className={`mt-5 ${labelText}`}>Meeting type</p>
-            <div className="mt-2 grid gap-2 text-sm sm:grid-cols-3">
-              {([["in-person", "In person", "Record on this device", Users], ["online", "Online call", "Send a notetaker", Video], ["upload", "Upload file", "Audio or video", Upload]] as const).map(([k, l, d, Icon]) => (
+            <div className={`mt-2 grid gap-2 text-sm ${preview ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+              {([["in-person", "In person", "Record on this device", Users], ["online", "Online call", "Send a notetaker", Video], ["upload", "Upload file", "Audio or video", Upload]] as const).filter(([k]) => k !== "online" || preview).map(([k, l, d, Icon]) => (
                 <button key={k} onClick={() => setMode(k)} aria-pressed={mode === k} className={`flex flex-col items-start gap-2 rounded-xl border p-3 text-left transition ${mode === k ? "border-brand-500 bg-brand-50/60 ring-2 ring-brand-100" : "border-line bg-muted hover:border-slate-300"}`}>
                   <span className="flex w-full items-center justify-between">
                     <span className={`grid h-8 w-8 place-items-center rounded-lg ${mode === k ? "bg-brand-600 text-white" : "bg-surface text-slate-500 ring-1 ring-line"}`}><Icon size={16} aria-hidden /></span>

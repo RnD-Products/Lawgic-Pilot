@@ -326,9 +326,10 @@ model IntakeLead {
   email        String?
   phone        String?
   practiceArea String?
+  otherParty   String? // used for the conflict check
   matter       String // short description of the problem
   source       String    @default("Manual") // Website form | Referral | Phone | Manual
-  status       String    @default("New") // New | Conflict check | Consult booked | Engagement sent | Won | Declined
+  status       String    @default("New") // New | Conflict check | Engagement sent | Signed | Converted | Declined
   followUpAt   DateTime?
   notes        String?
   caseId       String? // set when converted into a case

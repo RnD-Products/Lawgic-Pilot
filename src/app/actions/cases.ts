@@ -14,7 +14,7 @@ import type { ActionResult } from "@/lib/types";
 // Every action re-checks the session and scopes writes to the signed-in user's firm.
 
 async function ownCase(user: CurrentUser, caseId: string) {
-  const c = await db.case.findFirst({ where: { id: caseId, ...caseScope(user) }, select: { id: true, clientId: true, title: true, practiceArea: true } });
+  const c = await db.case.findFirst({ where: { id: caseId, ...caseScope(user) }, select: { id: true, clientId: true, title: true, practiceArea: true, status: true } });
   if (!c) throw new Error("Case not found");
   return c;
 }
@@ -28,8 +28,10 @@ const NewCase = z.object({
   practiceArea: z.string().trim().min(1, "Choose a practice area").max(60),
   court: z.string().trim().max(200).optional(),
   judge: z.string().trim().max(100).optional(),
-  clientName: z.string().trim().min(1, "Enter the client's name").max(150),
-  clientEmail: z.union([z.literal(""), z.string().trim().email("Enter a valid client email")]).optional(),
+  clientId: z.string().max(40).optional(), // an existing client
+  clientName: z.string().trim().max(150).optional(),
+  clientEmail: z.union([z.literal(""), z.string().trim().toLowerCase().email("Enter a valid client email")]).optional(),
+  leadId: z.string().max(40).optional(), // the intake lead this case comes from
 });
 
 export async function createCase(_: ActionResult | undefined, form: FormData): Promise<ActionResult> {
@@ -38,13 +40,19 @@ export async function createCase(_: ActionResult | undefined, form: FormData): P
   const parsed = NewCase.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const v = parsed.data;
+  // Reuse the client when one was picked, or when a client with the same email already exists, so nobody is listed twice.
+  let client = v.clientId ? await db.client.findFirst({ where: { id: v.clientId, firmId: user.firm.id } }) : null;
+  if (v.clientId && !client) return { ok: false, error: "That client wasn't found" };
+  if (!client && v.clientEmail) client = await db.client.findFirst({ where: { firmId: user.firm.id, email: v.clientEmail } });
+  if (!client && !v.clientName) return { ok: false, error: "Enter the client's name" };
   const c = await db.case.create({
     data: {
       firm: { connect: { id: user.firm.id } }, lead: { connect: { id: user.id } }, title: v.title, number: v.number || null, practiceArea: v.practiceArea,
       court: v.court || null, judge: v.judge || null, stage: stagesFor(v.practiceArea)[0],
-      client: { create: { firmId: user.firm.id, name: v.clientName, email: v.clientEmail || null } },
+      client: client ? { connect: { id: client.id } } : { create: { firmId: user.firm.id, name: v.clientName!, email: v.clientEmail || null } },
     },
   });
+  if (v.leadId) await db.intakeLead.updateMany({ where: { id: v.leadId, firmId: user.firm.id }, data: { status: "Converted", caseId: c.id } });
   await audit(user.firm.id, user.id, "create", "Case", c.id);
   refreshAll();
   redirect(`/cases/${c.id}`);
@@ -55,7 +63,9 @@ export async function updateStage(caseId: string, stage: string): Promise<Action
     const user = await requireCan("cases.edit");
     const c = await ownCase(user, caseId);
     if (!(stagesFor(c.practiceArea) as readonly string[]).includes(stage)) return { ok: false, error: "That stage doesn't apply to this case" };
-    await db.case.update({ where: { id: caseId }, data: { stage, status: stage === "Closed" ? "CLOSED" : "ACTIVE", closedAt: stage === "Closed" ? new Date() : null } });
+    // A case on hold stays on hold when its stage changes; only Resume makes it active again.
+    const status = stage === "Closed" ? "CLOSED" : c.status === "ON_HOLD" ? "ON_HOLD" : "ACTIVE";
+    await db.case.update({ where: { id: caseId }, data: { stage, status, closedAt: stage === "Closed" ? new Date() : null } });
     await audit(user.firm.id, user.id, "update", "Case", caseId);
     refreshAll();
     return { ok: true };
@@ -189,7 +199,8 @@ export async function sendInvoice(invoiceId: string): Promise<ActionResult> {
     const inv = await db.invoice.findFirst({ where: { id: invoiceId, firmId: user.firm.id, case: caseScope(user) }, include: { client: true } });
     if (!inv) return { ok: false, error: "Invoice not found" };
     if (inv.status !== "DRAFT") return { ok: false, error: "Only draft invoices can be sent" };
-    await db.invoice.update({ where: { id: invoiceId }, data: { status: "SENT", dueAt: inv.dueAt ?? new Date(Date.now() + 14 * 864e5) } });
+    const firm = await db.firm.findUnique({ where: { id: user.firm.id }, select: { invoiceDueDays: true } });
+    await db.invoice.update({ where: { id: invoiceId }, data: { status: "SENT", dueAt: inv.dueAt ?? new Date(Date.now() + (firm?.invoiceDueDays ?? 30) * 864e5) } });
     await audit(user.firm.id, user.id, "send", "Invoice", invoiceId);
     refreshAll();
     return { ok: true, message: `${inv.number} sent${inv.client.email ? ` to ${inv.client.email}` : ""}` };
