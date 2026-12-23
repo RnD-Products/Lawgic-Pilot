@@ -47,7 +47,7 @@ export function AiPanel({ title, subtitle, badge, suggestions, messages, thinkin
       </div>
       <form className="m-3 flex items-center gap-2 rounded-full border border-line bg-muted p-1.5 pl-4 focus-within:border-brand-500 focus-within:bg-surface" onSubmit={(e) => { e.preventDefault(); send(q); }}>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} aria-label="Question" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400" />
-        <button disabled={!q.trim() || thinking} aria-label="Ask" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-600 text-white transition hover:bg-brand-700 disabled:bg-slate-300"><ArrowUp size={16} aria-hidden /></button>
+        <button disabled={!q.trim() || thinking} aria-label="Ask" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary text-primary-ink transition hover:bg-primary-hover disabled:bg-slate-300"><ArrowUp size={16} aria-hidden /></button>
       </form>
     </section>
   );

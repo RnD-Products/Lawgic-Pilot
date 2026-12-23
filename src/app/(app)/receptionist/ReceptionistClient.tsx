@@ -79,7 +79,7 @@ export default function ReceptionistClient({ firm, areas, cases }: { firm: strin
                   <span className="text-slate-500">Conflict check:</span><Badge tone={cf.tone}>{cf.label}</Badge>
                   {l.otherParty && <span className="text-xs text-slate-500">vs. {l.otherParty}</span>}
                   <span className="ml-auto flex gap-2">
-                    {l.booked ? <Badge tone="blue">Booked {l.booked}</Badge> : <button onClick={() => setLog(log.map((x) => (x.id === l.id ? { ...x, booked: "Dec 23, 11:00 AM", status: "Qualified" } : x)))} className="rounded-full bg-brand-600 px-3 py-1 text-xs font-medium text-white">Book consultation</button>}
+                    {l.booked ? <Badge tone="blue">Booked {l.booked}</Badge> : <button onClick={() => setLog(log.map((x) => (x.id === l.id ? { ...x, booked: "Dec 23, 11:00 AM", status: "Qualified" } : x)))} className="rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-ink">Book consultation</button>}
                     <Link href="/intake" className="rounded-full border border-line px-3 py-1 text-xs">Open in intake</Link>
                   </span>
                 </div>
@@ -148,7 +148,7 @@ function ReceptionSettings({ firm, areas }: { firm: string; areas: string[] }) {
         <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Call script</h2><button onClick={() => { setScript(DEFAULT_SCRIPT); mark(); }} className="text-xs text-brand-600">Reset to default</button></div>
         <textarea value={script} onChange={(e) => { setScript(e.target.value); mark(); }} rows={12} aria-label="Call script" className="mt-3 w-full rounded-lg border border-line bg-muted focus:border-brand-500 focus:bg-surface p-3 font-mono text-xs" />
         <p className="mt-1 text-xs text-slate-500">Greeting preview: “{script.match(/Greeting: "([^"]*)"/)?.[1]?.replace("{{firm.name}}", firm) ?? "—"}”</p>
-        <div className="mt-3 flex items-center gap-3"><button onClick={() => setSaved(true)} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white">Save settings</button>{saved && <span className="text-sm text-slate-700" role="status">Saved for this session (demo)</span>}</div>
+        <div className="mt-3 flex items-center gap-3"><button onClick={() => setSaved(true)} className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-ink">Save settings</button>{saved && <span className="text-sm text-slate-700" role="status">Saved for this session (demo)</span>}</div>
       </Card>
     </div>
   );

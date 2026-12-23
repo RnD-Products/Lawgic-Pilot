@@ -58,7 +58,7 @@ export default function OnlineBot({ caseTitle, title, firm }: { caseTitle: strin
           {!announce && <p className="mt-2 text-xs text-slate-700">Without the announcement you must get everyone&apos;s consent yourself before recording.</p>}
         </div>
       </div>
-      <button disabled={!platform || (when === "later" && !at)} onClick={add} className="mt-4 rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-40">
+      <button disabled={!platform || (when === "later" && !at)} onClick={add} className="mt-4 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-ink disabled:opacity-40">
         {when === "now" ? "Send notetaker now" : "Schedule notetaker"}
       </button>
 

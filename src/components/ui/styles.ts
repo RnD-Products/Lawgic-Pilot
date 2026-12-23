@@ -13,9 +13,9 @@ export const labelText = "text-[13px] font-medium text-slate-700";
 const base = "inline-flex items-center justify-center gap-2 rounded-full font-medium transition disabled:cursor-not-allowed disabled:opacity-40";
 export const btn = {
   /** Forest-green pill, off-white text, thin darker outline and a soft top highlight. */
-  primary: `${base} h-11 bg-brand-600 px-6 text-sm text-white hover:bg-brand-700`,
+  primary: `${base} h-11 bg-primary px-6 text-sm text-primary-ink hover:bg-primary-hover`,
   secondary: `${base} h-11 bg-muted px-6 text-sm text-ink hover:bg-slate-200`,
-  smallPrimary: `${base} h-8 bg-brand-600 px-3.5 text-xs text-white hover:bg-brand-700`,
+  smallPrimary: `${base} h-8 bg-primary px-3.5 text-xs text-primary-ink hover:bg-primary-hover`,
   small: `${base} h-8 border border-line bg-surface px-3 text-xs text-ink hover:bg-slate-50`,
   danger: `${base} h-8 border border-rose-200 px-3 text-xs text-rose-700 hover:bg-rose-50`,
   ghost: `${base} h-9 px-3 text-sm text-slate-600 hover:bg-muted hover:text-ink`,

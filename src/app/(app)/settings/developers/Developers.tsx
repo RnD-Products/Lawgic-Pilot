@@ -38,7 +38,7 @@ export default function Developers() {
         }}>
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Key name, e.g. Reporting script" aria-label="Key name" className={`w-full ${field}`} />
           <div className="flex flex-wrap gap-1" role="group" aria-label="Key permissions">{SCOPES.map((s) => <ChipToggle key={s} on={scopes.includes(s)} onToggle={() => setScopes(toggleIn(scopes, s))} className="rounded-md px-2 py-0.5 font-mono text-xs">{s}</ChipToggle>)}</div>
-          <button disabled={!name.trim() || !scopes.length} className="rounded-full bg-brand-600 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40">Create key</button>
+          <button disabled={!name.trim() || !scopes.length} className="rounded-full bg-primary px-3 py-1.5 text-sm font-medium text-primary-ink disabled:opacity-40">Create key</button>
         </form>
       </Card>
       <Card className="min-w-0">
@@ -58,7 +58,7 @@ export default function Developers() {
         }}>
           <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://your-server.example/webhook" aria-label="Webhook URL" className={`w-full ${field}`} />
           <div className="flex flex-wrap gap-1" role="group" aria-label="Events to send">{WEBHOOK_EVENTS.map((ev) => <ChipToggle key={ev} on={events.includes(ev)} onToggle={() => setEvents(toggleIn(events, ev))} className="rounded-md px-2 py-0.5 font-mono text-xs">{ev}</ChipToggle>)}</div>
-          <button disabled={!urlOk || !events.length} className="rounded-full bg-brand-600 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40">Add webhook</button>
+          <button disabled={!urlOk || !events.length} className="rounded-full bg-primary px-3 py-1.5 text-sm font-medium text-primary-ink disabled:opacity-40">Add webhook</button>
           {url && !urlOk && <p className="text-xs text-rose-600" role="alert">Use an https:// address, e.g. https://example.com/webhook.</p>}
         </form>
       </Card>

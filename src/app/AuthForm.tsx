@@ -44,7 +44,7 @@ export default function AuthForm({ mode, demo = false }: { mode: "login" | "sign
             placeholder={isLogin ? "Your password" : "10 or more characters"} className={field} />
         </label>
         {state?.error && <p className="text-[#c2372f]" role="alert">{state.error}</p>}
-        <button disabled={pending} className="mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-brand-600 hover:bg-brand-700 font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition disabled:opacity-50">
+        <button disabled={pending} className="mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover font-medium text-primary-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition disabled:opacity-50">
           {pending ? "Please wait…" : isLogin ? "Sign in" : "Create account"}{!pending && <ArrowRight size={16} aria-hidden />}
         </button>
       </form>

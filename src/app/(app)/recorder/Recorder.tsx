@@ -117,8 +117,8 @@ export default function Recorder({ cases, region, lawyer, firm, demo }: { cases:
             <label className={`mt-3 flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition ${consent ? "border-emerald-300 bg-muted" : "border-line bg-muted"}`}><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-4 w-4 accent-emerald-600" /> Everyone present agreed to be recorded. Log consent with time and names.</label>
             {mode === "online" ? <p className="mt-5 rounded-lg bg-muted p-3 text-sm text-slate-600">For online calls, use the notetaker below. You can also record on this device with the call on speaker by switching to In person.</p>
               : mode === "upload"
-              ? <button disabled={!consent || !file} onClick={() => submit(file, 0)} className="mt-5 w-full rounded-full bg-brand-600 px-4 py-3 font-medium text-white disabled:opacity-40">Upload and summarize</button>
-              : <button disabled={!consent} onClick={start} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-brand-600 px-4 py-3 font-medium text-white transition hover:bg-brand-700 disabled:opacity-40"><Mic size={17} aria-hidden />Start recording</button>}
+              ? <button disabled={!consent || !file} onClick={() => submit(file, 0)} className="mt-5 w-full rounded-full bg-primary px-4 py-3 font-medium text-primary-ink disabled:opacity-40">Upload and summarize</button>
+              : <button disabled={!consent} onClick={start} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 font-medium text-primary-ink transition hover:bg-primary-hover disabled:opacity-40"><Mic size={17} aria-hidden />Start recording</button>}
             {error && <p className="mt-3 text-sm text-rose-600" role="alert">{error}</p>}
             <p className="mt-3 text-xs text-slate-500">{region ? `${region}: ` : ""}Some US states require every participant&apos;s consent. Recording stays locked until consent is confirmed.</p>
           </Card>
@@ -131,7 +131,7 @@ export default function Recorder({ cases, region, lawyer, firm, demo }: { cases:
           <div className="relative mx-auto mt-6 grid h-24 w-24 place-items-center"><span className="absolute inset-0 animate-ping rounded-full bg-slate-200/40" /><span className="relative grid h-20 w-20 place-items-center rounded-full bg-rose-500 text-white shadow-pop"><Mic size={30} aria-hidden /></span></div>
           <p className="mt-4 font-mono text-3xl" aria-live="polite">{mmss}</p>
           <p className="text-sm text-slate-500">Recording for {caseTitle}</p>
-          <button onClick={stop} className="mb-4 mt-6 inline-flex items-center gap-2 rounded-full bg-brand-600 px-6 py-3 font-medium text-white hover:bg-slate-800"><Square size={15} aria-hidden fill="currentColor" />Stop and summarize</button>
+          <button onClick={stop} className="mb-4 mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-medium text-primary-ink hover:bg-slate-800"><Square size={15} aria-hidden fill="currentColor" />Stop and summarize</button>
         </Card>
       )}
 
@@ -157,7 +157,7 @@ export default function Recorder({ cases, region, lawyer, firm, demo }: { cases:
             <AiNote>Check every line against the recording before approving. Nothing is shared with the client until you approve the update separately.</AiNote>
             {error && <p className="mt-3 text-sm text-rose-600" role="alert">{error}</p>}
             <div className="mt-5 flex gap-2">
-              <button onClick={approve} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white">Approve & file to case</button>
+              <button onClick={approve} className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-ink">Approve & file to case</button>
               <button onClick={reset} className="rounded-full border border-line px-4 py-2 text-sm">Discard review, record another</button>
             </div>
           </Card>
@@ -175,7 +175,7 @@ export default function Recorder({ cases, region, lawyer, firm, demo }: { cases:
           <h2 className="font-semibold">✓ Approved and filed to {caseTitle}</h2>
           <p className="mt-2 text-sm text-slate-600">{tasksMade} task{tasksMade === 1 ? "" : "s"} created. The client update is waiting for your approval on the case overview.</p>
           <div className="mt-4 flex gap-2">
-            <Link href={`/cases/${caseId}`} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white">Open case</Link>
+            <Link href={`/cases/${caseId}`} className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-ink">Open case</Link>
             <button onClick={reset} className="rounded-full border border-line px-4 py-2 text-sm">Record another</button>
           </div>
         </Card>

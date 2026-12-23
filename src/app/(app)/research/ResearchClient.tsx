@@ -40,7 +40,7 @@ export default function ResearchClient({ cases, pastMatters, areas }: { cases: C
             <label className="text-sm font-medium">Search
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. truck driver fatigue negligence" className={field} />
             </label>
-            <button className="mt-2 w-full rounded-full bg-brand-600 px-3 py-2 text-sm font-medium text-white">Search</button>
+            <button className="mt-2 w-full rounded-full bg-primary px-3 py-2 text-sm font-medium text-primary-ink">Search</button>
           </form>
           <div className="mt-5 grid gap-3 text-sm">
             <label>Jurisdiction<select value={f.jurisdiction} onChange={(e) => setF({ ...f, jurisdiction: e.target.value })} className={field}><option value="">All</option>{JURISDICTIONS.map((j) => <option key={j}>{j}</option>)}</select></label>
@@ -91,7 +91,7 @@ export default function ResearchClient({ cases, pastMatters, areas }: { cases: C
             </div>
             <textarea value={draft} onChange={(e) => { setDraft(e.target.value); setChecks(undefined); }} rows={5} aria-label="Draft text"
               placeholder="Paste a brief or letter. Each citation is checked against the reporter." className="mt-3 w-full rounded-lg border border-line bg-muted p-3 text-sm focus:border-brand-500 focus:bg-surface" />
-            <button disabled={!draft.trim()} onClick={() => setChecks(checkCitations(draft))} className="mt-2 rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-40">Check citations</button>
+            <button disabled={!draft.trim()} onClick={() => setChecks(checkCitations(draft))} className="mt-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-ink disabled:opacity-40">Check citations</button>
             {checks && (
               <div className="mt-4">
                 <p className="text-sm">{checks.length} citation{checks.length === 1 ? "" : "s"} found · {checks.filter((c) => c.status === "verified").length} verified · {checks.filter((c) => c.status === "review").length} need review · {checks.filter((c) => c.status === "not_found").length} not found</p>

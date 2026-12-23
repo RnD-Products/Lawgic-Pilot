@@ -55,7 +55,7 @@ export default function HearingForm({ cases, ai }: { cases: CaseOption[]; ai: bo
             const r = await previewHearing(text, date);
             if (!r.ok) return setError(r.error);
             setError(undefined); setSaved(false); setResult(r.result); setAsks(r.result.courtAsks.join("\n"));
-          })} className="mt-3 rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-40">{pending && !result ? "Reading…" : <><Sparkles size={14} aria-hidden className="mr-1.5 inline" />Summarize hearing</>}</button>
+          })} className="mt-3 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-ink disabled:opacity-40">{pending && !result ? "Reading…" : <><Sparkles size={14} aria-hidden className="mr-1.5 inline" />Summarize hearing</>}</button>
           {error && <p className="mt-2 text-sm text-rose-600" role="alert">{error}</p>}
         </Card>
 
@@ -79,7 +79,7 @@ export default function HearingForm({ cases, ai }: { cases: CaseOption[]; ai: bo
                 }, fd);
                 if (!r.ok) return setError(r.error);
                 setSaved(true);
-              })} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-60">{saved ? `✓ Saved to ${c?.title}` : "Approve & save"}</button>
+              })} className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-ink disabled:opacity-60">{saved ? `✓ Saved to ${c?.title}` : "Approve & save"}</button>
               {saved && <Link href={`/cases/${caseId}`} className="ml-3 text-brand-600">Open case →</Link>}
             </div>
           )}

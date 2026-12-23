@@ -89,7 +89,7 @@ export default function TemplatesClient({ cases, firm, lawyer, areas }: { cases:
           </div>
           {missing.length > 0 && <p className="mt-2 text-xs text-slate-700">Missing from this case: {missing.join(", ")}. They show as [field] in the document.</p>}
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <button disabled={!c || pending} onClick={generate} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-40">{pending ? "Saving…" : "Generate document into case"}</button>
+            <button disabled={!c || pending} onClick={generate} className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-ink disabled:opacity-40">{pending ? "Saving…" : "Generate document into case"}</button>
             {msg && <span className={`text-sm ${msg.ok ? "text-slate-700" : "text-rose-600"}`} role="status">{msg.text}{msg.ok && c && <> · <Link href={`/cases/${c.id}`} className="text-brand-600">Open case</Link></>}</span>}
           </div>
           <p className="mt-2 text-xs text-slate-500">Edits to templates are kept until you leave this page (demo). Generated documents are saved to the case for real.</p>

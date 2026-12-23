@@ -66,6 +66,9 @@
   --color-rose-700: #9e2c25;
 
   --color-ink: #111214;
+  --color-primary: #40ce82; /* primary buttons: bright green with dark teal text */
+  --color-primary-hover: #36bb74;
+  --color-primary-ink: #0c2426;
   --color-canvas: #eeeeef; /* page and sidebar: flat light grey */
   --color-surface: #ffffff; /* cards */
   --color-panel: #ffffff;

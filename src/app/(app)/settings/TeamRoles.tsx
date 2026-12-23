@@ -25,7 +25,7 @@ export default function TeamRoles({ team, currentUserId }: { team: { id: string;
       }}>
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="colleague@yourfirm.com" aria-label="Email to invite" className="min-w-48 flex-1 rounded-lg border border-line bg-muted focus:border-brand-500 focus:bg-surface px-3 py-2 text-sm" />
         <select value={role} onChange={(e) => setRole(e.target.value)} aria-label="Role" className="rounded-lg border border-line bg-muted focus:border-brand-500 focus:bg-surface px-2 py-2 text-sm">{ROLES.filter((r) => r !== "Owner").map((r) => <option key={r}>{r}</option>)}</select>
-        <button disabled={!valid} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-40">Send invite</button>
+        <button disabled={!valid} className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-ink disabled:opacity-40">Send invite</button>
       </form>
       <ul className="mt-4 divide-y divide-line">
         {members.map((m) => (

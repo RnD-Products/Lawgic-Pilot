@@ -21,7 +21,7 @@ const greeting = () => {
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 };
 const card = "rounded-3xl bg-white p-6";
-const pillBlack = "inline-flex h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full bg-brand-600 px-4 text-sm font-medium text-white transition hover:bg-brand-700";
+const pillBlack = "inline-flex h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-medium text-primary-ink transition hover:bg-primary-hover";
 const pillGrey = "inline-flex h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full bg-[#f1f1f3] px-4 text-sm font-medium text-[#111214] transition hover:bg-[#e6e6e9]";
 const pillOutline = "inline-flex h-9 whitespace-nowrap items-center gap-1.5 rounded-full border border-[#e7e7ea] bg-white px-4 text-sm font-medium text-[#111214] transition hover:bg-[#f6f6f7]";
 const meta = "text-[#5f6268]";

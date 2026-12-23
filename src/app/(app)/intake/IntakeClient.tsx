@@ -74,7 +74,7 @@ function ConflictCheck({ sub, cases, onRun }: { sub: IntakeSubmission; cases: Ca
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">Conflict check</h2>
-        <button onClick={() => { setMatches(conflictCheck(sub, cases)); setCleared(false); onRun(); }} className="rounded-full bg-brand-600 px-3 py-1.5 text-xs font-medium text-white">{matches ? "Run again" : "Run conflict check"}</button>
+        <button onClick={() => { setMatches(conflictCheck(sub, cases)); setCleared(false); onRun(); }} className="rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-primary-ink">{matches ? "Run again" : "Run conflict check"}</button>
       </div>
       <p className="mt-1 text-xs text-slate-500">Checks “{sub.name}” and “{sub.otherParty}” against every client and party in your {cases.length} cases.</p>
       {matches && (
@@ -135,7 +135,7 @@ function Engagement({ sub, firm, lawyer, onStatus }: { sub: IntakeSubmission; fi
         ))}
       </ol>
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-        {step === 0 && <button onClick={send} className="rounded-full bg-brand-600 px-3 py-1.5 text-xs font-medium text-white">Send for e-signature to {sub.email}</button>}
+        {step === 0 && <button onClick={send} className="rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-primary-ink">Send for e-signature to {sub.email}</button>}
         {step === 1 && <span className="text-slate-600">Sent. Waiting for {sub.name} to open it…</span>}
         {step === 2 && <span className="text-slate-600">Viewed by {sub.name}. Waiting for signature…</span>}
         {step === 3 && <span className="text-slate-700">✓ Signed. A signed copy is filed when the matter becomes a case.</span>}
@@ -157,7 +157,7 @@ function Convert({ sub, areas, onDone }: { sub: IntakeSubmission; areas: string[
         <label>Client email<input name="clientEmail" type="email" defaultValue={sub.email} className={input} /></label>
         <input type="hidden" name="clientName" value={sub.name} />
         <div className="flex items-end sm:col-span-2">
-          <button disabled={pending || sub.status === "Declined"} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-40">{pending ? "Creating…" : "Create case"}</button>
+          <button disabled={pending || sub.status === "Declined"} className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-ink disabled:opacity-40">{pending ? "Creating…" : "Create case"}</button>
         </div>
       </form>
       {state && !state.ok && <p className="mt-2 text-sm text-rose-600" role="alert">{state.error}</p>}
@@ -199,7 +199,7 @@ function FormBuilder({ areas, firm }: { areas: string[]; firm: string }) {
           <select value={type} onChange={(e) => setType(e.target.value as IntakeField["type"])} aria-label="Answer type" className="rounded-lg border border-line bg-muted focus:border-brand-500 focus:bg-surface px-2 py-2 text-sm">
             {["text", "email", "phone", "date", "textarea"].map((t) => <option key={t}>{t}</option>)}
           </select>
-          <button className="rounded-full bg-brand-600 px-3 py-2 text-sm font-medium text-white">Add</button>
+          <button className="rounded-full bg-primary px-3 py-2 text-sm font-medium text-primary-ink">Add</button>
         </form>
         <div className="mt-5 flex flex-wrap items-center gap-2 rounded-lg bg-muted p-3 text-sm">
           <span className="min-w-0 flex-1 truncate font-mono text-xs">lawgicpilot.com/intake/{slug}</span>
@@ -219,7 +219,7 @@ function FormBuilder({ areas, firm }: { areas: string[]; firm: string }) {
                   : <input disabled type={f.type === "phone" ? "tel" : f.type} className={input} />}
               </label>
             ))}
-            <button disabled className="rounded-full bg-brand-600 px-4 py-2 font-medium text-white opacity-60">Submit</button>
+            <button disabled className="rounded-full bg-primary px-4 py-2 font-medium text-primary-ink opacity-60">Submit</button>
             <p className="text-xs text-slate-500">Submitting does not create a lawyer–client relationship. Please don&apos;t include confidential details until we confirm there is no conflict.</p>
           </div>
         </div>

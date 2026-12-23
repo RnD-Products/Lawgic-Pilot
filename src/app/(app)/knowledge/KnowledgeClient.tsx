@@ -70,7 +70,7 @@ function KbCard({ i, cases, open, onToggle }: { i: KbItem; cases: CaseOption[]; 
         <button onClick={onToggle} className="text-brand-600">{open ? "Show less" : "Preview"}</button>
         <span className="ml-auto flex flex-wrap items-center gap-2">
           <select value={caseId} onChange={(e) => { setCaseId(e.target.value); setMsg(undefined); }} aria-label="Case" className="max-w-52 rounded-lg border border-line bg-muted focus:border-brand-500 focus:bg-surface px-2 py-1 text-xs">{cases.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select>
-          <button disabled={!caseId || pending} onClick={use} className="rounded-full bg-brand-600 px-3 py-1 text-xs font-medium text-white disabled:opacity-40">{pending ? "Copying…" : "Use in case"}</button>
+          <button disabled={!caseId || pending} onClick={use} className="rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-ink disabled:opacity-40">{pending ? "Copying…" : "Use in case"}</button>
         </span>
       </div>
       <StatusMessage msg={msg} className="mt-2 text-xs">{msg?.ok && <> · <Link href={`/cases/${caseId}`} className="underline">Open case</Link></>}</StatusMessage>

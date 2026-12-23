@@ -14,7 +14,7 @@ export default function PinForm({ token }: { token: string }) {
         <form action={action} className="mt-6 space-y-3">
           <input name="pin" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required aria-label="PIN" placeholder="••••••"
             className="w-full rounded-xl border border-line bg-muted px-3 py-3 text-center font-mono text-2xl tracking-[0.5em] focus:border-brand-500 focus:bg-surface" />
-          <button disabled={pending} className="w-full rounded-full bg-brand-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50">{pending ? "Checking…" : "Open my case"}</button>
+          <button disabled={pending} className="w-full rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-primary-ink hover:bg-primary-hover disabled:opacity-50">{pending ? "Checking…" : "Open my case"}</button>
         </form>
         {state?.error && <p className="mt-3 text-sm text-rose-600" role="alert">{state.error}</p>}
       </div>

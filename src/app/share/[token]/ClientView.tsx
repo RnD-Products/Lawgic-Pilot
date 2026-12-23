@@ -98,7 +98,7 @@ export default function ClientView({ token, c, paid, demoPayments }: { token: st
                         const r = await payInvoice(token, i.id);
                         if (!r.ok) return setError(r.error);
                         if (r.url) window.location.assign(r.url); else router.refresh();
-                      })} className="rounded-full bg-brand-600 px-4 py-1.5 font-medium text-white hover:bg-brand-700 disabled:opacity-50">Pay now</button>
+                      })} className="rounded-full bg-primary px-4 py-1.5 font-medium text-primary-ink hover:bg-primary-hover disabled:opacity-50">Pay now</button>
                     )}
                   </span>
                 </li>
