@@ -30,7 +30,7 @@ export function FirmProfile({ firm }: { firm: FirmProfileData }) {
         </div>
         <label className="sm:col-span-2">Payment instructions on invoices<textarea name="invoiceNote" rows={3} maxLength={1000} defaultValue={firm.invoiceNote} placeholder="e.g. Pay by bank transfer to … or by cheque to …" className={`${fieldBlock} h-auto py-2.5`} /></label>
         {state && !state.ok && <p className="text-sm text-rose-600 sm:col-span-2" role="alert">{state.error}</p>}
-        <div className="sm:col-span-2"><button disabled={pending} className={btn.primary}>{pending ? "Saving…" : "Save details"}</button></div>
+        <div className="flex justify-end sm:col-span-2"><button disabled={pending} className={btn.primary}>{pending ? "Saving…" : "Save details"}</button></div>
       </form>
     </Card>
   );

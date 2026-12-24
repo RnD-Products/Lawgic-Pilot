@@ -5,6 +5,17 @@ import { SOC2_CONTROLS, RESIDENCY_REGIONS, RETENTION } from "@/lib/demo/settings
 import { Card, Badge, DemoBadge, SectionTitle, field, table } from "@/components/ui";
 
 type Row = { id: string; at: string; action: string; entity: string; actor: string };
+
+const VERB: Record<string, string> = { view: "Opened", approve: "Approved", create: "Created", update: "Changed", share: "Shared", delete: "Deleted", archive: "Archived", restore: "Restored", download: "Downloaded", upload: "Uploaded", login: "Signed in to", revoke: "Turned off", send: "Sent", pay: "Paid", invite: "Invited someone to" };
+const THING: Record<string, string> = { ShareLink: "a client link", Case: "a case", Meeting: "a meeting", Hearing: "a hearing", Firm: "firm settings", Document: "a document", Invoice: "an invoice", Task: "a task", User: "a team member", Client: "a client", TrustEntry: "the trust ledger", IntakeLead: "an intake lead" };
+const said = (r: { action: string; entity: string; actor: string }) =>
+  r.action === "view" && r.actor.startsWith("Client") ? "Opened their case page" : `${VERB[r.action] ?? r.action.charAt(0).toUpperCase() + r.action.slice(1)} ${THING[r.entity] ?? r.entity.toLowerCase()}`;
+/** Folds back-to-back identical events into one row with a count. */
+function group(rows: Row[]) {
+  const out: (Row & { n: number })[] = [];
+  for (const r of rows) { const last = out[out.length - 1]; if (last && last.actor === r.actor && last.action === r.action && last.entity === r.entity) last.n++; else out.push({ ...r, n: 1 }); }
+  return out;
+}
 const ST = { done: { l: "Done", t: "green", i: CircleCheck, c: "text-slate-700" }, in_progress: { l: "In progress", t: "amber", i: CircleDashed, c: "text-slate-500" }, todo: { l: "To do", t: "slate", i: Circle, c: "text-slate-300" } } as const;
 
 export default function SecurityCenter({ log, preview }: { log: Row[]; preview: boolean }) {
@@ -63,16 +74,16 @@ export default function SecurityCenter({ log, preview }: { log: Row[]; preview: 
         <div className="px-6">
           <SectionTitle icon={ScrollText} title={<span className="inline-flex items-center gap-2">Audit log<Badge tone="green">Live data</Badge></span>} subtitle="Every view, change and share in your firm" action={<div className="flex flex-wrap gap-2">
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by person or record" aria-label="Filter audit log" className={field} />
-            <select value={action} onChange={(e) => setAction(e.target.value)} aria-label="Action" className={field}><option value="all">All actions</option>{actions.map((a) => <option key={a}>{a}</option>)}</select>
+            <select value={action} onChange={(e) => setAction(e.target.value)} aria-label="Action" className={field}><option value="all">All actions</option>{actions.map((a) => <option key={a} value={a}>{VERB[a] ?? a}</option>)}</select>
           </div>} />
         </div>
         <div className={table.wrap}>
           <table className={`${table.table} min-w-[480px]`}>
-            <thead className={table.head}><tr><th className={table.th}>When</th><th className={table.th}>Who</th><th className={table.th}>Action</th><th className={table.th}>Record</th></tr></thead>
+            <thead className={table.head}><tr><th className={table.th}>When</th><th className={table.th}>Who</th><th className={table.th}>What happened</th></tr></thead>
             <tbody className={table.body}>
-              {rows.length === 0 && <tr><td colSpan={4} className={`${table.td} text-slate-500`}>No entries.</td></tr>}
-              {rows.slice(0, 50).map((r) => (
-                <tr key={r.id} className={table.row}><td className={`${table.td} text-slate-500`}>{new Date(r.at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</td><td className={table.td}>{r.actor}</td><td className={table.td}><Badge>{r.action}</Badge></td><td className={table.td}>{r.entity}</td></tr>
+              {rows.length === 0 && <tr><td colSpan={3} className={`${table.td} text-slate-500`}>No entries.</td></tr>}
+              {group(rows.slice(0, 80)).slice(0, 50).map((r) => (
+                <tr key={r.id} className={table.row}><td className={`${table.td} text-slate-500`}>{new Date(r.at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</td><td className={table.td}>{r.actor}</td><td className={table.td}>{said(r)}{r.n > 1 && <span className="ml-2 text-xs text-slate-500">× {r.n}</span>}</td></tr>
               ))}
             </tbody>
           </table>

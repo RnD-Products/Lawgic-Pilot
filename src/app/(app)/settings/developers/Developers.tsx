@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { DEMO_API_KEYS, DEMO_WEBHOOKS, WEBHOOK_EVENTS, INTEGRATIONS } from "@/lib/demo/settings";
-import { Card, Badge, DemoBadge, ChipToggle, ConfirmButton, field, btn } from "@/components/ui";
+import { Card, Badge, DemoBadge, ChipToggle, ConfirmButton, SectionTitle, field, btn } from "@/components/ui";
+import { KeyRound, Webhook, Blocks } from "lucide-react";
 
 const SCOPES = ["cases:read", "cases:write", "documents:read", "documents:write", "invoices:read", "hearings:read"];
 const toggleIn = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -20,8 +21,8 @@ export default function Developers() {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <Card className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold">API keys</h2><DemoBadge label="Demo keys: they do not work" /></div>
-        <ul className="mt-3 divide-y divide-line">
+        <SectionTitle icon={KeyRound} title="API keys" subtitle="For scripts that read or write your data" action={<DemoBadge label="Demo keys" />} />
+        <ul className="divide-y divide-line border-t border-line">
           {keys.map((k) => (
             <li key={k.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
               <span className="min-w-0 flex-1"><span className="font-medium">{k.name}</span><span className="block font-mono text-xs text-slate-500">{k.prefix}••••••••</span><span className="block text-xs text-slate-500">Created {k.created} · last used {k.lastUsed} · {k.scopes.join(", ")}</span></span>
@@ -29,7 +30,7 @@ export default function Developers() {
             </li>
           ))}
         </ul>
-        {shown && <p className="mt-2 rounded-lg bg-muted p-2 text-xs text-slate-700">New key (demo, shown once): <span className="break-all font-mono">{shown}</span></p>}
+        {shown && <p className="mt-2 border-l-2 border-[#40ce82] pl-3 text-xs text-slate-700">New key (demo, shown once): <span className="break-all font-mono">{shown}</span></p>}
         <form className="mt-4 space-y-2 text-sm" onSubmit={(e) => {
           e.preventDefault(); if (!name.trim()) return;
           const suffix = crypto.randomUUID().replace(/-/g, "");
@@ -42,8 +43,8 @@ export default function Developers() {
         </form>
       </Card>
       <Card className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold">Webhooks</h2><DemoBadge label="Demo: nothing is sent" /></div>
-        <ul className="mt-3 divide-y divide-line">
+        <SectionTitle icon={Webhook} title="Webhooks" subtitle="Tell your other systems when things change" action={<DemoBadge label="Nothing is sent" />} />
+        <ul className="divide-y divide-line border-t border-line">
           {hooks.map((h) => (
             <li key={h.id} className="py-2 text-sm">
               <div className="flex flex-wrap items-center gap-2"><span className="min-w-0 flex-1 break-all font-mono text-xs">{h.url}</span><Badge tone={h.status === "Active" ? "green" : "red"}>{h.status}</Badge>
@@ -63,18 +64,18 @@ export default function Developers() {
         </form>
       </Card>
       <Card className="lg:col-span-2">
-        <div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold">Integrations</h2><DemoBadge /></div>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <SectionTitle icon={Blocks} title="Integrations" subtitle="Apps you can connect" action={<DemoBadge />} />
+        <ul className="grid gap-x-8 border-t border-line sm:grid-cols-2 [&>li]:border-b [&>li]:border-line">
           {INTEGRATIONS.map((i) => {
             const on = connected.includes(i.name);
             return (
-              <li key={i.name} className="flex flex-col rounded-xl border border-transparent bg-muted p-4 text-sm">
-                <div className="flex items-start justify-between gap-2"><span className="font-medium">{i.name}</span><span className="text-xs text-slate-500">{i.cat}</span></div>
-                <p className="mt-1 flex-1 text-slate-600">{i.desc}</p>
-                <div className="mt-3">
+              <li key={i.name} className="flex items-center gap-4 py-3.5 text-sm">
+                <div className="min-w-0 flex-1"><span className="font-medium">{i.name}</span> <span className="text-xs text-slate-500">· {i.cat}</span>
+                <p className="mt-0.5 text-xs text-slate-500">{i.desc}</p></div>
+                <div className="shrink-0">
                   {i.status === "Coming soon" ? <Badge>Coming soon</Badge> : on
                     ? <span className="flex items-center gap-2"><Badge tone="green">Connected (demo)</Badge><button onClick={() => setConnected(connected.filter((x) => x !== i.name))} className="text-xs text-slate-500 hover:underline">Disconnect</button></span>
-                    : <button onClick={() => setConnected([...connected, i.name])} className="rounded-full border border-line px-3 py-1 text-xs hover:bg-muted">Connect</button>}
+                    : <button onClick={() => setConnected([...connected, i.name])} className={btn.smallSecondary}>Connect</button>}
                 </div>
               </li>
             );

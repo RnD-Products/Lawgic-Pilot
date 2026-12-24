@@ -50,7 +50,7 @@ export default function Notifications({ notes }: { notes: Note[] }) {
                   <li key={n.id}>
                     <Link href={n.href} onClick={() => { setSeen(new Set(seen).add(n.id)); setOpen(false); }}
                       className="flex gap-3 rounded-xl px-3 py-2.5 text-sm transition hover:bg-muted">
-                      <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${n.urgent ? "bg-[#0c2426] text-[#40ce82]" : "bg-muted text-slate-600"}`}><Icon size={16} aria-hidden /></span>
+                      <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${n.urgent ? "bg-[#40ce82]/15 text-[#0c2426]" : "bg-muted text-slate-600"}`}><Icon size={16} aria-hidden /></span>
                       <span className="min-w-0 flex-1"><span className={`block ${isNew ? "font-semibold" : "text-slate-700"}`}>{n.title}</span><span className="block truncate text-xs text-slate-500">{n.detail}</span></span>
                       {isNew && <span aria-label="New" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#40ce82]" />}
                     </Link>

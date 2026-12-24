@@ -22,7 +22,7 @@ async function SettingsPage() {
       <PageHeader title="Settings" subtitle={user.firm.name} />
       <SettingsNav active="/settings" role={user.role} />
       <div className="grid gap-6 lg:grid-cols-2">
-        <FirmProfile firm={{ name: firm.name, address: firm.address ?? "", phone: firm.phone ?? "", website: firm.website ?? "", hourlyRate: firm.hourlyRateCents / 100, invoiceDueDays: firm.invoiceDueDays, invoiceNote: firm.invoiceNote ?? "" }} />
+        <div className="lg:row-span-3 [&>*]:h-full"><FirmProfile firm={{ name: firm.name, address: firm.address ?? "", phone: firm.phone ?? "", website: firm.website ?? "", hourlyRate: firm.hourlyRateCents / 100, invoiceDueDays: firm.invoiceDueDays, invoiceNote: firm.invoiceNote ?? "" }} /></div>
         <Card>
           <SectionTitle icon={Layers} title="Practice areas" subtitle="These set your case types, stages, templates and statistics." />
           <div className="flex flex-wrap gap-2">{user.firm.practiceAreas.map((a) => <Badge key={a} tone="violet">{a}</Badge>)}</div>
@@ -34,6 +34,7 @@ async function SettingsPage() {
           <p className="mt-2 text-sm text-slate-600">Billing for the subscription itself isn&apos;t connected yet. Plans and seat counts are managed by Lawgic Pilot.</p>
           <Link href="/settings/team" className="mt-4 inline-block text-sm font-medium text-ink hover:underline">Manage team →</Link>
         </Card>
+        <PreviewFeatures on={firm.previewFeatures} />
         <SampleData loaded={sample} isOwner={user.role === "OWNER" || user.role === "ADMIN"} />
         <Card>
           <SectionTitle icon={ShieldCheck} title="Security" subtitle="How your firm's data is protected" />
@@ -46,7 +47,6 @@ async function SettingsPage() {
           </ul>
           <Link href="/settings/security" className="mt-4 inline-block text-sm font-medium text-ink hover:underline">Open the audit log →</Link>
         </Card>
-        <PreviewFeatures on={firm.previewFeatures} />
       </div>
     </>
   );

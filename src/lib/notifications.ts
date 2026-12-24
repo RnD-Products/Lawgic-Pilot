@@ -24,7 +24,7 @@ export async function notificationsFor(user: CurrentUser): Promise<Note[]> {
   ]);
   const money = (c: number) => (c / 100).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
   return [
-    ...msgs.map((m) => ({ id: `c-${m.id}`, kind: "message" as const, title: m.kind === "upload" ? `${m.case.client.name} sent ${m.text}` : `${m.case.client.name}: “${m.text.slice(0, 60)}${m.text.length > 60 ? "…" : ""}”`, detail: m.case.title, href: `/cases/${m.case.id}?tab=client-portal`, date: isoDay(m.createdAt), urgent: true })),
+    ...groupMessages(msgs),
     ...events.map((e) => ({ id: `h-${e.id}`, kind: "hearing" as const, title: `${isoDay(e.startAt) === t0 ? "Today" : isoDay(e.startAt) === daysFromToday(1) ? "Tomorrow" : fmtDate(isoDay(e.startAt))}: ${e.title}`, detail: e.case.title, href: `/cases/${e.case.id}?tab=hearings`, date: isoDay(e.startAt), urgent: true })),
     ...invoices.map((i) => ({ id: `i-${i.id}`, kind: "invoice" as const, title: `${i.number} is overdue`, detail: `${i.client.name} · ${money(i.amountCents)}`, href: "/billing?view=Overdue", date: i.dueAt ? isoDay(i.dueAt) : t0, urgent: true })),
     ...tasks.map((t) => ({ id: `t-${t.id}`, kind: "task" as const, title: `Overdue: ${t.text}`, detail: t.case.title, href: `/cases/${t.case.id}?tab=tasks`, date: t.dueAt ? isoDay(t.dueAt) : t0 })),
@@ -32,4 +32,18 @@ export async function notificationsFor(user: CurrentUser): Promise<Note[]> {
     ...updates.map((u) => ({ id: `u-${u.id}`, kind: "update" as const, title: "Client update waiting for approval", detail: u.case.title, href: `/cases/${u.case.id}`, date: isoDay(u.createdAt) })),
     ...paid.map((i) => ({ id: `p-${i.id}`, kind: "paid" as const, title: `${i.client.name} paid ${i.number}`, detail: money(i.amountCents), href: "/billing?view=Paid", date: i.paidAt ? isoDay(i.paidAt) : t0 })),
   ];
+}
+
+type Msg = { id: string; kind: string; text: string; createdAt: Date; case: { id: string; title: string; client: { name: string } } };
+/** One notification per message, but identical replies from several clients fold into one line. */
+function groupMessages(msgs: Msg[]): Note[] {
+  const byText = new Map<string, Msg[]>();
+  for (const m of msgs) { const k = m.kind === "upload" ? `u${m.id}` : m.text.trim().toLowerCase(); byText.set(k, [...(byText.get(k) ?? []), m]); }
+  return [...byText.values()].map((g) => {
+    const m = g[0];
+    const quote = `“${m.text.slice(0, 60)}${m.text.length > 60 ? "…" : ""}”`;
+    if (g.length === 1) return { id: `c-${m.id}`, kind: "message" as const, title: m.kind === "upload" ? `${m.case.client.name} sent ${m.text}` : `${m.case.client.name}: ${quote}`, detail: m.case.title, href: `/cases/${m.case.id}?tab=client-portal`, date: isoDay(m.createdAt), urgent: m.kind === "upload" };
+    const names = g.map((x) => x.case.client.name.split(" ")[0]);
+    return { id: `c-${m.id}-x${g.length}`, kind: "message" as const, title: `${g.length} clients replied ${quote}`, detail: `${names.slice(0, 3).join(", ")}${names.length > 3 ? ` and ${names.length - 3} more` : ""}`, href: "/clients", date: isoDay(g.reduce((a, b) => (a.createdAt > b.createdAt ? a : b)).createdAt) };
+  });
 }

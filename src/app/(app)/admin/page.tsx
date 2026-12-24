@@ -8,7 +8,7 @@ import PlatformConsole, { type FirmRow, type RecentUser } from "./PlatformConsol
 
 async function Content() {
   const user = await requireUser();
-  if (!user.platformAdmin) redirect("/no-access");
+  if (!user.platformAdmin) redirect("/no-access?from=admin");
   const firms = await db.firm.findMany({
     include: { users: { select: { active: true, passwordHash: true, lastActiveAt: true, role: true, name: true, email: true } }, _count: { select: { cases: true } } },
     orderBy: { createdAt: "desc" },
