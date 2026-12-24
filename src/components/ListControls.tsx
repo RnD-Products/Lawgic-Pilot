@@ -5,7 +5,7 @@ import { field } from "@/components/ui";
 /** Segmented filter as links (works without JavaScript; the URL keeps the filter for refresh and sharing). */
 export function FilterTabs({ label, items, current, hrefFor }: { label: string; items: { key: string; label: string; count?: number }[]; current: string; hrefFor: (key: string) => string }) {
   return (
-    <nav aria-label={label} className="flex h-10 max-w-full items-center overflow-x-auto rounded-full bg-muted p-1 text-[13px] [&>a]:shrink-0">
+    <nav aria-label={label} className="no-scrollbar scroll-fade flex h-10 max-w-full items-center overflow-x-auto rounded-full bg-muted p-1 text-[13px] [&>a]:shrink-0">
       {items.map((v) => (
         <Link key={v.key} href={hrefFor(v.key)} aria-current={current === v.key ? "page" : undefined} scroll={false}
           className={`flex h-8 items-center gap-1.5 rounded-full px-3.5 transition ${current === v.key ? "bg-brand-600 font-medium text-white" : "text-slate-500 hover:text-ink"}`}>

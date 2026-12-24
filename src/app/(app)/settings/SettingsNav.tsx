@@ -15,7 +15,7 @@ const ITEMS = [
 export default function SettingsNav({ active, role }: { active: string; role?: string }) {
   const items = ITEMS.filter((i) => !i.admin || can(role, "settings.manage"));
   return (
-    <nav aria-label="Settings sections" className="no-scrollbar mb-6 flex max-w-full gap-0.5 overflow-x-auto border-b border-line pb-3">
+    <nav aria-label="Settings sections" className="no-scrollbar scroll-fade mb-6 flex max-w-full gap-0.5 overflow-x-auto border-b border-line pb-3">
       {items.map(({ href, label, icon: Icon }) => (
         <Link key={href} href={href} aria-current={active === href ? "page" : undefined}
           className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-sm transition ${active === href ? "bg-brand-600 font-medium text-white" : "text-slate-500 hover:bg-muted hover:text-ink"}`}>

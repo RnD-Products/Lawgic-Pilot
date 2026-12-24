@@ -35,7 +35,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, label, className
   return (
     <>
       <div className={`${className} flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3 xl:flex-nowrap`}>
-      <div className="no-scrollbar -mx-1 flex min-w-0 max-w-full items-center gap-0.5 overflow-x-auto px-1 md:flex-wrap md:overflow-visible" role="tablist" aria-label={label}>
+      <div className="no-scrollbar scroll-fade -mx-1 flex min-w-0 max-w-full items-center gap-0.5 overflow-x-auto px-1 md:flex-wrap md:overflow-visible" role="tablist" aria-label={label}>
         {tabs.map((t, i) => (
           <button key={t} ref={(el) => { refs.current[i] = el; }} type="button" role="tab" id={`${id}-tab-${i}`} aria-selected={i === active}
             aria-controls={`${id}-panel`} tabIndex={i === active ? 0 : -1} onClick={() => onChange(t)} onKeyDown={(e) => onKey(e, i)}

@@ -70,7 +70,7 @@ export function Badge({ children, tone = "slate", dot }: { children: React.React
   // Statuses (blue/green/red/amber) get a dot; plain labels (slate/violet: categories, file kinds) don't, unless asked.
   const showDot = dot ?? (["blue", "green", "red", "amber"].includes(tone) || tone.startsWith("stage-"));
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-medium text-slate-700">
+    <span className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-medium text-slate-700">
           {showDot && <span aria-hidden className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOT[tone] ?? DOT.slate}`} />}{children}
     </span>
   );
@@ -115,8 +115,9 @@ export function SummaryHeader({ icon: Icon, title, status, description, meta, ti
 }) {
   return (
     <Card className="mb-6 flex flex-col gap-6 p-5 2xl:flex-row 2xl:items-center">
-      <div className="flex min-w-0 flex-1 items-start gap-4">
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-muted text-slate-700"><Icon size={24} strokeWidth={1.6} aria-hidden /></span>
+      <div className="flex min-w-0 flex-1 flex-wrap items-start gap-4">
+        <div className="flex min-w-0 flex-1 basis-[280px] items-start gap-4">
+        <span className="grid h-11 w-11 shrink-0 sm:h-14 sm:w-14 place-items-center rounded-xl bg-muted text-slate-700"><Icon size={24} strokeWidth={1.6} aria-hidden /></span>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
             <h2 className="text-xl font-semibold leading-tight tracking-tight">{title}</h2>
@@ -127,7 +128,8 @@ export function SummaryHeader({ icon: Icon, title, status, description, meta, ti
             <p className="mt-2 flex flex-wrap gap-x-1.5 gap-y-1 text-xs text-slate-500">{meta.map((m, i) => <span key={i}>{i > 0 && <span aria-hidden className="mr-1.5">·</span>}{m}</span>)}</p>
           )}
         </div>
-        {action && <div className="ml-auto flex max-w-full flex-wrap items-center gap-2">{action}</div>}
+        </div>
+        {action && <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">{action}</div>}
       </div>
       {tiles && <div className="grid shrink-0 grid-cols-2 gap-2.5 md:grid-cols-4 2xl:w-[640px]">{tiles}</div>}
     </Card>

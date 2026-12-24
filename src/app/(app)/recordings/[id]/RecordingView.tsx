@@ -64,7 +64,7 @@ export default function RecordingView({ r }: { r: RecordingData }) {
               <p className="mt-1 text-sm text-slate-500">{fmtDate(r.date)} · {r.duration} · {r.mode === "online" ? "Online call" : r.mode === "upload" ? "Uploaded file" : "In person"}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Badge tone={r.state === "APPROVED" ? "green" : "amber"} dot>{r.state === "APPROVED" ? "Summary approved" : "Summary needs your review"}</Badge>
-                {r.consentAt && <Badge tone="green"><ShieldCheck size={12} aria-hidden className="mr-1 inline" />Consent logged {new Date(r.consentAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</Badge>}
+                {r.consentAt && <Badge tone="green"><ShieldCheck size={12} aria-hidden className="mr-1 inline" /><span className="whitespace-normal">Consent logged</span><span className="hidden whitespace-normal sm:inline">{" "}{new Date(r.consentAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</span></Badge>}
                 <SourceBadge source={r.summarySource} label="Summary" /><SourceBadge source={r.transcriptSource} label="Transcript" />
               </div>
             </div>

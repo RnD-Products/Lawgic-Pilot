@@ -208,3 +208,22 @@ select:not([multiple]):not([size]) {
   background-size: 14px 14px;
   padding-right: 2.25rem;
 }
+
+/* Phones: tables turn into stacked rows so nothing is cut off at the right edge. */
+@media (max-width: 767px) {
+  table.table-stack { min-width: 0 !important; }
+  table.table-stack thead { display: none; }
+  table.table-stack, table.table-stack tbody, table.table-stack tr, table.table-stack td { display: block; width: 100%; }
+  table.table-stack tr { position: relative; padding: 14px 20px 14px; }
+  table.table-stack td { padding: 0 !important; white-space: normal !important; text-align: left !important; }
+  table.table-stack td + td { margin-top: 4px; color: var(--color-slate-600, #475569); }
+  table.table-stack td:first-child { padding-right: 56px !important; }
+  table.table-stack td:last-child:not(:first-child):is(:has(button), :has(> svg), :has(> a > svg)) { position: absolute; top: 12px; right: 12px; width: auto; margin: 0; }
+  table.table-stack td:empty { display: none; }
+  table.table-stack td [class*="max-w-"] { max-width: 100% !important; }
+}
+
+/* Phones: rows of chips or tabs that scroll sideways fade at the right edge, so it's clear there is more. */
+@media (max-width: 767px) {
+  .scroll-fade { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); padding-right: 28px; }
+}

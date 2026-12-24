@@ -28,7 +28,7 @@ export const btn = {
 /** Table building blocks: quiet header, roomy 56px rows, hairline dividers, no zebra. */
 export const table = {
   wrap: "relative overflow-x-auto",
-  table: "w-full text-[13px]",
+  table: "table-stack w-full text-[13px]",
   head: "border-y border-line text-left text-xs text-slate-500",
   // 24px at the card edges (lines up with the card title), 16px between columns.
   th: "px-4 py-3 font-medium first:pl-6 last:pr-6",

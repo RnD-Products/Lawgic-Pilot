@@ -28,7 +28,7 @@ export default function Overview({ c }: { c: CaseView }) {
         <ol className="grid gap-2 sm:flex sm:gap-0" aria-label="Case stages">
           {stages.map((s, i) => (
             <li key={s} aria-current={i === stageIdx ? "step" : undefined} className="flex flex-1 items-center gap-2 sm:flex-col sm:items-start sm:gap-2">
-              <div className="flex w-full items-center">
+              <div className="flex items-center sm:w-full">
                 <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${i < stageIdx ? "bg-brand-600 text-white" : i === stageIdx ? "bg-accent-500 text-white ring-4 ring-accent-100" : "bg-muted text-slate-500 ring-1 ring-line"}`}>
                   {i < stageIdx ? <Check size={13} aria-hidden /> : i + 1}
                 </span>
