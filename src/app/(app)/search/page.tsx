@@ -8,6 +8,7 @@ import { db, strings } from "@/lib/db";
 import { fmtDate, isoDay, money } from "@/lib/format";
 import { Card, PageHeader, EmptyState, field } from "@/components/ui";
 import { PageSkeleton } from "@/components/Skeleton";
+import { invoiceStatus } from "@/lib/queries";
 
 type Hit = { href: string; title: string; detail: string; snippet?: string };
 
