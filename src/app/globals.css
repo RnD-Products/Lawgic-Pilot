@@ -145,8 +145,9 @@ td, .tabular-nums { font-variant-numeric: tabular-nums; }
   outline: 2px solid var(--color-accent-500);
   outline-offset: 2px;
 }
-/* Text fields: the ring sits on the field's own border, so a selected field shows one line, not two. */
+/* Text fields: one thin dark line on the field's own border, as in Figma, not a border plus a ring. */
 :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select, textarea):focus-visible {
+  outline-width: 1px;
   outline-offset: -1px;
 }
 @media (prefers-reduced-motion: reduce) {
