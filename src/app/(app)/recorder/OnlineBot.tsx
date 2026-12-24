@@ -54,7 +54,7 @@ export default function OnlineBot({ caseTitle, title, firm }: { caseTitle: strin
         <div>
           <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={announce} onChange={(e) => setAnnounce(e.target.checked)} className="mt-1" />
             <span><b>Consent announcement</b> — the notetaker says this when it joins and posts it in the meeting chat:</span></label>
-          <blockquote className="mt-2 rounded-lg bg-muted p-3 text-sm italic text-slate-700">&ldquo;{ANNOUNCEMENT.replace("{firm}", firm)}&rdquo;</blockquote>
+          <blockquote className="mt-2 border-l-2 border-[#40ce82] pl-3 text-sm italic text-slate-700">&ldquo;{ANNOUNCEMENT.replace("{firm}", firm)}&rdquo;</blockquote>
           {!announce && <p className="mt-2 text-xs text-slate-700">Without the announcement you must get everyone&apos;s consent yourself before recording.</p>}
         </div>
       </div>

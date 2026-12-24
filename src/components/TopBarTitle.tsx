@@ -2,10 +2,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { pageTitle } from "./nav";
+import { usePageName } from "./PageName";
 
 /** Page title and breadcrumb at the top of the content panel, from the URL. */
 export default function TopBarTitle() {
-  const { title, crumbs } = pageTitle(usePathname());
+  const path = usePathname();
+  const base = pageTitle(path);
+  const name = usePageName(path);
+  const title = name ?? base.title;
+  const crumbs = name && base.crumbs.length ? [...base.crumbs.slice(0, -1), { label: name }] : base.crumbs;
   return (
     <div className="min-w-0">
       <p className="font-title truncate text-[30px] leading-9 md:text-[36px] md:leading-10">{title}</p>

@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import type { CaseOption } from "@/lib/types";
 import { SAMPLE_CASES, SAMPLE_DRAFT, checkCitations, searchCases, type CitationCheck } from "@/lib/demo/research";
 import { useSavedResearch, toggleSaved } from "@/lib/saved-research";
-import { Card, PageHeader, Badge, DemoBadge, fieldBlock } from "@/components/ui";
+import { Card, PageHeader, Badge, DemoBadge, fieldBlock, Notice } from "@/components/ui";
 import ResearchCard from "@/components/ResearchCard";
 
 type Past = { id: string; title: string; area: string; outcome: string; court: string; lead: string };
@@ -31,9 +31,9 @@ export default function ResearchClient({ cases, pastMatters, areas }: { cases: C
   return (
     <>
       <PageHeader title="Research" subtitle="Find similar cases, check citations, and save authorities to a case." action={<DemoBadge label="Demo: fictional sample cases" />} />
-      <div className="mb-4 rounded-lg bg-muted px-3 py-2 text-sm text-slate-700">
+      <Notice>
         Every case below is a made-up sample with a “Demo” citation, for trying the screens. Real search and citation verification arrive when a research provider is connected.
-      </div>
+      </Notice>
       <div className="grid gap-6 lg:grid-cols-4">
         <Card className="lg:col-span-1">
           <form onSubmit={(e) => { e.preventDefault(); setQuery(q); }}>

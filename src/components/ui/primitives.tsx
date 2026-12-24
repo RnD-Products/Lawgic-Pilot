@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { btn } from "./styles";
 import type { LucideIcon } from "lucide-react";
-import { FileText, Mic, Gavel, Briefcase, BookOpen, Sparkles, Plus } from "lucide-react";
+import { FileText, Mic, Gavel, Briefcase, BookOpen, Sparkles, Plus, Info } from "lucide-react";
 
 /** White card on the grey page. No border, no shadow. */
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
@@ -155,8 +155,13 @@ export function ButtonLink({ href, children, variant = "primary", className = ""
   return <Link href={href} className={`${variant === "primary" ? btn.primary : btn.secondary} ${className}`}>{children}</Link>;
 }
 
+/** The one notice style used across the app: white strip, hairline border, info icon. */
+export function Notice({ children, className = "mb-5" }: { children: React.ReactNode; className?: string }) {
+  return <div role="note" className={`flex items-start gap-2.5 rounded-xl border border-line bg-white px-4 py-3 text-sm text-slate-700 ${className}`}><Info size={16} aria-hidden className="mt-0.5 shrink-0 text-slate-500" /><div>{children}</div></div>;
+}
+
 export function AiNote({ children }: { children: React.ReactNode }) {
-  return <p className="mt-3 flex items-start gap-2 rounded-lg bg-muted px-3 py-2 text-xs text-slate-600"><Sparkles size={13} aria-hidden className="mt-px shrink-0" /><span>{children}</span></p>;
+  return <p className="mt-3 flex items-start gap-2 text-xs text-slate-500"><Sparkles size={13} aria-hidden className="mt-px shrink-0" /><span>{children}</span></p>;
 }
 
 /** Labels where AI/transcription output came from, so demo output is never mistaken for real output. */

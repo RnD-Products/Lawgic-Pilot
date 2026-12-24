@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { SAMPLE_JUDGES, OPPOSING_COUNSEL, judgeProfile, courtProfile } from "@/lib/demo/analytics";
-import { Card, PageHeader, Badge, StatTile, DemoBadge, Tabs, listRow, listWrap } from "@/components/ui";
+import { Card, PageHeader, Badge, StatTile, DemoBadge, Tabs, listRow, listWrap, Notice } from "@/components/ui";
 import { MotionBars } from "@/components/analytics/MotionBars";
 
 type FirmCase = { id: string; title: string; judge: string; court: string; area: string; outcome: string };
@@ -37,7 +37,7 @@ export default function AnalyticsClient({ firmCases }: { firmCases: FirmCase[] }
   return (
     <>
       <PageHeader title="Judge & court analytics" subtitle="How judges rule, how fast courts move, and how opposing counsel behaves." action={<DemoBadge label="Demo: sample statistics" />} />
-      <div role="note" className="mb-4 rounded-lg bg-muted px-3 py-2 text-sm text-slate-700"><b>Analytics, not a guarantee.</b> These are past patterns from sample data, shown to inform strategy. Every judge and case is different.</div>
+      <Notice><b>Analytics, not a guarantee.</b> These are past patterns from sample data, shown to inform strategy. Every judge and case is different.</Notice>
       <Tabs tabs={TABS} value={tab} onChange={(t) => { setTab(t); setQ(""); }} label="Analytics views" className="mb-4">
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="p-0">

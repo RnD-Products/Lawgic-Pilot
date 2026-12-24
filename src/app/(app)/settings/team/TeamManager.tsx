@@ -26,7 +26,7 @@ function ago(iso: string | null) {
 function LinkBox({ link, note }: { link: string; note: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="rounded-2xl bg-canvas p-4">
+    <div className="border-t border-line pt-4">
       <p className="text-sm text-slate-600">{note}</p>
       <div className="mt-3 flex gap-2">
         <input readOnly value={link} aria-label="Link" onFocus={(e) => e.currentTarget.select()} className="h-10 min-w-0 flex-1 rounded-full border border-line bg-surface px-4 font-mono text-xs" />

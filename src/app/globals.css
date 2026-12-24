@@ -89,7 +89,8 @@
   --shadow-pop: 0 12px 32px -12px rgb(17 17 19 / 0.25);
 }
 
-body { background: var(--color-canvas); color: var(--color-ink); }
+html, body { background: var(--color-canvas); }
+body { color: var(--color-ink); }
 
 /* Per-role colours that a colour theme can swap: stat/activity icon tints, stage dots, chart series. */
 :root {

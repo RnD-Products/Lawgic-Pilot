@@ -15,7 +15,6 @@ export default function AccountForms({ me }: { me: Me }) {
   const [title, setTitle] = useState(me.title ?? "");
   const [pw, setPw] = useState({ current: "", next: "", again: "" });
   const [pwError, setPwError] = useState<string>();
-  const dirty = name !== me.name || title !== (me.title ?? "");
   const mismatch = pw.again.length > 0 && pw.next !== pw.again;
 
   return (
@@ -26,10 +25,10 @@ export default function AccountForms({ me }: { me: Me }) {
           <label><span className={labelText}>Name</span><input required value={name} onChange={(e) => setName(e.target.value)} className={fieldBlock} autoComplete="name" /></label>
           <label><span className={labelText}>Job title</span><input value={title} onChange={(e) => setTitle(e.target.value)} className={fieldBlock} placeholder="Partner" /></label>
           <label><span className={labelText}>Email</span><input value={me.email} readOnly className={`${fieldBlock} text-slate-500`} /><span className="mt-1 block text-xs text-slate-500">Ask an owner or admin to change the email you sign in with.</span></label>
-          <div className="flex items-center justify-between gap-3 rounded-2xl bg-canvas p-4 text-sm">
+          <div className="flex items-center justify-between gap-3 border-t border-line pt-4 text-sm">
             <span><span className="font-medium">{me.role}</span> at {me.firm}<span className="block text-xs text-slate-500">{me.roleInfo}</span></span><Badge tone="blue">Your role</Badge>
           </div>
-          <div className="flex justify-end"><button disabled={!dirty || pending || !name.trim()} className={btn.primary}>{pending ? "Saving…" : "Save profile"}</button></div>
+          <div className="flex justify-end"><button disabled={pending || !name.trim()} className={btn.primary}>{pending ? "Saving…" : "Save profile"}</button></div>
         </form>
       </Card>
       <div className="grid content-start gap-6">

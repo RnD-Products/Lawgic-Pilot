@@ -7,7 +7,7 @@ import type { CaseOption } from "@/lib/types";
 import { today } from "@/lib/format";
 import { previewHearing, saveHearing } from "@/app/actions/hearings";
 import type { HearingResult } from "@/lib/ai";
-import { Card, PageHeader, AiNote, SourceBadge, SectionTitle, EmptyState, fieldBlock, btn } from "@/components/ui";
+import { Card, PageHeader, AiNote, Notice, SourceBadge, SectionTitle, EmptyState, fieldBlock, btn } from "@/components/ui";
 
 const SAMPLE = "Hearing on plaintiff's motion to compel further responses. Court heard argument from both sides. Motion granted in part. Defendant shall serve verified further responses to Interrogatories 4-9 within 20 days. Plaintiff's request for sanctions denied. Matter continued to January 15, 2027 for status on compliance.";
 const field = fieldBlock;
@@ -36,7 +36,7 @@ export default function HearingForm({ cases, ai }: { cases: CaseOption[]; ai: bo
   return (
     <>
       <PageHeader title="Hearing update" subtitle="Upload the order or transcript, or paste your notes. We pull out the outcome, next date and what the court asked for." />
-      {!ai && <p className="mb-4 rounded-lg bg-muted px-3 py-2 text-sm text-slate-700">Automatic reading isn&apos;t turned on for your firm, so dates and outcomes are picked out with simple rules. Check them before saving.</p>}
+      {!ai && <Notice>Automatic reading isn&apos;t turned on for your firm, so dates and outcomes are picked out with simple rules. Check them before saving.</Notice>}
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <div className="grid grid-cols-2 gap-3 text-sm">
@@ -55,7 +55,8 @@ export default function HearingForm({ cases, ai }: { cases: CaseOption[]; ai: bo
             const r = await previewHearing(text, date);
             if (!r.ok) return setError(r.error);
             setError(undefined); setSaved(false); setResult(r.result); setAsks(r.result.courtAsks.join("\n"));
-          })} className="mt-3 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-ink disabled:opacity-40">{pending && !result ? "Reading…" : <><Sparkles size={14} aria-hidden className="mr-1.5 inline" />Summarize hearing</>}</button>
+          })} className={`mt-3 ${btn.primary}`}>{pending && !result ? "Reading…" : <><Sparkles size={14} aria-hidden />Summarize hearing</>}</button>
+          {!text.trim() && <p className="mt-2 text-xs text-slate-500">Paste the hearing text above to summarize it.</p>}
           {error && <p className="mt-2 text-sm text-rose-600" role="alert">{error}</p>}
         </Card>
 

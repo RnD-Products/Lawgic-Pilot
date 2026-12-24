@@ -48,7 +48,7 @@ export function PreviewFeatures({ on }: { on: boolean }) {
   return (
     <Card>
       <SectionTitle icon={FlaskConical} title="Preview features" subtitle="Research, judge analytics, dockets, knowledge base, AI receptionist and AI case insights. They run on sample data and aren't ready for client work." />
-      <div className="flex items-center justify-between gap-3 rounded-xl bg-muted px-4 py-3 text-sm">
+      <div className="flex items-center justify-between gap-3 border-t border-line pt-4 text-sm">
         <span>{value ? "Shown to everyone in your firm" : "Hidden"}</span>
         <span aria-busy={pending}><Switch checked={value} onChange={change} label="Show preview features" /></span>
       </div>

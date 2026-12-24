@@ -68,8 +68,8 @@ export default function ClientView({ token, c, tab, paid, demoPayments, payNote 
               <Link key={t.key} href={href(t.key)} aria-current={active === t.key ? "page" : undefined} scroll={false}
                 className={`relative inline-flex h-11 shrink-0 items-center gap-2 px-3 text-sm transition ${active === t.key ? "font-medium text-ink after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full after:bg-[#0c2426]" : "text-slate-500 hover:text-ink"}`}>
                 <t.icon size={16} aria-hidden />{t.label}
-                {t.key === "documents" && c.requests.length > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#40ce82] px-1.5 text-[11px] font-semibold text-[#0c2426]">{c.requests.length}</span>}
-                {t.key === "invoices" && due.length > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800">{due.length}</span>}
+                {t.key === "documents" && c.requests.length > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-muted px-1.5 text-[11px] font-semibold text-slate-700">{c.requests.length}</span>}
+                {t.key === "invoices" && due.length > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-muted px-1.5 text-[11px] font-semibold text-slate-700">{due.length}</span>}
               </Link>
             ))}
           </nav>
@@ -115,7 +115,7 @@ function StageTracker({ area, stage }: { area: string; stage: string }) {
   const idx = stages.indexOf(stage as (typeof stages)[number]);
   return (
     <Card>
-      <SectionTitle icon={Milestone} title="Where your case is" subtitle={idx >= 0 ? `Step ${idx + 1} of ${stages.length}: ${stage}` : stage} />
+      <SectionTitle icon={Milestone} title="Where your case is" subtitle={idx >= 0 ? `Step ${idx + 1} of ${stages.length}: ${stage}${stages[idx + 1] ? ` · Next: ${stages[idx + 1]}` : ""}` : stage} />
       <ol className="grid gap-2 sm:flex sm:gap-0">
         {stages.map((st, i) => (
           <li key={st} aria-current={i === idx ? "step" : undefined} className="flex min-w-0 flex-1 items-center gap-2 sm:flex-col sm:items-start">
@@ -123,7 +123,7 @@ function StageTracker({ area, stage }: { area: string; stage: string }) {
               <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${i < idx ? "bg-[#0c2426] text-white" : i === idx ? "bg-[#40ce82] text-[#0c2426] ring-4 ring-[#40ce82]/25" : "bg-muted text-slate-500"}`}>{i < idx ? <Check size={13} aria-hidden /> : i + 1}</span>
               {i < stages.length - 1 && <span aria-hidden className={`mx-2 hidden h-0.5 flex-1 rounded-full sm:block ${i < idx ? "bg-[#0c2426]" : "bg-line"}`} />}
             </div>
-            <span className={`text-xs leading-tight sm:pr-2 ${i === idx ? "font-semibold text-ink" : "text-slate-500"}`}>{st}</span>
+            <span className={`text-xs leading-tight sm:pt-1.5 sm:whitespace-nowrap ${i === idx ? "font-semibold text-ink" : "text-slate-500 sm:sr-only"}`}>{st}</span>
           </li>
         ))}
       </ol>
@@ -139,7 +139,7 @@ function Overview({ c, href, dueTotal, dueCount, demoPayments }: { c: ClientCase
         {c.requests.length > 0 && (
           <Card className="ring-1 ring-[#40ce82]/60">
             <SectionTitle icon={Upload} title={c.requests.length === 1 ? "Your lawyer needs one document" : `Your lawyer needs ${c.requests.length} documents`} subtitle="Upload them from the Documents screen" />
-            <ul className="grid gap-2">{c.requests.map((r) => <li key={r.id} className="flex items-center gap-2 rounded-xl bg-canvas px-4 py-3 text-sm"><FileText size={15} aria-hidden className="text-slate-500" />{r.text}</li>)}</ul>
+            <ul className="divide-y divide-line border-y border-line">{c.requests.map((r) => <li key={r.id} className="flex items-center gap-2 py-3 text-sm"><FileText size={15} aria-hidden className="text-slate-500" />{r.text}</li>)}</ul>
             <Link href={href("documents")} className={`${btn.primary} mt-4`}>Upload documents<ArrowRight size={16} aria-hidden /></Link>
           </Card>
         )}
@@ -163,9 +163,9 @@ function Overview({ c, href, dueTotal, dueCount, demoPayments }: { c: ClientCase
         {c.nextDate && (
           <Card>
             <SectionTitle icon={CalendarDays} title="Coming up" />
-            <div className="flex items-center gap-4 rounded-2xl bg-[#0c2426] p-4 text-white">
-              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-white/10 text-center leading-tight"><span><span className="block text-[11px] uppercase text-white/70">{new Date(c.nextDate + "T12:00:00").toLocaleString("en-US", { month: "short" })}</span><span className="block text-xl font-semibold">{new Date(c.nextDate + "T12:00:00").getDate()}</span></span></span>
-              <span className="min-w-0"><span className="block font-medium">{c.nextEvent ?? "Court date"}</span><span className="block truncate text-sm text-white/70">{c.court || fmtDate(c.nextDate)}</span></span>
+            <div className="flex items-center gap-4">
+              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#40ce82]/15 text-center leading-tight text-[#0c2426]"><span><span className="block text-[11px] uppercase text-slate-600">{new Date(c.nextDate + "T12:00:00").toLocaleString("en-US", { month: "short" })}</span><span className="block text-xl font-semibold">{new Date(c.nextDate + "T12:00:00").getDate()}</span></span></span>
+              <span className="min-w-0"><span className="block font-medium">{c.nextEvent ?? "Court date"}</span><span className="block truncate text-sm text-slate-500">{c.court || fmtDate(c.nextDate)}</span></span>
             </div>
             {c.dates && c.dates.length > 1 && (
               <ul className="mt-3 divide-y divide-line text-sm">
@@ -223,7 +223,7 @@ function Documents({ token, c }: { token: string; c: ClientCase }) {
       {c.requests.length > 0 && (
         <Card>
           <SectionTitle icon={Upload} title="Requested by your lawyer" subtitle="Upload each one here, or from Messages" />
-          <MessageThread me="client" otherName={c.lawyer?.name ?? c.firm} load={() => clientMessages(token).then((m) => m.filter((x) => x.kind === "request" && !x.done))} send={(t) => clientSend(token, t)} upload={(fd) => clientUpload(token, fd)} docHref={(id) => `/api/share/${token}/documents/${id}`} />
+          <MessageThread me="client" otherName={c.lawyer?.name ?? c.firm} requestsOnly load={() => clientMessages(token).then((m) => m.filter((x) => x.kind === "request" && !x.done))} send={(t) => clientSend(token, t)} upload={(fd) => clientUpload(token, fd)} docHref={(id) => `/api/share/${token}/documents/${id}`} />
         </Card>
       )}
       {c.documents && (

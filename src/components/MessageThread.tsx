@@ -18,7 +18,7 @@ type Props = {
 const time = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 /** Conversation between the firm and the client, with document requests the client can answer by uploading. */
-export default function MessageThread({ me, load, send, request, cancelRequest, upload, docHref, otherName }: Props) {
+export default function MessageThread({ me, load, send, request, cancelRequest, upload, docHref, otherName, requestsOnly = false }: Props & { requestsOnly?: boolean }) {
   const [items, setItems] = useState<MessageView[]>();
   const [text, setText] = useState("");
   const [mode, setMode] = useState<"message" | "request">("message");
@@ -56,19 +56,20 @@ export default function MessageThread({ me, load, send, request, cancelRequest, 
   return (
     <div className="flex flex-col">
       {open.length > 0 && (
-        <div className="mb-4 rounded-2xl bg-[#0c2426] p-4 text-white">
+        <div className="mb-4 rounded-2xl border border-[#40ce82]/60 bg-[#40ce82]/10 p-4 text-ink">
           <p className="text-sm font-semibold">{me === "client" ? `${otherName} asked for ${open.length} document${open.length === 1 ? "" : "s"}` : `Waiting on ${open.length} document${open.length === 1 ? "" : "s"} from ${otherName}`}</p>
           <ul className="mt-2 space-y-2">
             {open.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/10 px-3 py-2 text-sm">
-                <span className="flex items-center gap-2"><FileText size={15} aria-hidden className="text-[#40ce82]" />{r.text}</span>
+              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-[#0c2426]/10 py-2 text-sm first:border-t-0">
+                <span className="flex items-center gap-2"><FileText size={15} aria-hidden className="text-[#0c2426]/60" />{r.text}</span>
                 {me === "client" && upload && <button type="button" disabled={!!busy} onClick={() => { setAnswering(r.id); file.current?.click(); }} className={`${btn.smallPrimary}`}>{busy === "upload" && answering === r.id ? <Loader2 size={13} aria-hidden className="animate-spin" /> : <FileUp size={13} aria-hidden />}Upload</button>}
-                {me === "firm" && cancelRequest && <button type="button" onClick={async () => { await cancelRequest(r.id); toast("Request withdrawn"); await refresh(); }} className="rounded-full px-2 py-1 text-xs text-white/70 hover:bg-white/10 hover:text-white">Withdraw</button>}
+                {me === "firm" && cancelRequest && <button type="button" onClick={async () => { await cancelRequest(r.id); toast("Request withdrawn"); await refresh(); }} className="rounded-full px-2 py-1 text-xs text-slate-600 hover:bg-white hover:text-ink">Withdraw</button>}
               </li>
             ))}
           </ul>
         </div>
       )}
+      {!requestsOnly && <>
       <ol ref={list} aria-label="Messages" aria-live="polite" className="max-h-[420px] min-h-[160px] space-y-3 overflow-y-auto rounded-2xl bg-muted p-4">
         {items === undefined ? [0, 1, 2].map((i) => <li key={i} className={`h-12 w-2/3 animate-pulse rounded-2xl bg-white ${i % 2 ? "ml-auto" : ""}`} />)
           : items.length === 0 ? <li className="flex flex-col items-center py-8 text-center text-sm text-slate-500"><MessageSquare size={22} aria-hidden className="mb-2" />No messages yet. {me === "client" ? "Ask a question any time." : "Say hello, or request a document."}</li>
@@ -101,6 +102,7 @@ export default function MessageThread({ me, load, send, request, cancelRequest, 
         </div>
         {upload && <input ref={file} type="file" hidden accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.txt,.heic" onChange={(e) => onFile(e.target.files?.[0])} />}
       </form>
+      </>}
     </div>
   );
 }

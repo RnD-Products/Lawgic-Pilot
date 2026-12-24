@@ -69,7 +69,7 @@ export default function OnboardingForm({ initial, initialAreas, editing }: { ini
             <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-50 text-brand-600"><Sparkles size={20} aria-hidden /></span>
             <h1 className="mt-4 text-xl font-semibold">Your workspace is personalized</h1>
             <ul className="mt-5 space-y-3 text-sm">
-              {areas.map((a) => <li key={a} className="rounded-lg bg-muted p-3"><b>{a}</b><br /><span className="text-slate-500">Case types, stages, intake fields, document templates and statistics widgets ready.</span></li>)}
+              {areas.map((a) => <li key={a} className="rounded-lg border border-line p-3"><b>{a}</b><br /><span className="text-slate-500">Case types, stages, intake fields, document templates and statistics widgets ready.</span></li>)}
             </ul>
             <p className="mt-4 text-sm text-slate-500">Recording consent notices will follow {firm.state || "your state"}&apos;s rules.</p>
           </>
@@ -89,7 +89,7 @@ export default function OnboardingForm({ initial, initialAreas, editing }: { ini
         {error && <p className="mt-4 text-sm text-rose-600" role="alert">{error}</p>}
         {step < 3 && (
           <div className="mt-7 flex justify-between border-t border-line pt-5">
-            <button disabled={step === 0} onClick={() => setStep(step - 1)} className={btn.secondary}>Back</button>
+            <button disabled={step === 0} onClick={() => setStep(step - 1)} className={`${btn.secondary} ${step === 0 ? "invisible" : ""}`}>Back</button>
             <button disabled={(step === 0 && !firm.name.trim()) || (step === 1 && areas.length === 0) || pending} onClick={() => (step === 2 ? finish() : setStep(step + 1))} className={btn.primary}>{step === 2 ? (pending ? "Saving…" : "Save and finish") : "Continue"}</button>
           </div>
         )}

@@ -117,7 +117,7 @@ export default function TimeSuggestions({ suggestions, showCase = false, default
       )}
       {view === "open" && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
         <span className="text-sm">{accepted.length} accepted · {hours.toFixed(1)} h · <b>{money(hours * rate)}</b></span>
-        <button disabled={!accepted.length || pending} onClick={bill} className={btn.primary}>{pending ? "Creating draft invoice…" : "Add accepted to draft invoice"}</button>
+        {accepted.length > 0 && <button disabled={pending} onClick={bill} className={btn.primary}>{pending ? "Creating draft invoice…" : `Add ${accepted.length} accepted to draft invoice`}</button>}
       </div>}
       <StatusMessage msg={msg} className="mt-2 text-sm" />
     </div>

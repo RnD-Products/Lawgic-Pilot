@@ -10,7 +10,7 @@ export const fieldBlock = `mt-1.5 w-full ${field} h-11`;
 /** Label above a control. */
 export const labelText = "text-[13px] font-medium text-slate-700";
 
-const base = "inline-flex items-center justify-center gap-2 rounded-full font-medium transition disabled:cursor-not-allowed disabled:border-transparent disabled:bg-[#e9ecec] disabled:text-[#5c6466] disabled:shadow-none";
+const base = "inline-flex items-center justify-center gap-2 rounded-full font-medium transition disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none";
 export const btn = {
   /** Forest-green pill, off-white text, thin darker outline and a soft top highlight. */
   primary: `${base} h-11 bg-primary px-6 text-sm text-primary-ink hover:bg-primary-hover`,

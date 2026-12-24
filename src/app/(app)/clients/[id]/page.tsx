@@ -12,6 +12,7 @@ import { Avatar } from "@/components/SidebarUser";
 import { PageSkeleton } from "@/components/Skeleton";
 import { can } from "@/lib/permissions";
 import TrustCard from "./TrustCard";
+import PageName from "@/components/PageName";
 
 async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
   const [{ id }, user] = await Promise.all([params, requireUser()]);
@@ -26,6 +27,7 @@ async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
   const links = c.cases.flatMap((x) => x.shareLinks.map((l) => ({ ...l, caseTitle: x.title, caseId: x.id }))).filter((l) => !l.revokedAt && l.expiresAt > new Date());
   return (
     <>
+      <PageName name={c.name} />
       <h1 className="sr-only">{c.name}</h1>
       <Link href="/clients" className="mb-4 inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-ink"><ArrowLeft size={15} aria-hidden />All clients</Link>
       <Card>

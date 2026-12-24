@@ -6,7 +6,7 @@ import type { CaseOption } from "@/lib/types";
 import { processMeeting, approveMeeting, deleteMeeting, type MeetingDraft } from "@/app/actions/meetings";
 import { Users, Video, Upload, Mic, Square, ShieldCheck, ClipboardList, Check, Loader2, AlertTriangle, Download, RotateCcw } from "lucide-react";
 import { toast } from "@/components/ui/Toast";
-import { Card, PageHeader, Badge, AiNote, SourceBadge, SectionTitle, fieldBlock, labelText, btn, ConfirmButton } from "@/components/ui";
+import { Card, PageHeader, Badge, AiNote, Notice, SourceBadge, SectionTitle, fieldBlock, labelText, btn, ConfirmButton } from "@/components/ui";
 import OnlineBot from "./OnlineBot";
 
 type Phase = "setup" | "recording" | "processing" | "failed" | "review" | "approved";
@@ -112,9 +112,9 @@ export default function Recorder({ cases, region, lawyer, firm, demo, preview = 
     <>
       <PageHeader title="Record a client meeting" subtitle="Recording, transcript and AI summary are filed to the case." />
       {(demo.ai || demo.stt) && phase !== "approved" && (
-        <p className="mb-5 rounded-xl bg-surface px-4 py-2.5 text-sm text-slate-700">
+        <Notice>
           {demo.ai && demo.stt ? "Automatic transcripts and summaries aren't turned on for your firm yet." : demo.stt ? "Automatic transcripts aren't turned on for your firm yet." : "Automatic summaries aren't turned on for your firm yet."} Your recording is still saved to the case, and you can write the notes yourself.
-        </p>
+        </Notice>
       )}
       {phase === "setup" && (
         <div className="grid gap-6 lg:grid-cols-2">
@@ -144,15 +144,16 @@ export default function Recorder({ cases, region, lawyer, firm, demo, preview = 
           </Card>
           <Card>
             <SectionTitle icon={ShieldCheck} title="Recording consent" subtitle="Read this to everyone in the meeting." />
-            <blockquote className="mt-2 rounded-lg bg-muted p-3 text-sm italic text-slate-700">&ldquo;This meeting is being recorded and transcribed so we have an accurate record for your case. The recording is confidential and stored securely. Do you agree to be recorded?&rdquo;</blockquote>
+            <blockquote className="mt-2 border-l-2 border-[#40ce82] pl-3 text-sm italic text-slate-700">&ldquo;This meeting is being recorded and transcribed so we have an accurate record for your case. The recording is confidential and stored securely. Do you agree to be recorded?&rdquo;</blockquote>
             <label className="mt-4 block text-sm">People present (comma-separated)
               <input value={names} onChange={(e) => setNames(e.target.value)} className={fieldBlock} />
             </label>
-            <label className={`mt-3 flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition ${consent ? "border-emerald-300 bg-muted" : "border-line bg-muted"}`}><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-4 w-4 accent-emerald-600" /> Everyone present agreed to be recorded. Log consent with time and names.</label>
-            {mode === "online" ? <p className="mt-5 rounded-lg bg-muted p-3 text-sm text-slate-600">For online calls, use the notetaker below. You can also record on this device with the call on speaker by switching to In person.</p>
+            <label className="mt-4 flex cursor-pointer items-start gap-3 border-t border-line pt-4 text-sm"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-4 w-4 accent-emerald-600" /> Everyone present agreed to be recorded. Log consent with time and names.</label>
+            {mode === "online" ? <p className="mt-5 text-sm text-slate-600">For online calls, use the notetaker below. You can also record on this device with the call on speaker by switching to In person.</p>
               : mode === "upload"
-              ? <button disabled={!consent || !file} onClick={() => submit(file, 0)} className="mt-5 w-full rounded-full bg-primary px-4 py-3 font-medium text-primary-ink disabled:opacity-40">Upload and summarize</button>
-              : <button disabled={!consent} onClick={start} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 font-medium text-primary-ink transition hover:bg-primary-hover disabled:opacity-40"><Mic size={17} aria-hidden />Start recording</button>}
+              ? <button disabled={!consent || !file} onClick={() => submit(file, 0)} className={`mt-5 w-full ${btn.primary} h-12`}>Upload and summarize</button>
+              : <button disabled={!consent} onClick={start} className={`mt-5 w-full ${btn.primary} h-12`}><Mic size={17} aria-hidden />Start recording</button>}
+            {mode !== "online" && !consent && <p className="mt-2 text-center text-xs text-slate-500">Tick the consent box above to start.</p>}
             {error && <p className="mt-3 text-sm text-rose-600" role="alert">{error}</p>}
             <p className="mt-3 text-xs text-slate-500">{region ? `${region}: ` : ""}Some US states require every participant&apos;s consent. Recording stays locked until consent is confirmed.</p>
           </Card>

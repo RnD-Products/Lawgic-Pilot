@@ -50,8 +50,8 @@ export default function ShareBuilder({ c, links }: { c: CaseView; links: ShareLi
             const on = sections.includes(sec.key);
             const Icon = SECTION_ICON[sec.key] ?? Eye;
             return (
-              <li key={sec.key} className={`flex items-center gap-3 rounded-xl border p-3 text-sm transition ${on ? "border-brand-500 bg-brand-50/50 ring-2 ring-brand-100" : "border-line bg-muted"}`}>
-                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${on ? "bg-brand-600 text-white" : "bg-surface text-slate-500 ring-1 ring-line"}`}><Icon size={16} aria-hidden /></span>
+              <li key={sec.key} className="flex items-center gap-3 rounded-xl border border-line bg-white p-3 text-sm transition">
+                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${on ? "bg-[#40ce82]/15 text-[#0c2426]" : "bg-muted text-slate-500"}`}><Icon size={16} aria-hidden /></span>
                 <span className="flex-1 font-medium">{sec.label}</span>
                 <Switch checked={on} onChange={(v) => toggle(sec.key, v)} label={sec.label} />
               </li>
@@ -102,18 +102,18 @@ export default function ShareBuilder({ c, links }: { c: CaseView; links: ShareLi
       </div>
       <Card className="h-fit lg:sticky lg:top-32 lg:col-span-2">
         <SectionTitle icon={Eye} title="Live preview" subtitle={`What ${c.client} will see`} />
-        <div className="rounded-xl bg-muted p-3">
-          <div className="rounded-lg bg-surface p-4">
+        <div className="rounded-xl border border-line">
+          <div className="p-4">
             <p className="text-[11px] text-slate-500">Your case</p>
             <p className="font-semibold leading-tight">{c.title}</p>
             {sections.length === 0 && <p className="mt-4 text-xs text-slate-500">Nothing selected yet.</p>}
-            <div className="mt-3 space-y-2 text-xs">
-              {sections.includes("status") && <div className="flex items-center justify-between rounded-md bg-muted px-2.5 py-2"><span className="text-slate-500">Stage</span><Badge tone="blue">{c.stage}</Badge></div>}
-              {sections.includes("nextDate") && <div className="flex items-center justify-between rounded-md bg-muted px-2.5 py-2"><span className="text-slate-500">Next court date</span><span className="font-medium">{c.nextDate ? fmtDate(c.nextDate) : "—"}</span></div>}
-              {sections.includes("updates") && <div className="rounded-md bg-muted px-2.5 py-2"><span className="text-slate-500">Latest update</span><p className="mt-0.5 line-clamp-2 text-ink">{c.updates.find((u) => u.approved && u.shared)?.text ?? "No shared updates yet."}</p></div>}
-              {sections.includes("stats") && <div className="flex items-center justify-between rounded-md bg-muted px-2.5 py-2"><span className="text-slate-500">Hearings held</span><span className="font-medium">{c.hearings.length}</span></div>}
-              {sections.includes("documents") && <div className="flex items-center justify-between rounded-md bg-muted px-2.5 py-2"><span className="text-slate-500">Shared documents</span><span className="font-medium">{c.docs.filter((d) => d.sharedWithClient).length}</span></div>}
-              {sections.includes("invoices") && <div className="flex items-center justify-between rounded-md bg-muted px-2.5 py-2"><span className="text-slate-500">Invoices</span><span className="font-medium">{money(c.invoices.filter((i) => i.status === "Due" || i.status === "Overdue").reduce((s, i) => s + i.amount, 0))} due</span></div>}
+            <div className="mt-3 text-xs">
+              {sections.includes("status") && <div className="flex items-center justify-between border-t border-line py-2.5"><span className="text-slate-500">Stage</span><Badge tone="blue">{c.stage}</Badge></div>}
+              {sections.includes("nextDate") && <div className="flex items-center justify-between border-t border-line py-2.5"><span className="text-slate-500">Next court date</span><span className="font-medium">{c.nextDate ? fmtDate(c.nextDate) : "—"}</span></div>}
+              {sections.includes("updates") && <div className="border-t border-line py-2.5"><span className="text-slate-500">Latest update</span><p className="mt-0.5 line-clamp-2 text-ink">{c.updates.find((u) => u.approved && u.shared)?.text ?? "No shared updates yet."}</p></div>}
+              {sections.includes("stats") && <div className="flex items-center justify-between border-t border-line py-2.5"><span className="text-slate-500">Hearings held</span><span className="font-medium">{c.hearings.length}</span></div>}
+              {sections.includes("documents") && <div className="flex items-center justify-between border-t border-line py-2.5"><span className="text-slate-500">Shared documents</span><span className="font-medium">{c.docs.filter((d) => d.sharedWithClient).length}</span></div>}
+              {sections.includes("invoices") && <div className="flex items-center justify-between border-t border-line py-2.5"><span className="text-slate-500">Invoices</span><span className="font-medium">{money(c.invoices.filter((i) => i.status === "Due" || i.status === "Overdue").reduce((s, i) => s + i.amount, 0))} due</span></div>}
             </div>
           </div>
         </div>
