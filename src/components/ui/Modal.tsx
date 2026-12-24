@@ -31,8 +31,9 @@ export function Modal({ onClose, labelledBy, label, className = "w-full max-w-lg
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = overflow; opener?.focus?.(); };
   }, []);
   return (
+    // Text styles are reset because some dialogs open from inside a table cell, which is right-aligned and never wraps.
     <div className="fixed inset-0 z-50 grid place-items-center bg-slate-900/30 p-4 backdrop-blur-[2px]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={panel} role="dialog" aria-modal="true" aria-labelledby={labelledBy} aria-label={label} tabIndex={-1} className={`${className} outline-none`}>{children}</div>
+      <div ref={panel} role="dialog" aria-modal="true" aria-labelledby={labelledBy} aria-label={label} tabIndex={-1} className={`${className} whitespace-normal text-left font-normal text-ink outline-none`}>{children}</div>
     </div>
   );
 }
