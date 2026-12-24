@@ -44,7 +44,7 @@ export default function SecurityCenter({ log, preview }: { log: Row[]; preview: 
         <Card>
           <SectionTitle icon={Sparkles} title="AI data use" subtitle="What happens to your files when AI features run" />
           <p className="text-sm text-slate-700"><b>Your data never trains AI models.</b> Case files, recordings and transcripts are sent to the AI provider only to produce your summaries, under a no-training agreement, and are not kept by the provider.</p>
-          <ul className="mt-4 space-y-1.5 border-t border-line pt-4 text-sm text-slate-600"><li>✓ AI output always needs a lawyer&apos;s approval before a client sees it</li><li>✓ Every AI statement links to its source</li><li>✓ You can turn AI features off for any case</li></ul>
+          <ul className="mt-4 space-y-1.5 text-sm text-slate-600"><li>✓ AI output always needs a lawyer&apos;s approval before a client sees it</li><li>✓ Every AI statement links to its source</li><li>✓ You can turn AI features off for any case</li></ul>
         </Card>
         {preview && <><Card>
           <SectionTitle icon={KeyRound} title="Two-factor sign-in" subtitle="Who must use a second step to sign in" />
