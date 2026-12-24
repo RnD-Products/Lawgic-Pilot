@@ -2,7 +2,7 @@ import type { CaseView } from "@/lib/types";
 import { fmtDate } from "@/lib/format";
 import { Mic, Clock } from "lucide-react";
 import Link from "next/link";
-import { Card, Badge, SourceBadge, EmptyState, ButtonLink, btn } from "@/components/ui";
+import { Card, Badge, SourceBadge, EmptyState, ButtonLink, btn, SectionTitle } from "@/components/ui";
 
 function Bullets({ title, items }: { title?: string; items: string[] }) {
   if (!items.length) return null;
@@ -17,11 +17,11 @@ function Bullets({ title, items }: { title?: string; items: string[] }) {
 export function Meetings({ c }: { c: CaseView }) {
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-slate-500">{c.meetings.length} meeting{c.meetings.length === 1 ? "" : "s"} recorded</p>
-        <ButtonLink href={`/recorder?case=${c.id}`}><Mic size={15} aria-hidden />Record a meeting</ButtonLink>
-      </div>
-      {c.meetings.length === 0 && <Card><EmptyState icon={Mic} title="No meetings recorded yet" hint="Record or upload one and its summary appears here for you to approve." /></Card>}
+      <Card>
+        <SectionTitle icon={Mic} title="Meetings" subtitle={`${c.meetings.length} meeting${c.meetings.length === 1 ? "" : "s"} recorded`} className={c.meetings.length ? "" : "mb-5"}
+          action={<ButtonLink href={`/recorder?case=${c.id}`}><Mic size={15} aria-hidden />Record a meeting</ButtonLink>} />
+        {c.meetings.length === 0 && <EmptyState icon={Mic} title="No meetings recorded yet" hint="Record or upload one and its summary appears here for you to approve." />}
+      </Card>
       {c.meetings.map((m) => (
         <Card key={m.id}>
           <div className="flex flex-wrap items-start justify-between gap-2">

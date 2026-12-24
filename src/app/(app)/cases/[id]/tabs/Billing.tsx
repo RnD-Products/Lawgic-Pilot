@@ -23,7 +23,12 @@ export default function Billing({ c }: { c: CaseView }) {
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <Card className="lg:col-span-2">
-        <SectionTitle icon={Receipt} title="Invoices" subtitle={`${money(c.billed)} billed · ${money(c.paid)} paid`} />
+        <SectionTitle icon={Receipt} title="Invoices" subtitle={`${c.invoices.length} invoice${c.invoices.length === 1 ? "" : "s"} on this matter`} />
+        <dl className="mb-4 grid grid-cols-3 gap-4 border-b border-line pb-5">
+          {[["Billed", c.billed], ["Paid", c.paid], ["Outstanding", Math.max(0, c.billed - c.paid)]].map(([k, v], i) => (
+            <div key={k as string} className={i ? "border-l border-line pl-4" : ""}><dt className="text-xs text-slate-500">{k}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{money(v as number)}</dd></div>
+          ))}
+        </dl>
         {c.invoices.length === 0 && <EmptyState compact icon={Receipt} title="No invoices yet" hint="Create one here or bill accepted time below." />}
         <ul className="divide-y divide-line">
           {c.invoices.map((i) => (
@@ -40,7 +45,7 @@ export default function Billing({ c }: { c: CaseView }) {
       <Card>
         <SectionTitle icon={FilePlus2} title="New invoice" subtitle="Bill this matter" />
         <form ref={form} className="grid gap-3 text-sm" action={create}>
-          <label>Amount (USD)<input name="amount" type="number" min="1" step="0.01" required inputMode="decimal" className={fieldBlock} /></label>
+          <label>Amount (USD)<input name="amount" type="number" min="1" step="0.01" required inputMode="decimal" placeholder="0.00" className={fieldBlock} /></label>
           <label>Description<input name="description" maxLength={300} placeholder="Legal services" className={fieldBlock} /></label>
           <label>Funds go to<select name="account" className={fieldBlock}><option value="OPERATING">Operating account</option><option value="TRUST">Trust (IOLTA) account</option></select></label>
           <label>Due date<input name="due" type="date" className={fieldBlock} /></label>

@@ -57,7 +57,7 @@ async function RecordingsPage({ searchParams }: { searchParams: Promise<{ q?: st
                     <td className={table.td}>
                       <Link href={`/recordings/${m.id}`} className="flex items-center gap-3 after:absolute after:inset-0">
                         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-muted text-slate-600"><Mic size={16} aria-hidden /></span>
-                        <span className="min-w-0"><span className="block max-w-[280px] truncate font-medium">{m.title}</span><span className="text-[11px] text-slate-500">{m.audioKey ? "Audio + transcript" : "Notes only, no audio"} · {m.mode === "online" ? "Online" : m.mode === "upload" ? "Uploaded" : "In person"}</span></span>
+                        <span className="min-w-0"><span className="block max-w-[280px] truncate font-medium">{m.title}</span><span className="text-[11px] text-slate-500">{m.audioKey ? "Audio + transcript" : "Transcript, no audio file"} · {m.mode === "online" ? "Online" : m.mode === "upload" ? "Uploaded" : "In person"}</span></span>
                       </Link>
                     </td>
                     <td className={table.td}><span className="block max-w-[260px] truncate">{m.case.title}</span><span className="text-[11px] text-slate-500">{m.case.client.name}</span></td>

@@ -68,11 +68,11 @@ export function Hearings({ c, canEdit }: { c: CaseView; canEdit: boolean }) {
           </ul>
         )}
       </Card>
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-slate-500">{c.hearings.length} hearing{c.hearings.length === 1 ? "" : "s"} logged</p>
-        {canEdit && <ButtonLink href={`/hearings/new?case=${c.id}`}><Gavel size={15} aria-hidden />Add hearing update</ButtonLink>}
-      </div>
-      {c.hearings.length === 0 && <Card><EmptyState icon={Gavel} title="No hearings logged yet" hint="Add the court's order or your notes after a hearing." /></Card>}
+      <Card>
+        <SectionTitle icon={Gavel} title="Hearings" subtitle={`${c.hearings.length} hearing${c.hearings.length === 1 ? "" : "s"} logged`} className={c.hearings.length ? "" : "mb-5"}
+          action={canEdit ? <ButtonLink href={`/hearings/new?case=${c.id}`}><Gavel size={15} aria-hidden />Add hearing update</ButtonLink> : undefined} />
+        {c.hearings.length === 0 && <EmptyState icon={Gavel} title="No hearings logged yet" hint="Add the court's order or your notes after a hearing." />}
+      </Card>
       {c.hearings.map((h) => (
         <Card key={h.id}>
           <div className="flex items-start gap-3">

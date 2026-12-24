@@ -56,13 +56,11 @@ async function HearingsPage({ searchParams }: { searchParams: Promise<{ q?: stri
                 {shown.map((r) => (
                   <tr key={r.key} className={`${table.row} group`}>
                     <td className={table.td}>
-                      <span className={`inline-flex min-w-[88px] flex-col rounded-xl px-3 py-1.5 ${r.kind === "upcoming" && r.date <= daysFromToday(1) ? "bg-[#40ce82]/20" : "bg-muted"}`}>
-                        <span className="text-[13px] font-semibold">{when(r.date)}</span><span className="text-[11px] text-slate-500">{r.kind === "upcoming" ? "Scheduled" : "Held"}</span>
-                      </span>
+                      <span className="flex items-center gap-2 text-[13px] font-semibold">{r.kind === "upcoming" && r.date <= daysFromToday(1) && <span aria-hidden className="h-2 w-2 rounded-full bg-[#40ce82]" />}{when(r.date)}</span>
                     </td>
                     <td className={table.td}><Link href={`/cases/${r.caseId}?tab=hearings`} className="block max-w-[260px] truncate font-medium after:absolute after:inset-0">{r.title}</Link></td>
                     <td className={table.td}><span className="block max-w-[240px] truncate">{r.caseTitle}</span><span className="text-[11px] text-slate-500">{r.client}</span></td>
-                    <td className={`${table.td} text-slate-600`}><span className="block max-w-[220px] truncate">{r.court || "—"}</span><span className="text-[11px] text-slate-500">{r.judge ? `Judge ${r.judge}` : ""}</span></td>
+                    <td className={`${table.td} text-slate-600`}><span className="block min-w-[180px] max-w-[240px] whitespace-normal leading-snug">{r.court || "—"}</span><span className="text-[11px] text-slate-500">{r.judge ? `Judge ${r.judge}` : ""}</span></td>
                     <td className={table.td}>{r.kind === "past" ? <span className="block max-w-[220px] truncate text-slate-600">{r.outcome ?? "—"}{r.nextDate && <span className="block text-[11px] text-slate-500">Next: {fmtDate(r.nextDate)}</span>}</span> : <span className="text-slate-600">Scheduled</span>}</td>
                     <td className={`${table.td} text-right`}><ChevronRight size={16} aria-hidden className="ml-auto text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-ink" /></td>
                   </tr>

@@ -24,7 +24,7 @@ async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
   const owed = invoiceDue(c.invoices);
   const showTrust = can(user.role, "trust.view");
   const trust = showTrust ? await db.trustEntry.findMany({ where: { firmId: user.firm.id, clientId: c.id }, orderBy: { createdAt: "desc" } }) : [];
-  const links = c.cases.flatMap((x) => x.shareLinks.map((l) => ({ ...l, caseTitle: x.title, caseId: x.id }))).filter((l) => !l.revokedAt && l.expiresAt > new Date());
+  const links = c.cases.flatMap((x) => x.shareLinks.map((l) => ({ ...l, caseTitle: x.title, caseId: x.id, closed: x.status === "CLOSED" }))).filter((l) => !l.revokedAt && l.expiresAt > new Date());
   return (
     <>
       <PageName name={c.name} />
@@ -65,7 +65,7 @@ async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
         <Card>
           <SectionTitle icon={Link2} title="Shared links" subtitle="What this client can see right now" />
           {links.length === 0 ? <p className="text-sm text-slate-500">No active links. Share from a case&apos;s Client portal tab.</p> : (
-            <ul className="divide-y divide-line border-t border-line text-sm">{links.map((l) => <li key={l.id} className="py-3"><Link href={`/cases/${l.caseId}?tab=client-portal`} className="font-medium hover:underline">{l.caseTitle}</Link><span className="block text-xs text-slate-500">Expires {fmtDate(isoDay(l.expiresAt))}{l.pinHash ? " · PIN protected" : ""}</span></li>)}</ul>
+            <ul className="divide-y divide-line border-t border-line text-sm">{links.map((l) => <li key={l.id} className="py-3"><Link href={`/cases/${l.caseId}?tab=client-portal`} className="font-medium hover:underline">{l.caseTitle}</Link>{l.closed && <span className="ml-2"><Badge tone="amber" dot>Case archived</Badge></span>}<span className="block text-xs text-slate-500">{l.closed ? "Client can still open it until " : "Expires "}{fmtDate(isoDay(l.expiresAt))}{l.pinHash ? " · PIN protected" : ""}{l.closed && <> · <Link href={`/cases/${l.caseId}?tab=client-portal`} className="font-medium text-accent-600 hover:underline">Turn it off</Link></>}</span></li>)}</ul>
           )}
           <Link href={`/recordings`} className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-accent-600 hover:underline"><Mic size={13} aria-hidden />All recordings</Link>
         </Card>

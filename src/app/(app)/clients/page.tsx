@@ -29,7 +29,7 @@ async function ClientsPage({ searchParams }: { searchParams: Promise<{ q?: strin
       <div className="mb-6 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         <StatTile onCanvas label="Clients" value={rows.length} hint={`${rows.filter((r) => r.active).length} with active cases`} />
         <StatTile onCanvas label="Owing" value={owing.length} hint={money(owing.reduce((s, r) => s + r.owed, 0)) + " outstanding"} hintTone={owing.length ? "warn" : undefined} />
-        <StatTile onCanvas label="Repeat clients" value={rows.filter((r) => r.total > 1).length} hint="More than one case" />
+        <StatTile onCanvas label="Average per client" value={money(rows.length ? Math.round(rows.reduce((t, r) => t + r.paid, 0) / rows.length) : 0)} hint="Collected, all time" />
         <StatTile onCanvas label="Collected" value={money(rows.reduce((s, r) => s + r.paid, 0))} hint="All time" />
       </div>
       <Card className="p-0">
@@ -50,7 +50,7 @@ async function ClientsPage({ searchParams }: { searchParams: Promise<{ q?: strin
                     <td className={table.td}><Link href={`/clients/${r.id}`} className="flex items-center gap-3 font-medium after:absolute after:inset-0"><Avatar name={r.name} size={34} />{r.name}</Link></td>
                     <td className={`${table.td} text-slate-600`}>{r.email ? <span className="flex items-center gap-1.5"><Mail size={13} aria-hidden />{r.email}</span> : <span className="text-slate-400">No email</span>}</td>
                     <td className={table.td}>{r.active > 0 ? <Badge tone="green" dot>{r.active} active</Badge> : <Badge tone="slate" dot>None active</Badge>}<span className="ml-2 text-[11px] text-slate-500">{r.total} total</span></td>
-                    <td className={`${table.td} text-right font-semibold tabular-nums ${r.owed ? "" : "text-slate-400"}`}>{r.owed ? money(r.owed) : "—"}</td>
+                    <td className={`${table.td} text-right font-semibold tabular-nums ${r.owed ? "" : "text-slate-400"}`}>{money(r.owed)}</td>
                     <td className={`${table.td} text-right`}><ChevronRight size={16} aria-hidden className="ml-auto text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-ink" /></td>
                   </tr>
                 ))}

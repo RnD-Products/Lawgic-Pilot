@@ -67,7 +67,7 @@ async function CasesPage({ searchParams }: { searchParams: Promise<{ q?: string;
                 <tr key={c.id} className={`${table.row} group`}>
                   <td className={table.td}>
                     <Link href={`/cases/${c.id}`} className="font-medium text-ink after:absolute after:inset-0 hover:underline">{c.title}</Link>
-                    <p className="mt-0.5 text-[11px] text-slate-500">{c.number || "No case number"}</p>
+                    <p className="mt-0.5 text-[11px] text-slate-500">{c.number && c.number !== "—" ? c.number : "No case number yet"}</p>
                   </td>
                   <td className={`${table.td} whitespace-normal`}>{c.client}</td>
                   <td className={`${table.td} hidden whitespace-normal text-slate-600 2xl:table-cell`}>{c.area}</td>

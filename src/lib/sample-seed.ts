@@ -67,7 +67,7 @@ export async function seedFirmSampleData(db: PrismaClient, firmId: string, owner
             title: m.title, mode: m.mode ?? "in-person", durationSec: m.minutes * 60, consentGiven: true, consentAt: at(m.date, 11),
             consentNames: [c.lead, c.client], summary: m.summary, keyFacts: m.keyFacts, actionItems: m.actionItems,
             clientUpdateDraft: m.clientUpdateDraft ?? null,
-            transcript: m.transcript ? m.transcript.map((s, i) => ({ ...s, start: i * 22, end: i * 22 + 20 })) : undefined,
+            transcript: (m.transcript ?? sampleTranscript(c.lead, c.client, m)).map((s, i) => ({ ...s, start: i * 22, end: i * 22 + 20 })),
             summarySource: "sample", transcriptSource: "sample", state: "APPROVED", approvedById: leadId, createdAt: at(m.date, 11),
           })),
         },
@@ -183,4 +183,13 @@ export async function clearFirmSampleData(db: PrismaClient, firmId: string) {
     if (!used) { await db.caseMember.deleteMany({ where: { userId: u.id } }); await db.user.delete({ where: { id: u.id } }); }
   }
   return caseIds.length;
+}
+
+/** Sample meetings without a written-out transcript get a short one built from their key facts and next steps. */
+function sampleTranscript(lead: string, client: string, m: { keyFacts: string[]; actionItems: string[] }) {
+  const lines = [{ speaker: lead, text: "Thanks for making the time. Let's go over where things stand." }];
+  m.keyFacts.forEach((f, i) => lines.push({ speaker: i % 2 ? lead : client, text: `${f.replace(/\.$/, "")}.` }));
+  if (m.actionItems.length) lines.push({ speaker: lead, text: `Next steps on our side: ${m.actionItems.map((a) => a.charAt(0).toLowerCase() + a.slice(1)).join("; ")}.` });
+  lines.push({ speaker: client, text: "That makes sense. Thank you." });
+  return lines;
 }

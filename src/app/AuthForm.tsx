@@ -5,7 +5,7 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import AuthShell from "@/components/AuthShell";
 import { signIn, signUp } from "@/app/actions/auth";
 
-const field = "h-11 w-full rounded-full border border-[#e4e4e8] bg-white px-4 text-sm text-[#111214] placeholder:text-[#7a7d83] transition hover:border-[#e2e2e6] focus:border-[#111214] focus:outline-none";
+const field = "h-11 w-full rounded-full border border-[#d5d9d9] bg-[#f6f7f7] px-4 text-sm text-[#111214] placeholder:text-[#7a7d83] transition hover:border-[#b9c0c0] focus:border-[#0c2426] focus:bg-white focus:outline-none";
 
 export const DEMO_LOGIN = { email: "demo@lawgicpilot.test", password: "lawgicpilot-demo-2026" };
 
