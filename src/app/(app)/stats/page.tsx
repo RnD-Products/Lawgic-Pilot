@@ -40,7 +40,7 @@ async function StatsPage({ searchParams }: { searchParams: Promise<{ range?: str
     <>
       <PageHeader title="Statistics" subtitle={`Firm-wide view of cases opened ${STAT_RANGES[range].phrase}. Open a case to see its own statistics.`} action={
         <a href={`/api/stats/export?range=${range}`} className={btn.secondary} download><Download size={16} aria-hidden />Export CSV</a>} />
-      <nav aria-label="Date range" className="no-scrollbar scroll-fade mb-5 flex h-10 w-fit max-w-full items-center overflow-x-auto rounded-full bg-muted p-1 text-[13px]">
+      <nav aria-label="Date range" className="no-scrollbar scroll-fade mb-5 flex h-10 w-fit max-w-full items-center overflow-x-auto rounded-full bg-surface p-1 text-[13px]">
         {(Object.keys(STAT_RANGES) as StatRange[]).map((k) => (
           <Link key={k} href={k === "all" ? "/stats" : `/stats?range=${k}`} aria-current={k === range ? "page" : undefined}
             className={`flex h-8 shrink-0 items-center rounded-full px-3.5 ${k === range ? "bg-[#0c2426] font-medium text-white" : "text-slate-500 hover:text-ink"}`}>{STAT_RANGES[k].label}</Link>

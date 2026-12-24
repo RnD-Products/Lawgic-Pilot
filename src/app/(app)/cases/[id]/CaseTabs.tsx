@@ -73,7 +73,7 @@ export default function CaseTabs({ c, links, team, currentUserId, role, preview 
         {tab === "Overview" && <Overview c={c} />}
         {tab === "AI insights" && (
           <>
-            <div role="radiogroup" aria-label="AI insight" className="mb-5 inline-flex h-10 items-center rounded-full bg-muted p-1 text-[13px]">
+            <div role="radiogroup" aria-label="AI insight" className="mb-5 inline-flex h-10 items-center rounded-full bg-surface p-1 text-[13px]">
               {AI_VIEWS.map((v) => (
                 <button key={v} type="button" role="radio" aria-checked={aiView === v} onClick={() => setAiView(v)}
                   className={`h-8 rounded-full px-4 transition ${aiView === v ? "bg-brand-600 font-medium text-white" : "text-slate-600 hover:text-ink"}`}>{v}</button>
