@@ -228,7 +228,7 @@ export function LinkMenu({ label, items }: { label: string; items: { label: stri
       <summary className="flex h-9 cursor-pointer list-none items-center gap-2 rounded-full border border-line bg-white px-3.5 text-xs font-medium text-ink hover:border-[#0c2426]/30 [&::-webkit-details-marker]:hidden">
         {label}<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className="transition group-open:rotate-180"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
       </summary>
-      <ul className="absolute right-0 z-20 mt-1.5 max-h-72 w-52 overflow-auto rounded-xl border border-line bg-white p-1.5 shadow-lg">
+      <ul className="absolute left-0 z-20 mt-1.5 md:left-auto md:right-0 max-h-72 w-52 overflow-auto rounded-xl border border-line bg-white p-1.5 shadow-lg">
         {items.map((it) => <li key={it.href}><Link href={it.href} aria-current={it.current ? "true" : undefined} className={`block rounded-lg px-3 py-2 text-sm hover:bg-muted ${it.current ? "font-medium text-ink" : "text-slate-600"}`}>{it.label}</Link></li>)}
       </ul>
     </details>

@@ -220,9 +220,10 @@ select:not([multiple]):not([size]) {
   table.table-stack td:first-child { padding-right: 56px !important; }
   table.table-stack td:last-child:not(:first-child):is(:has(button), :has(> svg), :has(> a > svg)) { position: absolute; top: 12px; right: 12px; width: auto; margin: 0; }
   table.table-stack td:empty { display: none; }
-  /* A row with its own action button (like Send): the button sits at the bottom, the ⋯ menu stays top right. */
-  table.table-stack td:last-child:not(:first-child):has(button:not([aria-haspopup])) { position: static; width: 100%; margin-top: 12px; }
-  table.table-stack td:last-child:not(:first-child):has(button:not([aria-haspopup])) .row-menu { position: absolute; top: 12px; right: 12px; }
+  /* A row with its own action button (like Send): the button sits at the bottom, the ⋯ menu stays top right.
+     Buttons inside an open menu or dialog don't count, or the row would grow when one opens. */
+  table.table-stack td:last-child:not(:first-child):has(button:not([aria-haspopup], [role="menu"] *, [role="dialog"] *)) { position: static; width: 100%; margin-top: 12px; }
+  table.table-stack td:last-child:not(:first-child):has(button:not([aria-haspopup], [role="menu"] *, [role="dialog"] *)) .row-menu { position: absolute; top: 12px; right: 12px; }
   table.table-stack td [class*="max-w-"] { max-width: 100% !important; }
 }
 
