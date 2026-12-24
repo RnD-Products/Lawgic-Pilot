@@ -9,7 +9,7 @@ import { fmtDate, isoDay, money } from "@/lib/format";
 import { invoiceDue } from "@/lib/clients";
 import { Card, Badge, SectionTitle, EmptyState, StatTile, stageTone, table } from "@/components/ui";
 import { Avatar } from "@/components/SidebarUser";
-import { PageSkeleton } from "@/components/Skeleton";
+import { ClientSkeleton } from "@/components/skeletons";
 import { can } from "@/lib/permissions";
 import TrustCard from "./TrustCard";
 import PageName from "@/components/PageName";
@@ -94,5 +94,5 @@ async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
 }
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
-  return <Suspense fallback={<PageSkeleton />}><ClientPage params={params} /></Suspense>;
+  return <Suspense fallback={<ClientSkeleton />}><ClientPage params={params} /></Suspense>;
 }

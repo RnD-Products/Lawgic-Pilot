@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { db } from "@/lib/db";
 import { requirePermission, caseScope } from "@/lib/auth";
 import { money, fmtDate } from "@/lib/format";
-import { PageSkeleton } from "@/components/Skeleton";
+import { StatementSkeleton } from "@/components/skeletons";
 import { Card, Badge, btn, table } from "@/components/ui";
 import PrintButton from "./PrintButton";
 
@@ -67,5 +67,5 @@ async function Statement({ params }: { params: Promise<{ clientId: string }> }) 
 }
 
 export default function Page(props: { params: Promise<{ clientId: string }> }) {
-  return <Suspense fallback={<PageSkeleton />}><Statement {...props} /></Suspense>;
+  return <Suspense fallback={<StatementSkeleton />}><Statement {...props} /></Suspense>;
 }

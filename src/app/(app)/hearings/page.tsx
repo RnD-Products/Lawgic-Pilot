@@ -5,7 +5,7 @@ import { requireUser, caseScope } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { fmtDate, isoDay, today, daysFromToday } from "@/lib/format";
 import { Card, PageHeader, SectionTitle, EmptyState, StatTile, ButtonLink, table } from "@/components/ui";
-import { PageSkeleton } from "@/components/Skeleton";
+import { HearingsSkeleton } from "@/components/skeletons";
 import { FilterTabs, SearchBox, qs } from "@/components/ListControls";
 
 type Row = { key: string; date: string; title: string; caseId: string; caseTitle: string; client: string; court: string; judge: string; kind: "upcoming" | "past"; outcome?: string; nextDate?: string; hearingId?: string };
@@ -79,5 +79,5 @@ async function HearingsPage({ searchParams }: { searchParams: Promise<{ q?: stri
 }
 
 export default function Page(props: { searchParams: Promise<{ q?: string; view?: string }> }) {
-  return <Suspense fallback={<PageSkeleton />}><HearingsPage {...props} /></Suspense>;
+  return <Suspense fallback={<HearingsSkeleton />}><HearingsPage {...props} /></Suspense>;
 }

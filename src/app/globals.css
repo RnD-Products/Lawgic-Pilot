@@ -235,3 +235,8 @@ select:not([multiple]):not([size]) {
 @keyframes page-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .page-enter { animation: page-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 @media (prefers-reduced-motion: reduce) { .page-enter { animation: none; } }
+
+/* Loading shapes: a soft light sweeps left to right across each grey shape. */
+@keyframes sk-sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.sk { background: linear-gradient(90deg, rgb(12 36 38 / 0.06) 30%, rgb(12 36 38 / 0.11) 50%, rgb(12 36 38 / 0.06) 70%) 0 0 / 300% 100%; animation: sk-sweep 1.5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { requirePermission } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { PageSkeleton } from "@/components/Skeleton";
+import { SecuritySettingsSkeleton } from "@/components/skeletons";
 import SecurityCenter from "./SecurityCenter";
 
 async function Content() {
@@ -24,5 +24,5 @@ async function Content() {
 }
 
 export default function Page() {
-  return <Suspense fallback={<PageSkeleton />}><Content /></Suspense>;
+  return <Suspense fallback={<SecuritySettingsSkeleton />}><Content /></Suspense>;
 }

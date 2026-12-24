@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { requirePermission } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { PageSkeleton } from "@/components/Skeleton";
+import { TeamSettingsSkeleton } from "@/components/skeletons";
 import { assignableRoles } from "@/lib/permissions";
 import TeamManager, { type TeamMember } from "./TeamManager";
 
@@ -26,5 +26,5 @@ async function Content() {
 }
 
 export default function Page() {
-  return <Suspense fallback={<PageSkeleton />}><Content /></Suspense>;
+  return <Suspense fallback={<TeamSettingsSkeleton />}><Content /></Suspense>;
 }

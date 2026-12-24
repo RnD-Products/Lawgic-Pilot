@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { PageSkeleton } from "@/components/Skeleton";
+import { AdminSkeleton } from "@/components/skeletons";
 import { PageHeader } from "@/components/ui";
 import PlatformConsole, { type FirmRow, type RecentUser } from "./PlatformConsole";
 
@@ -35,5 +35,5 @@ async function Content() {
 }
 
 export default function Page() {
-  return <Suspense fallback={<PageSkeleton />}><Content /></Suspense>;
+  return <Suspense fallback={<AdminSkeleton />}><Content /></Suspense>;
 }

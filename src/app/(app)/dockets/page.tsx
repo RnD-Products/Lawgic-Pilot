@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { requireUser, caseScope, requirePreview } from "@/lib/auth";
 import { listCases } from "@/lib/queries";
 import { today } from "@/lib/format";
-import { PageSkeleton } from "@/components/Skeleton";
+import { DocketsSkeleton } from "@/components/skeletons";
 import DocketsClient from "./DocketsClient";
 
 async function Content() {
@@ -14,5 +14,5 @@ async function Content() {
 
 // Phase 3 front end: docket entries, court connections and e-filing are simulated demo data.
 export default function Page() {
-  return <Suspense fallback={<PageSkeleton />}><Content /></Suspense>;
+  return <Suspense fallback={<DocketsSkeleton />}><Content /></Suspense>;
 }

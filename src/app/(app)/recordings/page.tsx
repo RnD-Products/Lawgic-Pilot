@@ -5,7 +5,7 @@ import { requirePermission, caseScope } from "@/lib/auth";
 import { db, strings } from "@/lib/db";
 import { fmtDate, fmtDuration, isoDay, daysFromToday } from "@/lib/format";
 import { Card, PageHeader, Badge, SectionTitle, EmptyState, StatTile, ButtonLink, table } from "@/components/ui";
-import { PageSkeleton } from "@/components/Skeleton";
+import { RecordingsSkeleton } from "@/components/skeletons";
 import { FilterTabs, SearchBox, qs } from "@/components/ListControls";
 
 type Seg = { text?: string };
@@ -82,5 +82,5 @@ async function RecordingsPage({ searchParams }: { searchParams: Promise<{ q?: st
 }
 
 export default function Page(props: { searchParams: Promise<{ q?: string; view?: string; case?: string }> }) {
-  return <Suspense fallback={<PageSkeleton />}><RecordingsPage {...props} /></Suspense>;
+  return <Suspense fallback={<RecordingsSkeleton />}><RecordingsPage {...props} /></Suspense>;
 }

@@ -7,7 +7,7 @@ import { can } from "@/lib/permissions";
 import { db, strings } from "@/lib/db";
 import { fmtDate, isoDay, money } from "@/lib/format";
 import { Card, PageHeader, EmptyState, field } from "@/components/ui";
-import { PageSkeleton } from "@/components/Skeleton";
+import { SearchSkeleton } from "@/components/skeletons";
 import { invoiceStatus } from "@/lib/queries";
 
 type Hit = { href: string; title: string; detail: string; snippet?: string };
@@ -97,5 +97,5 @@ async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string
 }
 
 export default function Page(props: { searchParams: Promise<{ q?: string }> }) {
-  return <Suspense fallback={<PageSkeleton />}><SearchPage {...props} /></Suspense>;
+  return <Suspense fallback={<SearchSkeleton />}><SearchPage {...props} /></Suspense>;
 }

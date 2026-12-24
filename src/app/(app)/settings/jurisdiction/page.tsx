@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { requirePermission } from "@/lib/auth";
-import { PageSkeleton } from "@/components/Skeleton";
+import { JurisdictionSettingsSkeleton } from "@/components/skeletons";
 import JurisdictionForm from "./JurisdictionForm";
 
 async function Content() {
@@ -13,5 +13,5 @@ async function Content() {
 }
 
 export default function Page() {
-  return <Suspense fallback={<PageSkeleton />}><Content /></Suspense>;
+  return <Suspense fallback={<JurisdictionSettingsSkeleton />}><Content /></Suspense>;
 }

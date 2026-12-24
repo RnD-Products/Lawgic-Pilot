@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { PageSkeleton } from "@/components/Skeleton";
+import { HearingNewSkeleton } from "@/components/skeletons";
 import { requireUser, caseScope } from "@/lib/auth";
 import { activeCaseOptions } from "@/lib/queries";
 import { aiEnabled } from "@/lib/ai";
@@ -13,5 +13,5 @@ async function Content() {
 
 // Data is read at request time; the page streams in behind its own boundary so client navigations show a skeleton instantly.
 export default function Page() {
-  return <Suspense fallback={<PageSkeleton />}><Content /></Suspense>;
+  return <Suspense fallback={<HearingNewSkeleton />}><Content /></Suspense>;
 }

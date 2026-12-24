@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { PageSkeleton } from "@/components/Skeleton";
+import { CasesSkeleton } from "@/components/skeletons";
 import Link from "next/link";
 import { Briefcase, Search, SearchX, ChevronRight } from "lucide-react";
 import { requireUser, caseScope } from "@/lib/auth";
@@ -91,5 +91,5 @@ async function CasesPage({ searchParams }: { searchParams: Promise<{ q?: string;
 
 // Data is read at request time; the page streams in behind its own boundary so client navigations show a skeleton instantly.
 export default function Page(props: { searchParams: Promise<{ q?: string; view?: string }> }) {
-  return <Suspense fallback={<PageSkeleton />}><CasesPage {...props} /></Suspense>;
+  return <Suspense fallback={<CasesSkeleton />}><CasesPage {...props} /></Suspense>;
 }

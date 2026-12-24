@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { requireUser, caseScope, requirePreview } from "@/lib/auth";
 import { activeCaseOptions } from "@/lib/queries";
-import { PageSkeleton } from "@/components/Skeleton";
+import { KnowledgeSkeleton } from "@/components/skeletons";
 import KnowledgeClient from "./KnowledgeClient";
 
 async function Content() {
@@ -12,5 +12,5 @@ async function Content() {
 
 // Phase 3 front end: the library is sample content; "Use in case" saves a real copy into the case.
 export default function Page() {
-  return <Suspense fallback={<PageSkeleton />}><Content /></Suspense>;
+  return <Suspense fallback={<KnowledgeSkeleton />}><Content /></Suspense>;
 }

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Sidebar from "@/components/Sidebar";
 import SidebarUser from "@/components/SidebarUser";
 import TopBar from "@/components/TopBar";
-import { PageSkeleton, UserSkeleton } from "@/components/Skeleton";
+import { UserSkeleton } from "@/components/Skeleton";
 import DemoBanner from "@/components/DemoBanner";
 import { usesTempDemoDb } from "@/lib/demo-session";
 import { Toaster } from "@/components/ui/Toast";
@@ -19,7 +19,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           {usesTempDemoDb() && <DemoBanner />}
           <TopBar />
           <main className="w-full flex-1 px-4 pb-24 pt-6 md:px-8 md:py-7">
-            <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
+            <Suspense fallback={null}>{children}</Suspense>
           </main>
         </div>
       </div>

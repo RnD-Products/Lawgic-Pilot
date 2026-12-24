@@ -6,7 +6,7 @@ import { can } from "@/lib/permissions";
 import { purgeExpired, KEEP_DAYS } from "@/lib/trash";
 import { fmtDate, isoDay, today } from "@/lib/format";
 import { Card, PageHeader, EmptyState, table } from "@/components/ui";
-import { PageSkeleton } from "@/components/Skeleton";
+import { DeletedSkeleton } from "@/components/skeletons";
 import DeletedActions from "./DeletedActions";
 
 async function DeletedPage() {
@@ -54,5 +54,5 @@ async function DeletedPage() {
 }
 
 export default function Page() {
-  return <Suspense fallback={<PageSkeleton />}><DeletedPage /></Suspense>;
+  return <Suspense fallback={<DeletedSkeleton />}><DeletedPage /></Suspense>;
 }

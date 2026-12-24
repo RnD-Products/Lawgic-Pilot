@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { requirePermission, caseScope, requirePreview } from "@/lib/auth";
 import { listCases } from "@/lib/queries";
-import { PageSkeleton } from "@/components/Skeleton";
+import { AnalyticsSkeleton } from "@/components/skeletons";
 import AnalyticsClient from "./AnalyticsClient";
 
 async function Content() {
@@ -13,5 +13,5 @@ async function Content() {
 
 // Phase 3 front end: all analytics are made-up demo numbers until a court-data provider is connected.
 export default function Page() {
-  return <Suspense fallback={<PageSkeleton />}><Content /></Suspense>;
+  return <Suspense fallback={<AnalyticsSkeleton />}><Content /></Suspense>;
 }

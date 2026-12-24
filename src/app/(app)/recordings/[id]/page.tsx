@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { requirePermission, caseScope } from "@/lib/auth";
 import { db, strings } from "@/lib/db";
 import { fmtDuration, isoDay } from "@/lib/format";
-import { PageSkeleton } from "@/components/Skeleton";
+import { RecordingSkeleton } from "@/components/skeletons";
 import RecordingView from "./RecordingView";
 import PageName from "@/components/PageName";
 
@@ -24,5 +24,5 @@ async function Recording({ params }: { params: Promise<{ id: string }> }) {
 }
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
-  return <Suspense fallback={<PageSkeleton />}><Recording params={params} /></Suspense>;
+  return <Suspense fallback={<RecordingSkeleton />}><Recording params={params} /></Suspense>;
 }

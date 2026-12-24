@@ -5,7 +5,7 @@ import { requireUser, caseScope } from "@/lib/auth";
 import { db, strings } from "@/lib/db";
 import { fmtDate, fmtSize, isoDay } from "@/lib/format";
 import { Card, PageHeader, Badge, SectionTitle, EmptyState, StatTile, Tag, ButtonLink, Pager, LinkMenu, table } from "@/components/ui";
-import { PageSkeleton } from "@/components/Skeleton";
+import { DocumentsSkeleton } from "@/components/skeletons";
 import { FilterTabs, SearchBox, qs } from "@/components/ListControls";
 import DocumentActions from "./DocumentActions";
 
@@ -80,5 +80,5 @@ async function DocumentsPage({ searchParams }: { searchParams: Promise<{ q?: str
 }
 
 export default function Page(props: { searchParams: Promise<{ q?: string; view?: string; type?: string; page?: string }> }) {
-  return <Suspense fallback={<PageSkeleton />}><DocumentsPage {...props} /></Suspense>;
+  return <Suspense fallback={<DocumentsSkeleton />}><DocumentsPage {...props} /></Suspense>;
 }

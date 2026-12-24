@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { requirePermission, caseScope } from "@/lib/auth";
 import { listCases } from "@/lib/queries";
 import { suggestTime } from "@/lib/demo/time";
-import { PageSkeleton } from "@/components/Skeleton";
+import { TimeSkeleton } from "@/components/skeletons";
 import { ListPlus, Clock, Briefcase } from "lucide-react";
 import { Card, PageHeader, Stat } from "@/components/ui";
 import TimeSuggestions from "@/components/TimeSuggestions";
@@ -26,5 +26,5 @@ async function Content() {
 }
 
 export default function Page() {
-  return <Suspense fallback={<PageSkeleton />}><Content /></Suspense>;
+  return <Suspense fallback={<TimeSkeleton />}><Content /></Suspense>;
 }

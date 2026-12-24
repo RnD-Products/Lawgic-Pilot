@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { requireUser, caseScope } from "@/lib/auth";
 import { listCases } from "@/lib/queries";
-import { PageSkeleton } from "@/components/Skeleton";
+import { TemplatesSkeleton } from "@/components/skeletons";
 import TemplatesClient from "./TemplatesClient";
 
 async function Content() {
@@ -16,5 +16,5 @@ async function Content() {
 }
 
 export default function Page() {
-  return <Suspense fallback={<PageSkeleton />}><Content /></Suspense>;
+  return <Suspense fallback={<TemplatesSkeleton />}><Content /></Suspense>;
 }

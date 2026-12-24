@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { money, invoiceDue } from "@/lib/clients";
 import { Card, PageHeader, Badge, SectionTitle, EmptyState, StatTile, table } from "@/components/ui";
 import { Avatar } from "@/components/SidebarUser";
-import { PageSkeleton } from "@/components/Skeleton";
+import { ClientsSkeleton } from "@/components/skeletons";
 import { FilterTabs, SearchBox, qs } from "@/components/ListControls";
 
 async function ClientsPage({ searchParams }: { searchParams: Promise<{ q?: string; view?: string }> }) {
@@ -68,5 +68,5 @@ async function ClientsPage({ searchParams }: { searchParams: Promise<{ q?: strin
 }
 
 export default function Page(props: { searchParams: Promise<{ q?: string; view?: string }> }) {
-  return <Suspense fallback={<PageSkeleton />}><ClientsPage {...props} /></Suspense>;
+  return <Suspense fallback={<ClientsSkeleton />}><ClientsPage {...props} /></Suspense>;
 }

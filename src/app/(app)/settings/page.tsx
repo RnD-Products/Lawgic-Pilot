@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { PageSkeleton } from "@/components/Skeleton";
+import { FirmSettingsSkeleton } from "@/components/skeletons";
 import Link from "next/link";
 import { requirePermission } from "@/lib/auth";
 import { Card, Badge, SectionTitle } from "@/components/ui";
@@ -51,5 +51,5 @@ async function SettingsPage() {
 
 // Data is read at request time; the page streams in behind its own boundary so client navigations show a skeleton instantly.
 export default function Page() {
-  return <Suspense fallback={<PageSkeleton />}><SettingsPage /></Suspense>;
+  return <Suspense fallback={<FirmSettingsSkeleton />}><SettingsPage /></Suspense>;
 }

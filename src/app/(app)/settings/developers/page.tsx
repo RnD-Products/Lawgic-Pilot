@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { PlugZap } from "lucide-react";
 import { requirePermission } from "@/lib/auth";
-import { PageSkeleton } from "@/components/Skeleton";
+import { DevelopersSettingsSkeleton } from "@/components/skeletons";
 import { Card, Badge, SectionTitle } from "@/components/ui";
 import { aiEnabled } from "@/lib/ai";
 import { transcriptionEnabled } from "@/lib/transcribe";
@@ -37,5 +37,5 @@ async function Content() {
 }
 
 export default function Page() {
-  return <Suspense fallback={<PageSkeleton />}><Content /></Suspense>;
+  return <Suspense fallback={<DevelopersSettingsSkeleton />}><Content /></Suspense>;
 }

@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { isoDay } from "@/lib/format";
 import { listCases } from "@/lib/queries";
 import { PRACTICE_AREAS } from "@/lib/format";
-import { PageSkeleton } from "@/components/Skeleton";
+import { IntakeSkeleton } from "@/components/skeletons";
 import IntakeClient from "./IntakeClient";
 
 async function Content() {
@@ -30,5 +30,5 @@ async function Content() {
 
 // Leads are stored per firm; the engagement letter is sent from the firm's own email or e-signature tool.
 export default function Page() {
-  return <Suspense fallback={<PageSkeleton />}><Content /></Suspense>;
+  return <Suspense fallback={<IntakeSkeleton />}><Content /></Suspense>;
 }

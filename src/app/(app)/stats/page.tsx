@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { PageSkeleton } from "@/components/Skeleton";
+import { StatsSkeleton } from "@/components/skeletons";
 import { requirePermission, caseScope } from "@/lib/auth";
 import { listCases, listInvoices } from "@/lib/queries";
 import { money } from "@/lib/format";
@@ -69,5 +69,5 @@ async function StatsPage({ searchParams }: { searchParams: Promise<{ range?: str
 
 // Data is read at request time; the page streams in behind its own boundary so client navigations show a skeleton instantly.
 export default function Page(props: { searchParams: Promise<{ range?: string }> }) {
-  return <Suspense fallback={<PageSkeleton />}><StatsPage {...props} /></Suspense>;
+  return <Suspense fallback={<StatsSkeleton />}><StatsPage {...props} /></Suspense>;
 }

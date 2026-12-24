@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
-import { PageSkeleton } from "@/components/Skeleton";
+import { AccountSettingsSkeleton } from "@/components/skeletons";
 import { ROLE_INFO, type RoleKey } from "@/lib/permissions";
 import AccountForms from "./AccountForms";
 
@@ -14,5 +14,5 @@ async function Content() {
 }
 
 export default function Page() {
-  return <Suspense fallback={<PageSkeleton />}><Content /></Suspense>;
+  return <Suspense fallback={<AccountSettingsSkeleton />}><Content /></Suspense>;
 }

@@ -4,7 +4,7 @@ import { requireUser, caseScope } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { isoDay, today, daysFromToday } from "@/lib/format";
 import { Card, PageHeader, SectionTitle, EmptyState, StatTile } from "@/components/ui";
-import { PageSkeleton } from "@/components/Skeleton";
+import { TasksSkeleton } from "@/components/skeletons";
 import { FilterTabs, SearchBox, qs } from "@/components/ListControls";
 import { can } from "@/lib/permissions";
 import TaskList, { type TaskRow } from "./TaskList";
@@ -54,5 +54,5 @@ async function TasksPage({ searchParams }: { searchParams: Promise<{ q?: string;
 }
 
 export default function Page(props: { searchParams: Promise<{ q?: string; view?: string }> }) {
-  return <Suspense fallback={<PageSkeleton />}><TasksPage {...props} /></Suspense>;
+  return <Suspense fallback={<TasksSkeleton />}><TasksPage {...props} /></Suspense>;
 }

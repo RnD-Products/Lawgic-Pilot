@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { PageSkeleton } from "@/components/Skeleton";
+import { BillingSkeleton } from "@/components/skeletons";
 import Link from "next/link";
 import { Receipt, Wallet, Landmark, AlertCircle, Info, Users } from "lucide-react";
 import { db } from "@/lib/db";
@@ -113,5 +113,5 @@ async function BillingPage({ searchParams }: { searchParams: Promise<{ view?: st
 
 // Data is read at request time; the page streams in behind its own boundary so client navigations show a skeleton instantly.
 export default function Page(props: { searchParams: Promise<{ view?: string; all?: string }> }) {
-  return <Suspense fallback={<PageSkeleton />}><BillingPage {...props} /></Suspense>;
+  return <Suspense fallback={<BillingSkeleton />}><BillingPage {...props} /></Suspense>;
 }
