@@ -47,7 +47,7 @@ async function Results({ q }: { q: string }) {
       const lines = Array.isArray(m.transcript) ? (m.transcript as { text?: string }[]).map((s) => s.text ?? "").join(" ") : "";
       return has(m.title, m.summary, lines, m.case.title) ? { href: `/recordings/${m.id}`, title: m.title, detail: `${m.case.title} · ${fmtDate(isoDay(m.createdAt))}`, snippet: m.title.toLowerCase().includes(n) ? undefined : snip(`${m.summary ?? ""} ${lines}`, n) } : null;
     }).filter((x): x is Hit => x !== null) },
-    { label: "Invoices", icon: Receipt, hits: invoices.filter((i) => has(i.number, i.client.name, i.description)).map((i) => ({ href: `/cases/${i.caseId}?tab=billing`, title: `${i.number} · ${money(i.amountCents / 100)}`, detail: `${i.client.name} · ${i.case.title}` })) },
+    { label: "Invoices", icon: Receipt, hits: invoices.filter((i) => has(i.number, i.client.name, i.description)).map((i) => ({ href: `/cases/${i.caseId}?tab=billing`, title: `${i.number} · ${money(i.amountCents / 100)}`, detail: `${invoiceStatus(i)} · ${i.client.name} · ${i.case.title}` })) },
     { label: "Tasks", icon: ListChecks, more: `/tasks?view=all&q=${encodeURIComponent(q)}`, hits: tasks.filter((t) => has(t.text)).map((t) => ({ href: `/cases/${t.case.id}?tab=tasks`, title: t.text, detail: `${t.case.title}${t.done ? " · done" : ""}` })) },
   ].filter((g) => g.hits.length);
   const total = groups.reduce((s, g) => s + g.hits.length, 0);
@@ -86,7 +86,7 @@ async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string
       <form role="search" className="relative mb-6 max-w-2xl">
         <Search size={18} aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" />
         <label htmlFor="search-page" className="sr-only">Search everything</label>
-        <input id="search-page" name="q" type="search" defaultValue={q} autoFocus placeholder="Search cases, clients, documents, transcripts, invoices…" className={`${field} h-12 w-full rounded-full pl-12 text-base`} />
+        <input id="search-page" name="q" type="search" defaultValue={q} autoFocus={!q} placeholder="Search cases, clients, documents, transcripts, invoices…" className={`${field} h-12 w-full rounded-full pl-12 text-base focus-visible:outline-none`} />
       </form>
       {q.trim().length >= 2 ? <Results q={q} /> : (
         <Card><EmptyState icon={Search} title="Search your whole workspace" hint="Type at least 2 letters. Search looks inside document text and meeting transcripts too." /></Card>

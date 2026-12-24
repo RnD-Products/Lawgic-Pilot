@@ -66,7 +66,7 @@ export default function TemplatesClient({ cases, firm, lawyer, areas }: { cases:
           </ul>
         </Card>
 
-        <Card className="lg:col-span-3">
+        <Card className="flex flex-col lg:col-span-3">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div><h2 className="font-semibold">{t.name}</h2><p className="text-xs text-slate-500">{t.kind}{t.kind === "Court form" && " · sample layout; check your court's current official form before filing"}</p></div>
             <label className="text-sm">Fill from case
@@ -79,12 +79,12 @@ export default function TemplatesClient({ cases, firm, lawyer, areas }: { cases:
           <div className="mt-4 flex flex-wrap gap-1" aria-label="Insert merge field">
             {MERGE_FIELDS.map((f) => <button key={f} onClick={() => insert(f)} className="rounded-md border border-line bg-muted px-2 py-0.5 font-mono text-[11px] hover:bg-slate-100">{`{{${f}}}`}</button>)}
           </div>
-          <div className="mt-3 grid gap-4 md:grid-cols-2">
-            <label className="text-sm font-medium">Template
-              <textarea ref={editor} value={t.body} onChange={(e) => setBody(e.target.value)} rows={16} className="mt-1 block h-[22.5rem] w-full resize-none rounded-lg border border-transparent bg-muted px-3.5 py-3 transition hover:border-line focus:border-accent-500 focus:bg-surface font-mono text-xs font-normal" />
+          <div className="mt-3 grid flex-1 gap-4 md:grid-cols-2">
+            <label className="flex flex-col text-sm font-medium">Template
+              <textarea ref={editor} value={t.body} onChange={(e) => setBody(e.target.value)} rows={16} className="mt-1 block min-h-[22.5rem] w-full flex-1 resize-none rounded-lg border border-line bg-white p-4 font-mono text-xs font-normal leading-relaxed transition hover:border-slate-300 focus:border-accent-500" />
             </label>
-            <div className="text-sm font-medium">Preview
-              <pre tabIndex={0} aria-label="Document preview" className="mt-1 h-[22.5rem] overflow-auto whitespace-pre-wrap rounded-lg border border-line bg-surface p-4 font-serif text-sm font-normal leading-relaxed text-slate-800">{preview}</pre>
+            <div className="flex flex-col text-sm font-medium">Preview
+              <pre tabIndex={0} aria-label="Document preview" className="mt-1 min-h-[22.5rem] flex-1 overflow-auto whitespace-pre-wrap rounded-lg border border-line bg-white p-4 font-serif text-sm font-normal leading-relaxed text-slate-800">{preview}</pre>
             </div>
           </div>
           {missing.length > 0 && <p className="mt-2 text-xs text-slate-700">Missing from this case: {missing.join(", ")}. They show as [field] in the document.</p>}

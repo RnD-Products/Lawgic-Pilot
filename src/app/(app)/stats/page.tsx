@@ -56,9 +56,12 @@ async function StatsPage({ searchParams }: { searchParams: Promise<{ range?: str
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card><SectionTitle icon={Briefcase} title="Cases by practice area" subtitle="All cases in this period" /><Bars rows={count(cases.map((c) => c.area))} /></Card>
         <Card><SectionTitle icon={Layers} title="Active cases by stage" subtitle="Where open matters stand" /><Bars rows={count(cases.filter((c) => c.status === "Active").map((c) => c.stage))} /></Card>
-        <Card><SectionTitle icon={Users} title="Workload by lawyer" subtitle="Hours logged" /><Bars rows={Object.entries(cases.reduce<Record<string, number>>((a, c) => ({ ...a, [c.lead]: (a[c.lead] ?? 0) + c.hours }), {}))} /></Card>
-        <Card><SectionTitle icon={Gavel} title="Outcomes" subtitle="Closed cases" /><Bars rows={count(closed.map((c) => c.outcome ?? "Other"))} /></Card>
-        <Card className="lg:col-span-2"><SectionTitle icon={DollarSign} title="Revenue by case" subtitle="Top 10 by amount billed" /><Bars fill="bg-highlight-500" fmt={(v) => "$" + Math.round(v).toLocaleString("en-US")} rows={cases.filter((c) => c.billed > 0).sort((a, b) => b.billed - a.billed).slice(0, 10).map((c) => [c.title, c.billed])} /></Card>
+        <Card><SectionTitle icon={Users} title="Workload by lawyer" subtitle="Hours logged" /><Bars rows={Object.entries(cases.reduce<Record<string, number>>((a, c) => ({ ...a, [c.lead]: (a[c.lead] ?? 0) + c.hours }), {})).sort((a, b) => b[1] - a[1])} /></Card>
+        <Card><SectionTitle icon={Gavel} title="Outcomes" subtitle="Closed cases" /><Bars rows={count(closed.map((c) => c.outcome ?? "Other"))} />
+          {closed.length > 0 && <><h3 className="mt-6 text-xs font-medium text-slate-500">Recently closed</h3>
+            <ul className="mt-2 divide-y divide-line text-sm">{closed.slice(0, 6).map((c) => <li key={c.id} className="flex items-center justify-between gap-3 py-2.5"><Link href={`/cases/${c.id}`} className="min-w-0 truncate hover:underline">{c.title}</Link><span className="shrink-0 text-xs text-slate-500">{c.outcome ?? "Other"}</span></li>)}</ul></>}
+        </Card>
+        <Card className="lg:col-span-2"><SectionTitle icon={DollarSign} title="Revenue by case" subtitle="Top 10 by amount billed" /><Bars fill="bg-[#40ce82]" fmt={(v) => "$" + Math.round(v).toLocaleString("en-US")} rows={cases.filter((c) => c.billed > 0).sort((a, b) => b.billed - a.billed).slice(0, 10).map((c) => [c.title, c.billed])} /></Card>
       </div>
     </>
   );

@@ -79,12 +79,12 @@ export default function IntakeClient({ leads, cases, areas, firm, lawyer, previe
       <Tabs tabs={TABS} value={tab} onChange={setTab} label="Intake sections">
       {tab === "Board" ? (
         <div className="-mx-1 overflow-x-auto pb-2">
-          <div className="grid min-w-[1080px] grid-cols-6 gap-3 px-1">
+          <div className="grid min-w-[1260px] grid-cols-6 gap-3 px-1 lg:min-w-[1080px]">
             {BOARD.map((st) => {
               const items = subs.filter((x) => x.status === st);
               return (
-                <section key={st} aria-label={st} className="rounded-2xl bg-muted/60 p-2.5">
-                  <h2 className="flex items-center justify-between px-1.5 pb-2 pt-1 font-sans text-[13px] font-medium"><span className="flex items-center gap-2"><Badge tone={STATUS_TONE[st]}>{st}</Badge></span><span className="text-xs tabular-nums text-slate-500">{items.length}</span></h2>
+                <section key={st} aria-label={st} className="min-h-[calc(100dvh-340px)] rounded-2xl bg-muted/60 p-2.5">
+                  <h2 className="flex items-center justify-between px-1.5 pb-2 pt-1 font-sans text-[13px] font-medium"><span>{st}</span><span className="text-xs tabular-nums text-slate-500">{items.length}</span></h2>
                   <ul className="grid gap-2">
                     {items.map((x) => (
                       <li key={x.id}>
