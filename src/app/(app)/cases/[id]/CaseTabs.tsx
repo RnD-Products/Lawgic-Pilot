@@ -25,7 +25,7 @@ const AI_VIEWS = ["Case prep", "Strategy", "Outlook"] as const;
 const slug = (t: string) => t.toLowerCase().replace(/\s+/g, "-");
 type Tab = (typeof TABS)[number];
 const ICONS = { Overview: LayoutGrid, "AI insights": Sparkles, Documents: FileText, Meetings: Mic, Hearings: Gavel, Tasks: ListChecks, Billing: Receipt, "Client portal": Share2 } as const;
-const Count = ({ n }: { n: number }) => n > 0 ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-muted px-1.5 text-[11px] font-semibold text-slate-600 group-data-[active]/tab:bg-brand-600 group-data-[active]/tab:text-white">{n}</span> : null;
+const Count = ({ n }: { n: number }) => n > 0 ? <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-muted px-1.5 font-sans text-[11px] leading-none tabular-nums font-semibold text-slate-600 group-data-[active]/tab:bg-brand-600 group-data-[active]/tab:text-white">{n}</span> : null;
 
 type Props = { c: CaseView; links: ShareLinkView[]; team: TeamMember[]; currentUserId: string; role: string; preview?: boolean };
 const TAB_PERM: Partial<Record<Tab, Permission>> = { Meetings: "recordings.view", Billing: "billing.view", "AI insights": "ai.use", "Client portal": "share.manage" };
@@ -66,7 +66,7 @@ export default function CaseTabs({ c, links, team, currentUserId, role, preview 
       </>} />
       <h1 className="sr-only">{c.title}</h1>
       <Tabs tabs={tabs} value={tab} onChange={setTab} label="Case sections" icons={ICONS}
-        extra={(t) => t === "Overview" ? (drafts > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-muted px-1.5 text-[11px] font-semibold text-slate-700">{drafts}<span className="sr-only"> client updates to approve</span></span>)
+        extra={(t) => t === "Overview" ? (drafts > 0 && <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-muted px-1.5 font-sans text-[11px] leading-none tabular-nums font-semibold text-slate-700">{drafts}<span className="sr-only"> client updates to approve</span></span>)
           : t === "Documents" ? <Count n={c.docs.length} /> : t === "Meetings" ? <Count n={c.meetings.length} /> : t === "Hearings" ? <Count n={c.hearings.length} />
           : t === "Tasks" ? <Count n={c.tasks.filter((x) => !x.done).length} /> : t === "Billing" ? <Count n={c.invoices.length} /> : null}>
 

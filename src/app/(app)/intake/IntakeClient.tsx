@@ -89,7 +89,7 @@ export default function IntakeClient({ leads, cases, areas, firm, lawyer, previe
                 <section key={st} aria-label={st} className="flex min-h-[calc(100dvh-340px)] min-w-0 flex-col rounded-2xl bg-[#f6f7f7] p-2 ring-1 ring-[#0c2426]/[0.05]">
                   <h2 className="mb-2 flex h-11 items-center justify-between gap-2 rounded-xl bg-white px-3 font-sans text-[13px] font-semibold text-ink shadow-[0_1px_2px_rgba(12,36,38,0.06)]">
                     <span className="flex min-w-0 items-center gap-2"><span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: STAGE_COLOR[st] }} /><span className="truncate">{st}</span>
-                      <span className="grid h-5 min-w-5 place-items-center rounded-md px-1.5 text-[11px] font-semibold tabular-nums text-white" style={{ background: STAGE_COLOR[st] === "#c3cbca" || STAGE_COLOR[st] === "#9db3b0" ? "#6b7f7d" : STAGE_COLOR[st] === "#40ce82" ? "#1f8a52" : STAGE_COLOR[st] }}>{items.length}</span></span>
+                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-md px-1.5 font-sans text-[11px] font-semibold leading-none tabular-nums text-white" style={{ background: STAGE_COLOR[st] === "#c3cbca" || STAGE_COLOR[st] === "#9db3b0" ? "#6b7f7d" : STAGE_COLOR[st] === "#40ce82" ? "#1f8a52" : STAGE_COLOR[st] }}>{items.length}</span></span>
                     {st === "New" && <button type="button" onClick={() => setAdding(true)} aria-label="Add a lead" className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-slate-500 transition hover:bg-muted hover:text-ink"><Plus size={14} aria-hidden /></button>}
                   </h2>
                   <ul className="grid min-w-0 grid-cols-1 gap-2">

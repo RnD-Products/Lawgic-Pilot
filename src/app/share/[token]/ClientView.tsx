@@ -68,8 +68,8 @@ export default function ClientView({ token, c, tab, paid, demoPayments, payNote 
               <Link key={t.key} href={href(t.key)} aria-current={active === t.key ? "page" : undefined} scroll={false}
                 className={`relative inline-flex h-11 shrink-0 items-center gap-2 px-3 text-sm transition ${active === t.key ? "font-medium text-ink after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full after:bg-[#0c2426]" : "text-slate-500 hover:text-ink"}`}>
                 <t.icon size={16} aria-hidden />{t.label}
-                {t.key === "documents" && c.requests.length > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-muted px-1.5 text-[11px] font-semibold text-slate-700">{c.requests.length}</span>}
-                {t.key === "invoices" && due.length > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-muted px-1.5 text-[11px] font-semibold text-slate-700">{due.length}</span>}
+                {t.key === "documents" && c.requests.length > 0 && <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-muted px-1.5 font-sans text-[11px] leading-none tabular-nums font-semibold text-slate-700">{c.requests.length}</span>}
+                {t.key === "invoices" && due.length > 0 && <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-muted px-1.5 font-sans text-[11px] leading-none tabular-nums font-semibold text-slate-700">{due.length}</span>}
               </Link>
             ))}
           </nav>
