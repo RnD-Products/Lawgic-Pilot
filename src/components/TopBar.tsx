@@ -25,10 +25,10 @@ async function Bell() {
   return <Notifications notes={await notificationsFor(user)} />;
 }
 
-/** Sticky top of the main area: page title + breadcrumb, search and quick actions. */
+/** Top of the main area: page title + breadcrumb, search and quick actions. Stays in view on desktop, scrolls away on phones. */
 export default function TopBar() {
   return (
-    <header className="sticky top-0 z-30 flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line bg-canvas/95 px-4 py-4 backdrop-blur supports-[backdrop-filter]:bg-canvas/85 md:px-8 md:py-5">
+    <header className="relative z-30 flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line bg-canvas/95 px-4 py-4 backdrop-blur supports-[backdrop-filter]:bg-canvas/85 md:sticky md:top-0 md:px-8 md:py-5">
       <Link href="/dashboard" className="flex items-center gap-2 md:hidden" aria-label="Lawgic Pilot home"><Scale size={22} strokeWidth={2} aria-hidden className="text-[#40ce82]" /></Link>
       <Suspense fallback={<span className="h-7 w-40 rounded-lg bg-muted" />}><TopBarTitle /></Suspense>
       <div className="ml-auto flex w-full items-center gap-2 sm:w-auto">
