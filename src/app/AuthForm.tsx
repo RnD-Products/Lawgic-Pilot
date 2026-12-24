@@ -4,8 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 import AuthShell from "@/components/AuthShell";
 import { signIn, signUp } from "@/app/actions/auth";
-
-const field = "h-11 w-full rounded-full border border-[#d5d9d9] bg-[#f6f7f7] px-4 text-sm text-[#111214] placeholder:text-[#7a7d83] transition hover:border-[#b9c0c0] focus:border-[#0c2426] focus:bg-white focus:outline-none";
+import { authButton, authField as field } from "@/components/ui/styles";
 
 export const DEMO_LOGIN = { email: "demo@lawgicpilot.test", password: "lawgicpilot-demo-2026" };
 
@@ -49,7 +48,7 @@ export default function AuthForm({ mode, demo = false }: { mode: "login" | "sign
           </label>
         )}
         {state?.error && <p className="text-[#c2372f]" role="alert">{state.error}</p>}
-        <button disabled={pending} className="mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover font-medium text-primary-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition disabled:opacity-50">
+        <button disabled={pending} className={authButton}>
           {pending ? "Please wait…" : isLogin ? "Sign in" : "Create account"}{!pending && <ArrowRight size={16} aria-hidden />}
         </button>
       </form>

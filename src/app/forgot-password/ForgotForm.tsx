@@ -2,8 +2,7 @@
 import { useState, useTransition } from "react";
 import { ArrowRight, Loader2, MailCheck } from "lucide-react";
 import { requestPasswordReset } from "@/app/actions/auth";
-
-const field = "h-11 w-full rounded-full border border-[#11121414] bg-white px-4 text-sm outline-none transition placeholder:text-[#9a9ca2] focus:border-[#0c2426]/40 focus:ring-4 focus:ring-[#0c2426]/5";
+import { authButton, authField as field } from "@/components/ui/styles";
 
 export default function ForgotForm() {
   const [pending, start] = useTransition();
@@ -26,7 +25,7 @@ export default function ForgotForm() {
       </div>
       <form className="mt-7 grid gap-4 text-sm" onSubmit={(e) => { e.preventDefault(); start(async () => setSent(await requestPasswordReset(email))); }}>
         <label className="grid gap-1.5"><span className="font-medium">Email</span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" placeholder="you@yourfirm.com" className={field} /></label>
-        <button disabled={pending} className="mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary font-medium text-primary-ink transition hover:bg-primary-hover disabled:opacity-50">
+        <button disabled={pending} className={authButton}>
           {pending ? <><Loader2 size={16} className="animate-spin" aria-hidden />Sending…</> : <>Send reset link<ArrowRight size={16} aria-hidden /></>}
         </button>
       </form>

@@ -19,7 +19,8 @@ export default function AuthShell({ children, wide = false, footer }: { children
             <Scale size={26} strokeWidth={2} aria-hidden className="shrink-0 text-[#40ce82]" />
             <span className="text-[17px] font-semibold tracking-tight">Lawgic Pilot</span>
           </Link>
-          <div className={`relative mx-auto my-auto w-full py-10 ${wide ? "max-w-2xl" : "max-w-[340px]"}`}>
+          {/* Short forms start at one fixed height, so the title stays put between sign in, sign up and reset. */}
+          <div className={`relative mx-auto w-full py-10 ${wide ? "my-auto max-w-2xl" : "mb-auto mt-[max(0px,calc(50svh-306px))] max-w-[340px] sm:mt-[max(0px,calc(50svh-314px))]"}`}>
             {children}
             {footer && <p className="mt-8 text-center text-sm text-[#5f6268]">{footer}</p>}
           </div>
