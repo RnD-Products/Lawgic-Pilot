@@ -2,7 +2,7 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Plus, BellRing, SearchCheck, FileSignature, Briefcase } from "lucide-react";
+import { Plus, BellRing, SearchCheck, FileSignature, Briefcase, CalendarDays } from "lucide-react";
 import { createCase } from "@/app/actions/cases";
 import { addLead as addLeadAction, updateLead, deleteLead } from "@/app/actions/intake";
 import { INTAKE_FIELDS, conflictCheck, type IntakeField, type IntakeSubmission } from "@/lib/demo/intake";
@@ -18,8 +18,11 @@ const addDays = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n
 function FollowUp({ date }: { date?: string }) {
   if (!date) return null;
   const t = today(), late = date < t, now = date === t;
-  return <span className={`inline-flex items-center gap-1 text-[11px] font-medium ${late ? "text-rose-600" : now ? "text-amber-700" : "text-slate-500"}`}><BellRing size={11} aria-hidden />{late ? "Follow-up overdue" : now ? "Follow up today" : `Follow up ${fmtDate(date)}`}</span>;
+  return <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${late ? "bg-rose-50 text-rose-700" : now ? "bg-amber-50 text-amber-800" : "bg-muted text-slate-600"}`}><BellRing size={11} aria-hidden />{late ? "Follow-up overdue" : now ? "Follow up today" : `Follow up ${fmtDate(date)}`}</span>;
 }
+const STAGE_COLOR: Record<IntakeSubmission["status"], string> = {
+  New: "#9db3b0", "Conflict check": "#6e9893", "Engagement sent": "#3f7a72", Signed: "#40ce82", Converted: "#0c2426", Declined: "#c3cbca",
+};
 const STATUS_TONE: Record<IntakeSubmission["status"], string> = {
   New: "blue", "Conflict check": "amber", "Engagement sent": "violet", Signed: "green", Converted: "slate", Declined: "red",
 };
@@ -83,19 +86,25 @@ export default function IntakeClient({ leads, cases, areas, firm, lawyer, previe
             {BOARD.map((st) => {
               const items = subs.filter((x) => x.status === st);
               return (
-                <section key={st} aria-label={st} className="min-h-[calc(100dvh-340px)] rounded-2xl bg-muted/60 p-2.5">
-                  <h2 className="flex items-center justify-between px-1.5 pb-2 pt-1 font-sans text-[13px] font-medium"><span>{st}</span><span className="text-xs tabular-nums text-slate-500">{items.length}</span></h2>
-                  <ul className="grid gap-2">
+                <section key={st} aria-label={st} className="flex min-h-[calc(100dvh-340px)] min-w-0 flex-col rounded-2xl bg-white/50 p-2.5 ring-1 ring-[#0c2426]/[0.05]">
+                  <span aria-hidden className="mx-1.5 mt-0.5 h-[3px] rounded-full" style={{ background: STAGE_COLOR[st] }} />
+                  <h2 className="flex items-center justify-between px-1.5 pb-3 pt-3 font-sans text-[13px] font-semibold text-ink">
+                    <span className="flex items-center gap-2"><span aria-hidden className="h-2 w-2 rounded-full" style={{ background: STAGE_COLOR[st] }} />{st}</span>
+                    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-white px-1.5 text-[11px] font-semibold tabular-nums text-slate-600 shadow-[0_1px_2px_rgba(12,36,38,0.08)]">{items.length}</span>
+                  </h2>
+                  <ul className="grid min-w-0 grid-cols-1 gap-2.5">
                     {items.map((x) => (
                       <li key={x.id}>
-                        <button type="button" onClick={() => { setSelected(x.id); setTab("Submissions"); }} className="w-full rounded-xl bg-surface p-3 text-left text-sm transition hover:shadow-[0_2px_10px_rgba(12,36,38,0.08)] focus-visible:ring-2 focus-visible:ring-[#0c2426]">
-                          <span className="block truncate font-medium">{x.name}</span>
-                          <span className="mt-0.5 block truncate text-xs text-slate-500">{x.area}</span>
-                          <span className="mt-2 flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-500"><span>{fmtDate(x.received)}</span><FollowUp date={x.followUp} /></span>
+                        <button type="button" onClick={() => { setSelected(x.id); setTab("Submissions"); }} className="w-full rounded-xl bg-surface p-3.5 text-left text-sm shadow-[0_1px_2px_rgba(12,36,38,0.06),0_6px_16px_-8px_rgba(12,36,38,0.14)] transition hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgba(12,36,38,0.06),0_12px_24px_-10px_rgba(12,36,38,0.22)] focus-visible:ring-2 focus-visible:ring-[#0c2426]">
+                          <span className="flex items-center gap-2.5">
+                            <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#e6f0ee] text-[11px] font-semibold text-[#0c2426]">{x.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
+                            <span className="min-w-0"><span className="block truncate font-medium text-ink">{x.name}</span><span className="block truncate text-xs text-slate-500">{x.area}</span></span>
+                          </span>
+                          <span className="mt-3 flex flex-wrap items-center justify-between gap-1.5 border-t border-[#0c2426]/[0.06] pt-2.5 text-[11px] text-slate-500"><span className="inline-flex items-center gap-1"><CalendarDays size={11} aria-hidden />{fmtDate(x.received)}</span><FollowUp date={x.followUp} /></span>
                         </button>
                       </li>
                     ))}
-                    {items.length === 0 && <li className="rounded-xl border border-dashed border-line px-3 py-6 text-center text-xs text-slate-500">No leads</li>}
+                    {items.length === 0 && <li className="grid place-items-center gap-1.5 rounded-xl border border-dashed border-[#0c2426]/15 px-3 py-7 text-center text-xs text-slate-500"><Inbox size={16} aria-hidden className="text-slate-400" />No leads here</li>}
                   </ul>
                 </section>
               );
