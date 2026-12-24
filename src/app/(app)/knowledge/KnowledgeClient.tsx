@@ -25,7 +25,7 @@ export default function KnowledgeClient({ cases }: { cases: CaseOption[] }) {
     <>
       <PageHeader title="Firm knowledge base" subtitle="Past briefs, motions and arguments that worked — searchable and reusable." action={<DemoBadge label="Demo: sample library" />} />
       <div className="grid gap-6 lg:grid-cols-4">
-        <Card className="h-fit">
+        <Card>
           <h2 className="text-sm font-semibold">Collections</h2>
           <ul className="mt-2 space-y-1 text-sm">
             {[["All", KB_ITEMS.length] as const, ...collections].map(([a, n]) => (

@@ -47,7 +47,7 @@ export default function TemplatesClient({ cases, firm, lawyer, areas }: { cases:
     <>
       <PageHeader title="Templates & court forms" subtitle="Fill letters, pleadings and forms from case data, then save them to the case." action={<DemoBadge label="Demo template library" />} />
       <div className="grid gap-6 lg:grid-cols-4">
-        <Card className="h-fit p-0 lg:col-span-1">
+        <Card className="p-0 lg:col-span-1">
           <div className="grid gap-2 p-4 text-sm">
             <label>Practice area<select value={area} onChange={(e) => setArea(e.target.value)} className="mt-1 w-full rounded-lg border border-line bg-muted focus:border-brand-500 focus:bg-surface px-2 py-1.5">
               <option>All</option>{[...new Set([...areas, ...TEMPLATES.map((x) => x.area).filter((a) => a !== "All")])].map((a) => <option key={a}>{a}</option>)}</select></label>

@@ -106,7 +106,7 @@ export default function IntakeClient({ leads, cases, areas, firm, lawyer, previe
         <EmptyState icon={Inbox} title="No leads yet" hint="When someone asks about hiring you, add them here to run a conflict check and send an engagement letter." action={<button type="button" onClick={() => setAdding(true)} className={btn.primary}><Plus size={16} aria-hidden />Add lead</button>} />
       ) : (
         <div className="grid gap-6 lg:grid-cols-5">
-          <Card className="h-fit p-0 lg:col-span-2">
+          <Card className="p-0 lg:col-span-2">
             <h2 className="px-5 pt-5 font-semibold">Submissions</h2>
             <ul className={`mt-2 ${listWrap}`}>
               {subs.map((s) => (

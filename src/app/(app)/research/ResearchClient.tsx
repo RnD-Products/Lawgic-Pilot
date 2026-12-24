@@ -35,7 +35,7 @@ export default function ResearchClient({ cases, pastMatters, areas }: { cases: C
         Every case below is a made-up sample with a “Demo” citation, for trying the screens. Real search and citation verification arrive when a research provider is connected.
       </div>
       <div className="grid gap-6 lg:grid-cols-4">
-        <Card className="h-fit lg:col-span-1">
+        <Card className="lg:col-span-1">
           <form onSubmit={(e) => { e.preventDefault(); setQuery(q); }}>
             <label className="text-sm font-medium">Search
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. truck driver fatigue negligence" className={field} />

@@ -46,7 +46,7 @@ async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
           <StatTile label="Recordings" value={c.cases.reduce((s, x) => s + x.meetings.length, 0)} hint="Across their cases" />
         </div>
       </Card>
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-3 [&>*]:min-w-0">
+      <div className="mt-6 grid gap-6 lg:grid-cols-3 [&>*]:min-w-0">
         <Card className="p-0 lg:col-span-2">
           <div className="px-6 pt-5"><SectionTitle icon={Briefcase} title="Cases" subtitle={`${c.cases.length} matter${c.cases.length === 1 ? "" : "s"}`} /></div>
           {c.cases.length === 0 ? <EmptyState compact icon={Briefcase} title="No cases" /> : (

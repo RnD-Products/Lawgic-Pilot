@@ -54,7 +54,7 @@ export default function DocketsClient({ cases, todayIso }: { cases: CaseView[]; 
         </ul>
       </Card>
 
-      <div className="grid items-start gap-6 lg:grid-cols-3">
+      <div className="grid gap-6 lg:grid-cols-3">
         <Card className="min-w-0 lg:col-span-2">
           <SectionTitle icon={ScrollText} title="Docket" subtitle={c ? `${c.number} · ${c.court}` : "No case selected"} action={cases.length > 0 && (
             <div className="flex items-center gap-2">

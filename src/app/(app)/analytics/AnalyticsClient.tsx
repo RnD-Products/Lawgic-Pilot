@@ -40,7 +40,7 @@ export default function AnalyticsClient({ firmCases }: { firmCases: FirmCase[] }
       <div role="note" className="mb-4 rounded-lg bg-muted px-3 py-2 text-sm text-slate-700"><b>Analytics, not a guarantee.</b> These are past patterns from sample data, shown to inform strategy. Every judge and case is different.</div>
       <Tabs tabs={TABS} value={tab} onChange={(t) => { setTab(t); setQ(""); }} label="Analytics views" className="mb-4">
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="h-fit p-0">
+        <Card className="p-0">
           <div className="p-4"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${tab.toLowerCase()}…`} aria-label={`Search ${tab}`} className="h-10 w-full rounded-full border border-transparent bg-muted px-4 text-sm hover:border-line focus:border-accent-500 focus:bg-surface" /></div>
           <ul className={`max-h-[28rem] overflow-y-auto pt-0 ${listWrap}`}>
             {list.length === 0 && <li className="p-4 text-sm text-slate-500">No matches.</li>}
