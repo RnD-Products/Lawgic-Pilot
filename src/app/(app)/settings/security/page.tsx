@@ -2,8 +2,6 @@ import { Suspense } from "react";
 import { requirePermission } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { PageSkeleton } from "@/components/Skeleton";
-import { PageHeader } from "@/components/ui";
-import SettingsNav from "../SettingsNav";
 import SecurityCenter from "./SecurityCenter";
 
 async function Content() {
@@ -20,8 +18,6 @@ async function Content() {
   }));
   return (
     <>
-      <PageHeader title="Settings" subtitle={user.firm.name} />
-      <SettingsNav active="/settings/security" role={user.role} />
       <SecurityCenter log={log} preview={user.firm.previewFeatures} />
     </>
   );

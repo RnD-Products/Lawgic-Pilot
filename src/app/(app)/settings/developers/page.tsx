@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { PlugZap } from "lucide-react";
 import { requirePermission } from "@/lib/auth";
 import { PageSkeleton } from "@/components/Skeleton";
-import { PageHeader, Card, Badge, SectionTitle } from "@/components/ui";
+import { Card, Badge, SectionTitle } from "@/components/ui";
 import { aiEnabled } from "@/lib/ai";
 import { transcriptionEnabled } from "@/lib/transcribe";
 import { paymentsEnabled } from "@/lib/payments";
@@ -15,15 +15,12 @@ function Service({ name, on, envVar }: { name: string; on: boolean; envVar: stri
     </li>
   );
 }
-import SettingsNav from "../SettingsNav";
 import Developers from "./Developers";
 
 async function Content() {
-  const user = await requirePermission("settings.manage");
+  await requirePermission("settings.manage");
   return (
     <>
-      <PageHeader title="Settings" subtitle={user.firm.name} />
-      <SettingsNav active="/settings/developers" role={user.role} />
       <Card className="mb-6">
         <SectionTitle icon={PlugZap} title="Connected services" subtitle="Each one runs in a labelled demo mode until your firm's IT connects it." />
         <ul className="divide-y divide-line border-t border-line text-sm">

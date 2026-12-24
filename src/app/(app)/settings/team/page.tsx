@@ -2,9 +2,7 @@ import { Suspense } from "react";
 import { requirePermission } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { PageSkeleton } from "@/components/Skeleton";
-import { PageHeader } from "@/components/ui";
 import { assignableRoles } from "@/lib/permissions";
-import SettingsNav from "../SettingsNav";
 import TeamManager, { type TeamMember } from "./TeamManager";
 
 async function Content() {
@@ -22,8 +20,6 @@ async function Content() {
   }));
   return (
     <>
-      <PageHeader title="Settings" subtitle={user.firm.name} />
-      <SettingsNav active="/settings/team" role={user.role} />
       <TeamManager members={members} me={user.id} myRole={user.role} assignable={assignableRoles(user.role)} restricted={user.firm.restrictCaseAccess} />
     </>
   );

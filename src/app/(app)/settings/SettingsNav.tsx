@@ -1,4 +1,6 @@
+"use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { SlidersHorizontal, Users, UserRound, Globe, ShieldCheck, Plug } from "lucide-react";
 import { can } from "@/lib/permissions";
 
@@ -12,7 +14,9 @@ const ITEMS = [
 ];
 
 /** Section tabs for Settings. Firm-wide sections show only to people who can manage settings. */
-export default function SettingsNav({ active, role }: { active: string; role?: string }) {
+export default function SettingsNav({ active: given, role }: { active?: string; role?: string }) {
+  const path = usePathname();
+  const active = given ?? ITEMS.map((i) => i.href).filter((h) => path === h || path.startsWith(h + "/")).sort((a, b) => b.length - a.length)[0] ?? "/settings";
   const items = ITEMS.filter((i) => !i.admin || can(role, "settings.manage"));
   return (
     <nav aria-label="Settings sections" className="no-scrollbar scroll-fade mb-3 flex max-w-full gap-0.5 overflow-x-auto">

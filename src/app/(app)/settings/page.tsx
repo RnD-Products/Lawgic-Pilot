@@ -2,9 +2,8 @@ import { Suspense } from "react";
 import { PageSkeleton } from "@/components/Skeleton";
 import Link from "next/link";
 import { requirePermission } from "@/lib/auth";
-import { Card, PageHeader, Badge, SectionTitle } from "@/components/ui";
+import { Card, Badge, SectionTitle } from "@/components/ui";
 import { Layers, CreditCard, ShieldCheck } from "lucide-react";
-import SettingsNav from "./SettingsNav";
 import SampleData from "./SampleData";
 import { FirmProfile, PreviewFeatures } from "./FirmProfile";
 import { db } from "@/lib/db";
@@ -19,8 +18,6 @@ async function SettingsPage() {
   ]);
   return (
     <>
-      <PageHeader title="Settings" subtitle={user.firm.name} />
-      <SettingsNav active="/settings" role={user.role} />
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="lg:row-span-3 [&>*]:h-full"><FirmProfile firm={{ name: firm.name, address: firm.address ?? "", phone: firm.phone ?? "", website: firm.website ?? "", hourlyRate: firm.hourlyRateCents / 100, invoiceDueDays: firm.invoiceDueDays, invoiceNote: firm.invoiceNote ?? "" }} /></div>
         <Card>
