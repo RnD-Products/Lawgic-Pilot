@@ -51,8 +51,8 @@ export default function CaseTabs({ c, links, team, currentUserId, role, preview 
     <>
       <SummaryHeader icon={Briefcase} title={c.title}
       action={<>
-        {can(role, "share.manage") && <button type="button" onClick={() => setTab("Client portal")} className={btn.secondary}><Share2 size={16} aria-hidden />Share with client</button>}
-        {can(role, "recordings.manage") && <Link href={`/recorder?case=${c.id}`} className={btn.primary}><Plus size={16} aria-hidden />Record meeting</Link>}
+        {can(role, "share.manage") && <button type="button" onClick={() => setTab("Client portal")} className={`${btn.secondary} max-sm:w-full`}><Share2 size={16} aria-hidden />Share with client</button>}
+        {can(role, "recordings.manage") && <Link href={`/recorder?case=${c.id}`} className={`${btn.primary} max-sm:flex-1`}><Plus size={16} aria-hidden />Record meeting</Link>}
         <CaseActions c={c} team={team} role={role} />
       </>}
       status={<><Badge tone={c.status === "Active" ? "green" : c.status === "On hold" ? "amber" : "slate"} dot>{c.status}</Badge><Badge tone={stageTone(c.stage)} dot>{c.stage}</Badge>{c.outcome && <Badge tone="green">{c.outcome}</Badge>}</>}

@@ -25,7 +25,7 @@ export function Menu({ items, label = "More actions", trigger, align = "right" }
     else if (e.key === "Tab") setOpen(false);
   };
   return (
-    <span className="relative inline-block">
+    <span className="row-menu relative inline-block">
       <button ref={btnRef} type="button" aria-haspopup="menu" aria-expanded={open} aria-label={label} onClick={() => setOpen(!open)}
         className={trigger ? "" : "grid h-8 w-8 place-items-center rounded-full text-slate-500 transition hover:bg-muted hover:text-ink aria-expanded:bg-muted aria-expanded:text-ink"}>
         {trigger ?? <MoreHorizontal size={17} aria-hidden />}
