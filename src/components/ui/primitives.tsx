@@ -202,3 +202,33 @@ export function SourceChips({ sources }: { sources: { kind: string; id: string; 
     </span>
   );
 }
+
+/** Previous / next links under a long table. `hrefFor(page)` builds the link for a page number (1-based). */
+export function Pager({ page, size, total, hrefFor }: { page: number; size: number; total: number; hrefFor: (p: number) => string }) {
+  const pages = Math.max(1, Math.ceil(total / size));
+  if (pages <= 1) return null;
+  const from = (page - 1) * size + 1, to = Math.min(total, page * size);
+  return (
+    <nav aria-label="Pages" className="flex items-center justify-between gap-3 border-t border-line px-6 py-4 text-sm text-slate-600">
+      <span>{from}–{to} of {total}</span>
+      <span className="flex gap-2">
+        {page > 1 ? <Link href={hrefFor(page - 1)} className={btn.smallSecondary}>Previous</Link> : <span className={`${btn.smallSecondary} pointer-events-none opacity-40`}>Previous</span>}
+        {page < pages ? <Link href={hrefFor(page + 1)} className={btn.smallSecondary}>Next</Link> : <span className={`${btn.smallSecondary} pointer-events-none opacity-40`}>Next</span>}
+      </span>
+    </nav>
+  );
+}
+
+/** A small dropdown of links (filters on server pages). */
+export function LinkMenu({ label, items }: { label: string; items: { label: string; href: string; current?: boolean }[] }) {
+  return (
+    <details className="group relative">
+      <summary className="flex h-9 cursor-pointer list-none items-center gap-2 rounded-full border border-line bg-white px-3.5 text-xs font-medium text-ink hover:border-[#0c2426]/30 [&::-webkit-details-marker]:hidden">
+        {label}<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className="transition group-open:rotate-180"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
+      </summary>
+      <ul className="absolute right-0 z-20 mt-1.5 max-h-72 w-52 overflow-auto rounded-xl border border-line bg-white p-1.5 shadow-lg">
+        {items.map((it) => <li key={it.href}><Link href={it.href} aria-current={it.current ? "true" : undefined} className={`block rounded-lg px-3 py-2 text-sm hover:bg-muted ${it.current ? "font-medium text-ink" : "text-slate-600"}`}>{it.label}</Link></li>)}
+      </ul>
+    </details>
+  );
+}

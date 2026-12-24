@@ -60,8 +60,8 @@ async function BillingPage({ searchParams }: { searchParams: Promise<{ view?: st
             <tbody className={table.body}>
               {(all ? shown : shown.slice(0, PAGE)).map((i) => (
                 <tr key={i.id} className={table.row}>
-                  <td className={table.td}><span className="block max-w-[200px] truncate font-medium">{i.client}</span><span className="text-[11px] text-slate-500">{i.number}</span></td>
-                  <td className={table.td}><Link href={`/cases/${i.caseId}`} className="block max-w-[220px] truncate text-slate-600 hover:underline">{i.caseTitle}</Link></td>
+                  <td className={table.td}><span className="block max-w-[240px] whitespace-normal font-medium leading-snug line-clamp-2">{i.client}</span><span className="text-[11px] text-slate-500">{i.number}</span></td>
+                  <td className={table.td}><Link href={`/cases/${i.caseId}`} className="block max-w-[240px] whitespace-normal leading-snug line-clamp-2 text-slate-600 hover:underline">{i.caseTitle}</Link></td>
                   <td className={table.td}><Tag>{i.account}</Tag></td>
                   <td className={`${table.td} whitespace-nowrap text-slate-600`}>{fmtDate(i.due)}</td>
                   <td className={`${table.td} text-right font-semibold`}>{money(i.amount)}</td>

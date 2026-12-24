@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Send, CheckCircle2, Ban, Trash2, BellRing } from "lucide-react";
+import { Send, CheckCircle2, Ban, Trash2, BellRing, Copy } from "lucide-react";
 import { sendInvoice, voidInvoice, markInvoicePaid, remindInvoice } from "@/app/actions/cases";
 import type { InvoiceView } from "@/lib/types";
 import { money } from "@/lib/format";
@@ -16,6 +16,7 @@ export default function InvoiceActions({ i, compact = false }: { i: InvoiceView;
     ...(i.status === "Draft" ? [{ label: "Send to client", icon: Send, onSelect: () => setAsk("send") }] : []),
     ...(open ? [{ label: "Record payment", icon: CheckCircle2, onSelect: () => setAsk("paid") },
       { label: "Send payment reminder", icon: BellRing, onSelect: () => setAsk("remind") }] : []),
+    ...(i.status === "Paid" || i.status === "Void" ? [{ label: "Copy invoice number", icon: Copy, onSelect: () => { void navigator.clipboard?.writeText(i.number); toast(`${i.number} copied`); } }] : []),
     ...(i.status !== "Paid" && i.status !== "Void" ? ["divider" as const, { label: i.status === "Draft" ? "Delete draft" : "Void invoice", icon: i.status === "Draft" ? Trash2 : Ban, danger: true, onSelect: () => setAsk("void") }] : []),
   ];
   const done = (r: { ok: boolean; message?: string; error?: string }) => { if (r.ok) toast(r.message ?? "Saved"); return r.ok ? { ok: true } : { ok: false, error: r.error }; };

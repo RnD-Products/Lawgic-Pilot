@@ -49,7 +49,7 @@ async function Statement({ params }: { params: Promise<{ clientId: string }> }) 
                 {rows.map((i) => (
                   <tr key={i.id} className={table.row}>
                     <td className={`${table.td} font-medium`}>{i.number}</td>
-                    <td className={table.td}><span className="block max-w-[220px] truncate text-slate-600">{i.case.title}</span></td>
+                    <td className={table.td}><span className="block max-w-[260px] whitespace-normal leading-snug line-clamp-2 text-slate-600">{i.case.title}</span></td>
                     <td className={`${table.td} whitespace-nowrap text-slate-600`}>{fmtDate(i.createdAt.toISOString().slice(0, 10))}</td>
                     <td className={`${table.td} whitespace-nowrap text-slate-600`}>{i.status === "PAID" && i.paidAt ? `Paid ${fmtDate(i.paidAt.toISOString().slice(0, 10))}` : fmtDate(i.dueAt?.toISOString().slice(0, 10))}</td>
                     <td className={table.td}><Badge tone={i.label === "Paid" ? "green" : i.label === "Overdue" ? "red" : "amber"} dot>{i.label}</Badge></td>
