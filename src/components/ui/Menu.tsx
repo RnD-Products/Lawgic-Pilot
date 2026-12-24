@@ -35,7 +35,7 @@ export function Menu({ items, label = "More actions", trigger, align = "right" }
           className={`absolute z-40 mt-1.5 min-w-[200px] rounded-xl border border-line bg-white p-1.5 text-left text-sm shadow-lg motion-safe:animate-[toast-in_.12s_ease-out] ${align === "right" ? "right-0" : "left-0"}`}>
           {items.map((it, i) => it === "divider" ? <div key={i} role="separator" className="my-1 h-px bg-line" /> : (
             <button key={i} role="menuitem" type="button" disabled={it.disabled} onClick={() => { setOpen(false); it.onSelect(); }}
-              className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 outline-none transition focus:bg-muted hover:bg-muted disabled:opacity-40 ${it.danger ? "text-rose-600" : "text-ink"}`}>
+              className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left outline-none [&>svg]:shrink-0 transition focus:bg-muted hover:bg-muted disabled:opacity-40 ${it.danger ? "text-rose-600" : "text-ink"}`}>
               {it.icon && <it.icon size={15} aria-hidden />}{it.label}
             </button>
           ))}
