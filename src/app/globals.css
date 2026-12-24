@@ -145,6 +145,10 @@ td, .tabular-nums { font-variant-numeric: tabular-nums; }
   outline: 2px solid var(--color-accent-500);
   outline-offset: 2px;
 }
+/* Text fields: the ring sits on the field's own border, so a selected field shows one line, not two. */
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select, textarea):focus-visible {
+  outline-offset: -1px;
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

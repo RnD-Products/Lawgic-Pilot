@@ -47,6 +47,7 @@ export const listRow = (selected: boolean) =>
   }`;
 export const listWrap = "space-y-1 p-3"; // 12px + the row's 12px puts text on the same 24px line as the card title
 
-/** Sign-in, sign-up, reset and invite forms all use this one field and button. */
-export const authField = "h-11 w-full rounded-full border border-[#d5d9d9] bg-white px-4 text-sm text-[#111214] placeholder:text-[#7a7d83] transition hover:border-[#b9c0c0] focus:border-[#0c2426] focus:outline-none read-only:bg-[#f3f4f5] read-only:text-[#5f6268]";
+/** Sign-in, sign-up, reset and invite forms all use this one field and button.
+ *  The autofill part covers the blue background browsers put on saved logins. */
+export const authField = "h-11 w-full rounded-full border border-[#d5d9d9] bg-white px-4 text-sm text-[#111214] placeholder:text-[#7a7d83] transition-colors hover:border-[#b9c0c0] focus:border-[#0c2426] read-only:bg-[#f3f4f5] read-only:text-[#5f6268] autofill:shadow-[inset_0_0_0_60px_#fff] autofill:[-webkit-text-fill-color:#111214]";
 export const authButton = "mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary font-medium text-primary-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition hover:bg-primary-hover disabled:opacity-50";
