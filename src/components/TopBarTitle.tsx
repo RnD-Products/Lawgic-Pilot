@@ -15,7 +15,7 @@ export default function TopBarTitle() {
     <div className="min-w-0">
       <p className="font-title truncate text-[30px] leading-9 md:text-[36px] md:leading-10">{title}</p>
       {crumbs.length > 0 && (
-        <nav aria-label="Breadcrumb" className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
+        <nav aria-label="Breadcrumb" className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500 md:mt-0.5">
           {crumbs.map((c, i) => (
             <span key={i} className="flex items-center gap-1.5">
               {i > 0 && <span aria-hidden>/</span>}

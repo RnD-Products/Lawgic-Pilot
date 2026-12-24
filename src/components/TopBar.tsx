@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Search, Scale } from "lucide-react";
+import { Search } from "lucide-react";
 import { notificationsFor } from "@/lib/notifications";
 import Notifications from "./Notifications";
 import { RoleNewMenu } from "./RoleNav";
@@ -28,8 +28,7 @@ async function Bell() {
 /** Top of the main area: page title + breadcrumb, search and quick actions. Stays in view on desktop, scrolls away on phones. */
 export default function TopBar() {
   return (
-    <header className="relative z-30 flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line bg-canvas/95 px-4 py-4 backdrop-blur supports-[backdrop-filter]:bg-canvas/85 md:sticky md:top-0 md:px-8 md:py-5">
-      <Link href="/dashboard" className="flex items-center gap-2 md:hidden" aria-label="Lawgic Pilot home"><Scale size={22} strokeWidth={2} aria-hidden className="text-[#40ce82]" /></Link>
+    <header className="relative z-30 flex flex-wrap items-center gap-x-4 gap-y-5 border-b border-line bg-canvas/95 px-4 pb-5 pt-8 backdrop-blur supports-[backdrop-filter]:bg-canvas/85 md:sticky md:top-0 md:gap-y-3 md:px-8 md:py-5">
       <Suspense fallback={<span className="h-7 w-40 rounded-lg bg-muted" />}><TopBarTitle /></Suspense>
       <div className="ml-auto flex w-full items-center gap-2 sm:w-auto">
         <form action="/search" role="search" aria-label="Search the workspace" className="relative flex-1 sm:w-[320px] sm:flex-none">

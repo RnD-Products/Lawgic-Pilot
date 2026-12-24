@@ -27,14 +27,14 @@ export default function Notifications({ notes }: { notes: Note[] }) {
   const unread = notes.filter((n) => !seen.has(n.id)).length;
   const markAll = () => setSeen(new Set(notes.map((n) => n.id)));
   return (
-    <span className="relative">
+    <span className="sm:relative">
       <button ref={bell} type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="dialog" aria-label={unread ? `Notifications, ${unread} new` : "Notifications"}
         className="relative grid h-10 w-10 place-items-center rounded-full border border-line bg-surface text-slate-700 transition hover:bg-slate-50 hover:text-ink aria-expanded:bg-muted">
         <Bell size={17} aria-hidden />
         {unread > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#40ce82] px-1 text-[10px] font-bold text-[#0c2426] ring-2 ring-canvas">{unread > 9 ? "9+" : unread}</span>}
       </button>
       {open && (
-        <div ref={panel} role="dialog" aria-label="Notifications" className="fixed inset-x-3 top-[72px] z-50 rounded-2xl border border-line bg-white shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-[380px] motion-safe:animate-[toast-in_.15s_ease-out]">
+        <div ref={panel} role="dialog" aria-label="Notifications" className="absolute inset-x-3 top-[calc(100%-12px)] z-50 rounded-2xl border border-line bg-white shadow-xl sm:inset-x-auto sm:right-0 sm:top-12 sm:w-[380px] motion-safe:animate-[toast-in_.15s_ease-out]">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <p className="font-semibold">Notifications</p>
             {unread > 0 && <button type="button" onClick={markAll} className="text-xs font-medium text-accent-600 hover:underline">Mark all as read</button>}
@@ -42,7 +42,7 @@ export default function Notifications({ notes }: { notes: Note[] }) {
           {notes.length === 0 ? (
             <div className="flex flex-col items-center px-6 py-10 text-center"><span className="grid h-12 w-12 place-items-center rounded-full bg-muted text-slate-500"><BellOff size={20} aria-hidden /></span><p className="mt-3 font-medium">You&apos;re all caught up</p><p className="text-sm text-slate-500">Court dates, overdue tasks and payments show up here.</p></div>
           ) : (
-            <ul className="max-h-[60vh] overflow-y-auto p-1.5">
+            <ul className="max-h-[50vh] overflow-y-auto sm:max-h-[60vh] p-1.5">
               {notes.map((n) => {
                 const Icon = ICON[n.kind];
                 const isNew = !seen.has(n.id);
