@@ -38,7 +38,7 @@ export default function AnalyticsClient({ firmCases }: { firmCases: FirmCase[] }
     <>
       <PageHeader title="Judge & court analytics" subtitle="How judges rule, how fast courts move, and how opposing counsel behaves." action={<DemoBadge label="Demo: sample statistics" />} />
       <Notice><b>Analytics, not a guarantee.</b> These are past patterns from sample data, shown to inform strategy. Every judge and case is different.</Notice>
-      <Tabs tabs={TABS} value={tab} onChange={(t) => { setTab(t); setQ(""); }} label="Analytics views" className="mb-4">
+      <Tabs tabs={TABS} value={tab} onChange={(t) => { setTab(t); setQ(""); }} label="Analytics views" className="mb-3">
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="p-0">
           <div className="p-4"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${tab.toLowerCase()}…`} aria-label={`Search ${tab}`} className="h-10 w-full rounded-full border border-transparent bg-muted px-4 text-sm hover:border-line focus:border-accent-500 focus:bg-surface" /></div>

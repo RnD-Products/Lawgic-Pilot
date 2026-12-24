@@ -114,7 +114,7 @@ export function SummaryHeader({ icon: Icon, title, status, description, meta, ti
   icon: LucideIcon; title: React.ReactNode; status?: React.ReactNode; description?: React.ReactNode; meta?: React.ReactNode[]; tiles?: React.ReactNode; action?: React.ReactNode;
 }) {
   return (
-    <Card className="mb-6 flex flex-col gap-6 p-5 2xl:flex-row 2xl:items-center">
+    <Card className="mb-9 flex flex-col gap-6 p-5 2xl:flex-row 2xl:items-center">
       <div className="flex min-w-0 flex-1 flex-wrap items-start gap-4">
         <div className="flex min-w-0 flex-1 basis-[280px] items-start gap-4">
         <span className="grid h-11 w-11 shrink-0 sm:h-14 sm:w-14 place-items-center rounded-xl bg-muted text-slate-700"><Icon size={24} strokeWidth={1.6} aria-hidden /></span>

@@ -20,7 +20,7 @@ type TabsProps<T extends string> = {
   children: React.ReactNode;
 };
 
-export function Tabs<T extends string>({ tabs, value, onChange, label, className = "mb-6", extra, icons, end, children }: TabsProps<T>) {
+export function Tabs<T extends string>({ tabs, value, onChange, label, className = "mb-3", extra, icons, end, children }: TabsProps<T>) {
   const id = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const active = tabs.indexOf(value);

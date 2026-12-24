@@ -38,7 +38,7 @@ export default function ReceptionistClient({ firm, areas, cases }: { firm: strin
         <Stat icon={CalendarCheck} label="Consultations booked" value={String(booked.length)} />
         <Stat icon={Moon} label="After hours" value={`${Math.round((log.filter((l) => l.afterHours).length / log.length) * 100)}%`} />
       </div>
-      <Tabs tabs={TABS} value={tab} onChange={setTab} label="Receptionist views" className="mb-4">
+      <Tabs tabs={TABS} value={tab} onChange={setTab} label="Receptionist views" className="mb-3">
 
       {tab === "Activity" && (
         <Card className="p-0">
