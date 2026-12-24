@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { DEMO_API_KEYS, DEMO_WEBHOOKS, WEBHOOK_EVENTS, INTEGRATIONS } from "@/lib/demo/settings";
-import { Card, Badge, DemoBadge, ChipToggle, ConfirmButton, field } from "@/components/ui";
+import { Card, Badge, DemoBadge, ChipToggle, ConfirmButton, field, btn } from "@/components/ui";
 
 const SCOPES = ["cases:read", "cases:write", "documents:read", "documents:write", "invoices:read", "hearings:read"];
 const toggleIn = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -38,7 +38,7 @@ export default function Developers() {
         }}>
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Key name, e.g. Reporting script" aria-label="Key name" className={`w-full ${field}`} />
           <div className="flex flex-wrap gap-1" role="group" aria-label="Key permissions">{SCOPES.map((s) => <ChipToggle key={s} on={scopes.includes(s)} onToggle={() => setScopes(toggleIn(scopes, s))} className="rounded-md px-2 py-0.5 font-mono text-xs">{s}</ChipToggle>)}</div>
-          <button disabled={!name.trim() || !scopes.length} className="rounded-full bg-primary px-3 py-1.5 text-sm font-medium text-primary-ink disabled:opacity-40">Create key</button>
+          <button disabled={!name.trim() || !scopes.length} className={btn.primary}>Create key</button>
         </form>
       </Card>
       <Card className="min-w-0">
@@ -58,7 +58,7 @@ export default function Developers() {
         }}>
           <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://your-server.example/webhook" aria-label="Webhook URL" className={`w-full ${field}`} />
           <div className="flex flex-wrap gap-1" role="group" aria-label="Events to send">{WEBHOOK_EVENTS.map((ev) => <ChipToggle key={ev} on={events.includes(ev)} onToggle={() => setEvents(toggleIn(events, ev))} className="rounded-md px-2 py-0.5 font-mono text-xs">{ev}</ChipToggle>)}</div>
-          <button disabled={!urlOk || !events.length} className="rounded-full bg-primary px-3 py-1.5 text-sm font-medium text-primary-ink disabled:opacity-40">Add webhook</button>
+          <button disabled={!urlOk || !events.length} className={btn.primary}>Add webhook</button>
           {url && !urlOk && <p className="text-xs text-rose-600" role="alert">Use an https:// address, e.g. https://example.com/webhook.</p>}
         </form>
       </Card>

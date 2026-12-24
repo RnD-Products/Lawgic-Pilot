@@ -17,10 +17,10 @@ export default function Tasks({ c, team, currentUserId }: { c: CaseView; team: T
   return (
     <Card>
       <SectionTitle icon={ListChecks} title="Tasks" subtitle={`${c.tasks.filter((t) => !t.done).length} open · ${c.tasks.filter((t) => t.done).length} done`} />
-      <form ref={form} className="flex flex-wrap gap-2 rounded-xl bg-muted p-2" action={add}>
-        <input name="text" required maxLength={300} placeholder="Add a task…" aria-label="Task" className={`${field} min-w-48 flex-1 bg-surface`} />
-        <input name="due" type="date" aria-label="Due date" className={`${field} bg-surface`} />
-        <select name="ownerId" defaultValue={currentUserId} aria-label="Owner" className={`${field} bg-surface`}>{team.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
+      <form ref={form} className="flex flex-wrap gap-2" action={add}>
+        <input name="text" required maxLength={300} placeholder="Add a task…" aria-label="Task" className={`${field} !h-11 min-w-48 flex-1`} />
+        <input name="due" type="date" aria-label="Due date" className={`${field} !h-11`} />
+        <select name="ownerId" defaultValue={currentUserId} aria-label="Owner" className={`${field} !h-11`}>{team.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
         <button disabled={pending} className={btn.primary}><Plus size={15} aria-hidden />Add</button>
       </form>
       {error && <p className="mt-2 text-sm text-rose-600" role="alert">{error}</p>}

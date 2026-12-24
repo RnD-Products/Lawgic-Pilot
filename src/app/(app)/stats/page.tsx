@@ -4,15 +4,15 @@ import { requirePermission, caseScope } from "@/lib/auth";
 import { listCases, listInvoices } from "@/lib/queries";
 import { money } from "@/lib/format";
 import Link from "next/link";
-import { Briefcase, Trophy, Receipt, Percent, Download } from "lucide-react";
-import { Card, PageHeader, Stat, btn } from "@/components/ui";
+import { Briefcase, Trophy, Receipt, Percent, Download, Layers, Users, Gavel, DollarSign } from "lucide-react";
+import { Card, PageHeader, Stat, SectionTitle, btn } from "@/components/ui";
 import { STAT_RANGES, inRange, type StatRange } from "@/lib/stat-range";
 
 function Bars({ rows, fmt = (v: number) => v.toLocaleString("en-US"), fill = "bg-accent-500" }: { rows: [string, number][]; fmt?: (v: number) => string; fill?: string }) {
   const max = Math.max(1, ...rows.map((r) => r[1]));
   if (!rows.length) return <p className="mt-4 text-sm text-slate-500">No data yet.</p>;
   return (
-    <ul className="mt-4 space-y-3">
+    <ul className="space-y-3">
       {rows.map(([k, v]) => (
         <li key={k} className="text-sm">
           <div className="flex justify-between"><span>{k}</span><span className="tabular-nums text-slate-500">{fmt(v)}</span></div>
@@ -54,11 +54,11 @@ async function StatsPage({ searchParams }: { searchParams: Promise<{ range?: str
         <Stat icon={Percent} label="Collection rate" value={billed ? `${Math.round((collected / billed) * 100)}%` : "—"} hint={`${money(outstanding)} outstanding`} />
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <Card><h2 className="font-semibold">Cases by practice area</h2><Bars rows={count(cases.map((c) => c.area))} /></Card>
-        <Card><h2 className="font-semibold">Active cases by stage</h2><Bars rows={count(cases.filter((c) => c.status === "Active").map((c) => c.stage))} /></Card>
-        <Card><h2 className="font-semibold">Workload by lawyer (hours)</h2><Bars rows={Object.entries(cases.reduce<Record<string, number>>((a, c) => ({ ...a, [c.lead]: (a[c.lead] ?? 0) + c.hours }), {}))} /></Card>
-        <Card><h2 className="font-semibold">Outcomes (closed cases)</h2><Bars rows={count(closed.map((c) => c.outcome ?? "Other"))} /></Card>
-        <Card className="lg:col-span-2"><h2 className="font-semibold">Revenue by case <span className="font-normal text-slate-500">(top 10)</span></h2><Bars fill="bg-highlight-500" fmt={(v) => "$" + Math.round(v).toLocaleString("en-US")} rows={cases.filter((c) => c.billed > 0).sort((a, b) => b.billed - a.billed).slice(0, 10).map((c) => [c.title, c.billed])} /></Card>
+        <Card><SectionTitle icon={Briefcase} title="Cases by practice area" subtitle="All cases in this period" /><Bars rows={count(cases.map((c) => c.area))} /></Card>
+        <Card><SectionTitle icon={Layers} title="Active cases by stage" subtitle="Where open matters stand" /><Bars rows={count(cases.filter((c) => c.status === "Active").map((c) => c.stage))} /></Card>
+        <Card><SectionTitle icon={Users} title="Workload by lawyer" subtitle="Hours logged" /><Bars rows={Object.entries(cases.reduce<Record<string, number>>((a, c) => ({ ...a, [c.lead]: (a[c.lead] ?? 0) + c.hours }), {}))} /></Card>
+        <Card><SectionTitle icon={Gavel} title="Outcomes" subtitle="Closed cases" /><Bars rows={count(closed.map((c) => c.outcome ?? "Other"))} /></Card>
+        <Card className="lg:col-span-2"><SectionTitle icon={DollarSign} title="Revenue by case" subtitle="Top 10 by amount billed" /><Bars fill="bg-highlight-500" fmt={(v) => "$" + Math.round(v).toLocaleString("en-US")} rows={cases.filter((c) => c.billed > 0).sort((a, b) => b.billed - a.billed).slice(0, 10).map((c) => [c.title, c.billed])} /></Card>
       </div>
     </>
   );

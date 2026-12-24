@@ -19,7 +19,7 @@ function SourcedList({ items, editing, onChange }: { items: Sourced[]; editing: 
       {items.filter((i) => i.sources.length).map((i) => (
         <li key={i.id} className="text-sm">
           {editing
-            ? <textarea aria-label="Edit statement" value={i.text} rows={2} onChange={(e) => onChange(items.map((x) => (x.id === i.id ? { ...x, text: e.target.value } : x)))} className="w-full rounded-lg border border-line bg-muted focus:border-brand-500 focus:bg-surface p-2" />
+            ? <textarea aria-label="Edit statement" value={i.text} rows={2} onChange={(e) => onChange(items.map((x) => (x.id === i.id ? { ...x, text: e.target.value } : x)))} className="w-full rounded-lg border border-transparent bg-muted px-3.5 py-3 transition hover:border-line focus:border-accent-500 focus:bg-surface" />
             : <p>{i.text}</p>}
           <SourceChips sources={i.sources} />
         </li>

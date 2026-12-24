@@ -195,3 +195,15 @@ main:has([data-palette="green"]) .track-hatch { background-image: repeating-line
 
 /* Phone dashboard: secondary cards wait behind "Show more" (see components/PhoneMore.tsx). */
 @media (max-width: 767px) { [data-more="closed"] > .phone-extra { display: none; } }
+
+/* Dropdowns: one chevron with room around it, the same in every browser.
+   Unlayered on purpose so it wins over each control's own padding utilities. */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230c2426' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 14px 14px;
+  padding-right: 2.25rem;
+}

@@ -196,10 +196,10 @@ export default function TeamManager({ members, me, myRole, assignable, restricte
                     </td>
                     <td className={table.td}>
                       {canTouch(m) && m.status !== "off" ? (
-                        <select value={m.role} aria-label={`Role for ${m.name}`} onChange={(e) => setDialog({ kind: "role", m, role: e.target.value })} className="h-9 rounded-full border border-line bg-surface px-3 text-xs transition hover:border-slate-300">
+                        <select value={m.role} aria-label={`Role for ${m.name}`} onChange={(e) => setDialog({ kind: "role", m, role: e.target.value })} className="h-9 rounded-full border border-line bg-surface pl-3.5 text-xs transition hover:border-slate-300">
                           {assignable.map((r) => <option key={r} value={r}>{ROLE_INFO[r].label}</option>)}
                         </select>
-                      ) : <span className="inline-flex items-center gap-1.5 text-xs">{m.role === "OWNER" && <ShieldCheck size={13} aria-hidden className="text-[#0c2426]" />}{roleLabel(m.role)}</span>}
+                      ) : <span className="inline-flex h-9 items-center gap-1.5 pl-3.5 text-xs">{m.role === "OWNER" && <ShieldCheck size={13} aria-hidden className="text-[#0c2426]" />}{roleLabel(m.role)}</span>}
                     </td>
                     <td className={table.td}><Badge tone={STATUS[m.status].tone} dot>{STATUS[m.status].label}</Badge></td>
                     <td className={`${table.td} tabular-nums`}>{m.cases}</td>
@@ -216,7 +216,7 @@ export default function TeamManager({ members, me, myRole, assignable, restricte
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] [&>*]:min-w-0">
         <Card>
           <SectionTitle icon={Lock} title="Case access" subtitle="Who can open which cases" />
-          <div className="flex items-start justify-between gap-4 rounded-2xl bg-canvas p-4">
+          <div className="flex items-start justify-between gap-4 border-t border-line pt-5">
             <div className="text-sm"><p className="font-medium">Only show people the cases they work on</p>
               <p className="mt-1 text-slate-500">Owners and admins always see every case. Everyone else sees cases where they&apos;re the lead or on the case team. Set the team from a case&apos;s ⋯ menu.</p></div>
             <Switch checked={restrict} label="Only show people the cases they work on" onChange={(v) => {
@@ -224,7 +224,7 @@ export default function TeamManager({ members, me, myRole, assignable, restricte
               start(async () => { const r = await setRestrictCaseAccess(v); if (!r.ok) { setRestrict(!v); toast(r.error, { tone: "error" }); } else toast(v ? "Case access is now limited to assigned people" : "Everyone can see every case again"); });
             }} />
           </div>
-          <p className="mt-4 flex items-start gap-2 text-xs text-slate-500"><Mail size={14} aria-hidden className="mt-0.5 shrink-0" />Invites and resets are shared as links until email sending is connected in Integrations.</p>
+          <p className="mt-5 flex items-start gap-2 border-t border-line pt-4 text-xs text-slate-500"><Mail size={14} aria-hidden className="mt-0.5 shrink-0" />Invites and resets are shared as links until email sending is connected in Integrations.</p>
         </Card>
         <Card className="px-0">
           <div className="px-6"><SectionTitle icon={ShieldCheck} title="What each role can do" subtitle={`You're ${/^[AEIOU]/.test(roleLabel(myRole)) ? "an" : "a"} ${roleLabel(myRole)}`} /></div>

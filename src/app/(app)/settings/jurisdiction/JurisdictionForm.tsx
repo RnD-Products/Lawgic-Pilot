@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { COUNTRIES, LANGUAGES, type CountryCode } from "@/lib/demo/settings";
 import { useLocalePrefs, saveLocalePrefs, formatters, type LocalePrefs } from "@/lib/locale";
-import { Card, Badge, DemoBadge, fieldBlock as field } from "@/components/ui";
+import { Card, Badge, DemoBadge, fieldBlock as field, btn } from "@/components/ui";
 
 
 export default function JurisdictionForm() {
@@ -57,7 +57,7 @@ export default function JurisdictionForm() {
           </dl>
           <p className="mt-3 text-xs text-slate-500">Applies to Dockets &amp; e-filing now. The rest of the app follows once this setting is saved to your firm account.</p>
           <div className="mt-4 flex items-center gap-3">
-            <button onClick={() => { saveLocalePrefs(p); setDraft(null); setSaved(true); }} className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-ink">Save</button>
+            <button onClick={() => { saveLocalePrefs(p); setDraft(null); setSaved(true); }} className={btn.primary}>Save</button>
             {saved && <span className="text-sm text-emerald-700" role="status">Saved</span>}
           </div>
         </Card>

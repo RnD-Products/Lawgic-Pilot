@@ -7,7 +7,7 @@ import type { CaseOption } from "@/lib/types";
 import { today } from "@/lib/format";
 import { previewHearing, saveHearing } from "@/app/actions/hearings";
 import type { HearingResult } from "@/lib/ai";
-import { Card, PageHeader, AiNote, SourceBadge, SectionTitle, EmptyState, fieldBlock } from "@/components/ui";
+import { Card, PageHeader, AiNote, SourceBadge, SectionTitle, EmptyState, fieldBlock, btn } from "@/components/ui";
 
 const SAMPLE = "Hearing on plaintiff's motion to compel further responses. Court heard argument from both sides. Motion granted in part. Defendant shall serve verified further responses to Interrogatories 4-9 within 20 days. Plaintiff's request for sanctions denied. Matter continued to January 15, 2027 for status on compliance.";
 const field = fieldBlock;
@@ -50,7 +50,7 @@ export default function HearingForm({ cases, ai }: { cases: CaseOption[]; ai: bo
             <button onClick={() => setText(SAMPLE)} className="rounded-full border border-line px-3 py-2">Use sample text</button>
           </div>
           {file && <p className="mt-2 text-xs text-slate-500">Attached: {file.name} (saved with the hearing{file.type.startsWith("text/") ? "" : "; paste the key text below so it can be read"})</p>}
-          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={9} aria-label="Hearing text" placeholder="Paste the minute order, transcript excerpt or your notes…" className="mt-4 w-full rounded-lg border border-line bg-muted focus:border-brand-500 focus:bg-surface p-3 text-sm" />
+          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={9} aria-label="Hearing text" placeholder="Paste the minute order, transcript excerpt or your notes…" className="mt-4 w-full rounded-lg border border-transparent bg-muted px-3.5 py-3 transition hover:border-line focus:border-accent-500 focus:bg-surface text-sm" />
           <button disabled={!text.trim() || pending} onClick={() => start(async () => {
             const r = await previewHearing(text, date);
             if (!r.ok) return setError(r.error);
@@ -79,7 +79,7 @@ export default function HearingForm({ cases, ai }: { cases: CaseOption[]; ai: bo
                 }, fd);
                 if (!r.ok) return setError(r.error);
                 setSaved(true);
-              })} className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-ink disabled:opacity-60">{saved ? `✓ Saved to ${c?.title}` : "Approve & save"}</button>
+              })} className={btn.primary}>{saved ? `✓ Saved to ${c?.title}` : "Approve & save"}</button>
               {saved && <Link href={`/cases/${caseId}`} className="ml-3 text-brand-600">Open case →</Link>}
             </div>
           )}

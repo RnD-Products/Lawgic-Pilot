@@ -80,7 +80,7 @@ export default function RecordingView({ r }: { r: RecordingData }) {
             ]} />
           </div>
         </div>
-        <div className="mt-5 rounded-2xl bg-muted p-4">
+        <div className={r.hasAudio ? "mt-5 rounded-2xl bg-muted p-4" : "mt-5 border-t border-line pt-4"}>
           {r.hasAudio
             ? <audio ref={audio} controls preload="metadata" src={`/api/meetings/${r.id}/audio`} onTimeUpdate={(e) => setNow(e.currentTarget.currentTime)} aria-label={`Recording: ${title}`} className="w-full" />
             : <p className="flex items-center gap-2 text-sm text-slate-600"><FileText size={16} aria-hidden />No audio file is stored for this meeting. The summary and transcript were added from notes.</p>}

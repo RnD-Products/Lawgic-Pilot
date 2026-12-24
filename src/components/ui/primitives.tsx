@@ -5,8 +5,15 @@ import { FileText, Mic, Gavel, Briefcase, BookOpen, Sparkles, Plus } from "lucid
 
 /** White card on the grey page. No border, no shadow. */
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  // A caller's own padding (p-0, p-5, px-…) replaces the default instead of fighting it.
-  const pad = /(^|\s)p[xytrbl]?-/.test(className) ? "" : "p-6";
+  // Default 24px on every side; a caller's own padding replaces it only on the sides it names
+  // (px-0 keeps the top and bottom padding, pb-2 keeps the rest).
+  const has = (re: RegExp) => re.test(className);
+  const pad = has(/(^|\s)p-/) ? "" : [
+    has(/(^|\s)(py|pt)-/) ? "" : "pt-6",
+    has(/(^|\s)(py|pb)-/) ? "" : "pb-6",
+    has(/(^|\s)(px|pl)-/) ? "" : "pl-6",
+    has(/(^|\s)(px|pr)-/) ? "" : "pr-6",
+  ].join(" ");
   return <div className={`rounded-2xl bg-surface ${pad} ${className}`}>{children}</div>;
 }
 

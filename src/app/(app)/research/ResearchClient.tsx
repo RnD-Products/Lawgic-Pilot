@@ -90,7 +90,7 @@ export default function ResearchClient({ cases, pastMatters, areas }: { cases: C
               <button onClick={() => { setDraft(SAMPLE_DRAFT); setChecks(undefined); }} className="text-xs text-brand-600">Use sample draft</button>
             </div>
             <textarea value={draft} onChange={(e) => { setDraft(e.target.value); setChecks(undefined); }} rows={5} aria-label="Draft text"
-              placeholder="Paste a brief or letter. Each citation is checked against the reporter." className="mt-3 w-full rounded-lg border border-line bg-muted p-3 text-sm focus:border-brand-500 focus:bg-surface" />
+              placeholder="Paste a brief or letter. Each citation is checked against the reporter." className="mt-3 w-full rounded-lg border border-transparent bg-muted px-3.5 py-3 text-sm transition hover:border-line focus:border-accent-500 focus:bg-surface" />
             <button disabled={!draft.trim()} onClick={() => setChecks(checkCitations(draft))} className="mt-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-ink disabled:opacity-40">Check citations</button>
             {checks && (
               <div className="mt-4">

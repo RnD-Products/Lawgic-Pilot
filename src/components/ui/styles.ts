@@ -30,18 +30,19 @@ export const table = {
   wrap: "relative overflow-x-auto",
   table: "w-full text-[13px]",
   head: "border-y border-line text-left text-xs text-slate-500",
-  th: "px-6 py-3 font-medium",
+  // 24px at the card edges (lines up with the card title), 16px between columns.
+  th: "px-4 py-3 font-medium first:pl-6 last:pr-6",
   body: "divide-y divide-line",
   row: "relative transition hover:bg-slate-50",
-  td: "whitespace-nowrap px-6 py-3.5 align-middle",
+  td: "whitespace-nowrap px-4 py-3.5 align-middle first:pl-6 last:pr-6",
 } as const;
 
 /** Selectable rows in a side list (intake, judges, templates). Rounded, padded rows inside the card;
  *  hover is a faint grey, selected is white with a thin border and a dark left marker. */
 export const listRow = (selected: boolean) =>
-  `relative flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3.5 text-left text-sm transition ${
+  `relative flex w-full items-center justify-between gap-3 rounded-xl px-3 py-3.5 text-left text-sm transition ${
     selected
       ? "bg-canvas ring-1 ring-inset ring-line before:absolute before:inset-y-3 before:left-0 before:w-[3px] before:rounded-full before:bg-accent-500"
       : "hover:bg-canvas"
   }`;
-export const listWrap = "space-y-1 p-2";
+export const listWrap = "space-y-1 p-3"; // 12px + the row's 12px puts text on the same 24px line as the card title

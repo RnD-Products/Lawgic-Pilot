@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { CaseOption } from "@/lib/types";
 import { uploadDocuments } from "@/app/actions/cases";
 import { KB_ITEMS, type KbItem } from "@/lib/demo/knowledge";
-import { Card, PageHeader, Badge, DemoBadge, StatusMessage, type Msg } from "@/components/ui";
+import { Card, PageHeader, Badge, DemoBadge, StatusMessage, type Msg, btn } from "@/components/ui";
 
 const OUTCOME_TONE: Record<KbItem["outcome"], string> = { Won: "green", Granted: "green", Settled: "blue", Denied: "red", Pending: "slate" };
 const KINDS = ["All", "Brief", "Motion", "Winning argument", "Memo", "Checklist"] as const;
@@ -35,8 +35,8 @@ export default function KnowledgeClient({ cases }: { cases: CaseOption[] }) {
         </Card>
         <div className="min-w-0 space-y-4 lg:col-span-3">
           <Card className="flex flex-wrap items-center gap-3">
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search e.g. spoliation, arbitration, custody…" aria-label="Search the knowledge base" className="min-w-0 flex-1 basis-60 rounded-lg border border-line bg-muted focus:border-brand-500 focus:bg-surface px-3 py-2 text-sm" />
-            <select value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} aria-label="Type" className="rounded-lg border border-line bg-muted focus:border-brand-500 focus:bg-surface px-2 py-2 text-sm">{KINDS.map((k) => <option key={k}>{k}</option>)}</select>
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search e.g. spoliation, arbitration, custody…" aria-label="Search the knowledge base" className="min-w-0 flex-1 basis-60 rounded-lg border border-transparent bg-muted px-3.5 text-sm text-ink placeholder:text-slate-400 transition hover:border-line focus:border-accent-500 focus:bg-surface h-10" />
+            <select value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} aria-label="Type" className="rounded-lg border border-transparent bg-muted px-3.5 text-sm text-ink placeholder:text-slate-400 transition hover:border-line focus:border-accent-500 focus:bg-surface h-10">{KINDS.map((k) => <option key={k}>{k}</option>)}</select>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={winsOnly} onChange={(e) => setWinsOnly(e.target.checked)} />Wins only</label>
           </Card>
           <p className="text-sm text-slate-500">{items.length} result{items.length === 1 ? "" : "s"}</p>
@@ -69,8 +69,8 @@ function KbCard({ i, cases, open, onToggle }: { i: KbItem; cases: CaseOption[]; 
       <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3 text-sm">
         <button onClick={onToggle} className="text-brand-600">{open ? "Show less" : "Preview"}</button>
         <span className="ml-auto flex flex-wrap items-center gap-2">
-          <select value={caseId} onChange={(e) => { setCaseId(e.target.value); setMsg(undefined); }} aria-label="Case" className="max-w-52 rounded-lg border border-line bg-muted focus:border-brand-500 focus:bg-surface px-2 py-1 text-xs">{cases.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select>
-          <button disabled={!caseId || pending} onClick={use} className="rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-ink disabled:opacity-40">{pending ? "Copying…" : "Use in case"}</button>
+          <select value={caseId} onChange={(e) => { setCaseId(e.target.value); setMsg(undefined); }} aria-label="Case" className="max-w-52 rounded-lg border border-transparent bg-muted px-3.5 text-sm text-ink placeholder:text-slate-400 transition hover:border-line focus:border-accent-500 focus:bg-surface h-10">{cases.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select>
+          <button disabled={!caseId || pending} onClick={use} className={btn.smallPrimary}>{pending ? "Copying…" : "Use in case"}</button>
         </span>
       </div>
       <StatusMessage msg={msg} className="mt-2 text-xs">{msg?.ok && <> · <Link href={`/cases/${caseId}`} className="underline">Open case</Link></>}</StatusMessage>

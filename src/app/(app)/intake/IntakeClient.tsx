@@ -2,13 +2,13 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Plus, BellRing } from "lucide-react";
+import { Plus, BellRing, SearchCheck, FileSignature, Briefcase } from "lucide-react";
 import { createCase } from "@/app/actions/cases";
 import { addLead as addLeadAction, updateLead, deleteLead } from "@/app/actions/intake";
 import { INTAKE_FIELDS, conflictCheck, type IntakeField, type IntakeSubmission } from "@/lib/demo/intake";
 import { TEMPLATES, fillTemplate } from "@/lib/demo/templates";
 import { fmtDate, today } from "@/lib/format";
-import { Card, PageHeader, Badge, Tabs, ConfirmButton, Modal, EmptyState, btn, toast, fieldBlock as input, listRow, listWrap } from "@/components/ui";
+import { Card, PageHeader, Badge, Tabs, ConfirmButton, Modal, EmptyState, btn, toast, fieldBlock as input, listRow, listWrap, SectionTitle } from "@/components/ui";
 import { Inbox } from "lucide-react";
 
 type CaseLite = { id: string; title: string; client: string };
@@ -168,10 +168,7 @@ function ConflictCheck({ sub, cases, onRun }: { sub: IntakeSubmission; cases: Ca
   const [cleared, setCleared] = useState(false);
   return (
     <Card>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">Conflict check</h2>
-        <button onClick={() => { setMatches(conflictCheck(sub, cases)); setCleared(false); onRun(); }} className="rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-primary-ink">{matches ? "Run again" : "Run conflict check"}</button>
-      </div>
+      <SectionTitle icon={SearchCheck} title="Conflict check" subtitle="Against every client and opposing party on file" action={<button onClick={() => { setMatches(conflictCheck(sub, cases)); setCleared(false); onRun(); }} className={btn.smallPrimary}>{matches ? "Run again" : "Run conflict check"}</button>} />
       <p className="mt-1 text-xs text-slate-500">Checks “{sub.name}”{sub.otherParty ? <> and “{sub.otherParty}”</> : null} against every client and party in your {cases.length} cases.</p>
       {matches && (
         <div className="mt-4">
@@ -216,10 +213,7 @@ function Engagement({ sub, firm, lawyer, onStatus }: { sub: IntakeSubmission; fi
   const closed = sub.status === "Declined";
   return (
     <Card>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">Engagement letter</h2>
-        <div className="flex gap-3 text-xs"><button onClick={() => setShow(!show)} className="text-brand-600">{show ? "Hide letter" : "Preview letter"}</button><button onClick={copy} className="text-brand-600">Copy letter</button></div>
-      </div>
+      <SectionTitle icon={FileSignature} title="Engagement letter" subtitle="Filled from this lead, ready to sign" action={<div className="flex gap-3 text-xs"><button onClick={() => setShow(!show)} className="text-brand-600">{show ? "Hide letter" : "Preview letter"}</button><button onClick={copy} className="text-brand-600">Copy letter</button></div>} />
       {show && <pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-muted p-3 font-sans text-sm text-slate-700">{letter}</pre>}
       <ol className="mt-4 grid grid-cols-3 gap-1" aria-label="Engagement letter status">
         {LETTER_STEPS.map((s, i) => (
@@ -245,14 +239,14 @@ function Convert({ sub, areas }: { sub: IntakeSubmission; areas: string[] }) {
   const area = areas.includes(sub.area) ? sub.area : areas[0];
   if (sub.caseId) return (
     <Card>
-      <h2 className="font-semibold">Converted to a case</h2>
-      <p className="mt-1 text-sm text-slate-500">{sub.name} is now a client. <Link href={`/cases/${sub.caseId}`} className="font-medium text-brand-600 hover:underline">Open the case →</Link></p>
+      <SectionTitle icon={Briefcase} title="Converted to a case" className="mb-3" />
+      <p className="text-sm text-slate-500">{sub.name} is now a client. <Link href={`/cases/${sub.caseId}`} className="font-medium text-brand-600 hover:underline">Open the case →</Link></p>
     </Card>
   );
   return (
     <Card>
-      <h2 className="font-semibold">Convert to case</h2>
-      <p className="mt-1 text-sm text-slate-500">Creates a real case with {sub.name} as the client. You&apos;ll be taken to the new case.</p>
+      <SectionTitle icon={Briefcase} title="Convert to case" className="mb-3" />
+      <p className="text-sm text-slate-500">Creates a real case with {sub.name} as the client. You&apos;ll be taken to the new case.</p>
       <form action={action} className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
         <label className="sm:col-span-2">Case title<input name="title" required defaultValue={sub.otherParty ? `${sub.name} v. ${sub.otherParty}` : `${sub.name} — ${sub.area}`} className={input} /></label>
         <label>Practice area<select name="practiceArea" defaultValue={area} className={input}>{areas.map((a) => <option key={a}>{a}</option>)}</select></label>
@@ -299,11 +293,11 @@ function FormBuilder({ areas, firm }: { areas: string[]; firm: string }) {
           ))}
         </ul>
         <form className="mt-3 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); if (!label.trim()) return; set([...fields, { id: crypto.randomUUID(), label: label.trim(), type, required: false }]); setLabel(""); }}>
-          <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="New question" aria-label="New question" className="min-w-40 flex-1 rounded-lg border border-line bg-muted focus:border-brand-500 focus:bg-surface px-3 py-2 text-sm" />
-          <select value={type} onChange={(e) => setType(e.target.value as IntakeField["type"])} aria-label="Answer type" className="rounded-lg border border-line bg-muted focus:border-brand-500 focus:bg-surface px-2 py-2 text-sm">
+          <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="New question" aria-label="New question" className="min-w-40 flex-1 rounded-lg border border-transparent bg-muted px-3.5 text-sm text-ink placeholder:text-slate-400 transition hover:border-line focus:border-accent-500 focus:bg-surface h-10" />
+          <select value={type} onChange={(e) => setType(e.target.value as IntakeField["type"])} aria-label="Answer type" className="rounded-lg border border-transparent bg-muted px-3.5 text-sm text-ink placeholder:text-slate-400 transition hover:border-line focus:border-accent-500 focus:bg-surface h-10">
             {["text", "email", "phone", "date", "textarea"].map((t) => <option key={t}>{t}</option>)}
           </select>
-          <button className="rounded-full bg-primary px-3 py-2 text-sm font-medium text-primary-ink">Add</button>
+          <button className={btn.primary}>Add</button>
         </form>
         <div className="mt-5 flex flex-wrap items-center gap-2 rounded-lg bg-muted p-3 text-sm">
           <span className="min-w-0 flex-1 truncate font-mono text-xs">lawgicpilot.com/intake/{slug}</span>
@@ -323,7 +317,7 @@ function FormBuilder({ areas, firm }: { areas: string[]; firm: string }) {
                   : <input disabled type={f.type === "phone" ? "tel" : f.type} className={input} />}
               </label>
             ))}
-            <button disabled className="rounded-full bg-primary px-4 py-2 font-medium text-primary-ink opacity-60">Submit</button>
+            <button disabled className={btn.primary}>Submit</button>
             <p className="text-xs text-slate-500">Submitting does not create a lawyer–client relationship. Please don&apos;t include confidential details until we confirm there is no conflict.</p>
           </div>
         </div>

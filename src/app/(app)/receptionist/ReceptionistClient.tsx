@@ -5,7 +5,7 @@ import Link from "next/link";
 import { RECEPTION_LOG, VOICES, DEFAULT_SCRIPT, type ReceptionLog } from "@/lib/demo/receptionist";
 import { conflictCheck } from "@/lib/demo/intake";
 import { MessagesSquare, UserCheck, CalendarCheck, Moon } from "lucide-react";
-import { Card, PageHeader, Badge, Stat, DemoBadge, Tabs, ChipToggle } from "@/components/ui";
+import { Card, PageHeader, Badge, Stat, DemoBadge, Tabs, ChipToggle, btn } from "@/components/ui";
 
 const toggleIn = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
@@ -79,8 +79,8 @@ export default function ReceptionistClient({ firm, areas, cases }: { firm: strin
                   <span className="text-slate-500">Conflict check:</span><Badge tone={cf.tone}>{cf.label}</Badge>
                   {l.otherParty && <span className="text-xs text-slate-500">vs. {l.otherParty}</span>}
                   <span className="ml-auto flex gap-2">
-                    {l.booked ? <Badge tone="blue">Booked {l.booked}</Badge> : <button onClick={() => setLog(log.map((x) => (x.id === l.id ? { ...x, booked: "Dec 23, 11:00 AM", status: "Qualified" } : x)))} className="rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-ink">Book consultation</button>}
-                    <Link href="/intake" className="rounded-full border border-line px-3 py-1 text-xs">Open in intake</Link>
+                    {l.booked ? <Badge tone="blue">Booked {l.booked}</Badge> : <button onClick={() => setLog(log.map((x) => (x.id === l.id ? { ...x, booked: "Dec 23, 11:00 AM", status: "Qualified" } : x)))} className={btn.smallPrimary}>Book consultation</button>}
+                    <Link href="/intake" className={btn.smallSecondary}>Open in intake</Link>
                   </span>
                 </div>
               </Card>
@@ -128,8 +128,8 @@ function ReceptionSettings({ firm, areas }: { firm: string; areas: string[] }) {
         <h2 className="font-semibold">Office hours & after hours</h2>
         <div className="mt-3 flex flex-wrap gap-1" role="group" aria-label="Open days">{DAYS.map((d) => <ChipToggle key={d} on={days.includes(d)} onToggle={() => { setDays(toggleIn(days, d)); mark(); }} className="rounded-lg px-2.5 py-1 text-xs">{d}</ChipToggle>)}</div>
         <div className="mt-3 flex flex-wrap gap-3 text-sm">
-          <label>Opens<input type="time" value={open} onChange={(e) => { setOpen(e.target.value); mark(); }} className="ml-2 rounded-lg border border-line bg-muted focus:border-brand-500 focus:bg-surface px-2 py-1" /></label>
-          <label>Closes<input type="time" value={close} onChange={(e) => { setClose(e.target.value); mark(); }} className="ml-2 rounded-lg border border-line bg-muted focus:border-brand-500 focus:bg-surface px-2 py-1" /></label>
+          <label>Opens<input type="time" value={open} onChange={(e) => { setOpen(e.target.value); mark(); }} className="ml-2 rounded-lg border border-transparent bg-muted px-3.5 text-sm text-ink placeholder:text-slate-400 transition hover:border-line focus:border-accent-500 focus:bg-surface h-10" /></label>
+          <label>Closes<input type="time" value={close} onChange={(e) => { setClose(e.target.value); mark(); }} className="ml-2 rounded-lg border border-transparent bg-muted px-3.5 text-sm text-ink placeholder:text-slate-400 transition hover:border-line focus:border-accent-500 focus:bg-surface h-10" /></label>
         </div>
         <label className="mt-4 flex items-start gap-2 text-sm"><input type="checkbox" checked={afterHours} onChange={(e) => { setAfterHours(e.target.checked); mark(); }} className="mt-1" />
           <span><b>Answer after hours</b><span className="block text-slate-500">Outside office hours the assistant screens the caller and books the next open slot. Urgent matters are texted to the on-call lawyer.</span></span></label>
@@ -139,16 +139,16 @@ function ReceptionSettings({ firm, areas }: { firm: string; areas: string[] }) {
       </Card>
       <Card>
         <h2 className="font-semibold">Voice & tone</h2>
-        <label className="mt-3 block text-sm">Voice<select value={voice} onChange={(e) => { setVoice(e.target.value); mark(); }} className="mt-1 w-full rounded-lg border border-line bg-muted focus:border-brand-500 focus:bg-surface px-3 py-2">{VOICES.map((v) => <option key={v}>{v}</option>)}</select></label>
+        <label className="mt-3 block text-sm">Voice<select value={voice} onChange={(e) => { setVoice(e.target.value); mark(); }} className="mt-1 w-full rounded-lg border border-transparent bg-muted px-3.5 text-sm text-ink placeholder:text-slate-400 transition hover:border-line focus:border-accent-500 focus:bg-surface h-10">{VOICES.map((v) => <option key={v}>{v}</option>)}</select></label>
         <label className="mt-4 block text-sm">Tone: <b>{toneLabel}</b><input type="range" min={0} max={100} value={tone} onChange={(e) => { setTone(Number(e.target.value)); mark(); }} className="mt-2 w-full" /></label>
         <div className="mt-1 flex justify-between text-xs text-slate-500"><span>Formal</span><span>Casual</span></div>
         <button disabled title="Voice preview plays once a voice provider is connected" className="mt-4 rounded-full border border-line px-3 py-1.5 text-xs text-slate-500"><Play size={12} aria-hidden className="mr-1 inline" />Preview voice (demo)</button>
       </Card>
       <Card className="lg:col-span-2">
         <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Call script</h2><button onClick={() => { setScript(DEFAULT_SCRIPT); mark(); }} className="text-xs text-brand-600">Reset to default</button></div>
-        <textarea value={script} onChange={(e) => { setScript(e.target.value); mark(); }} rows={12} aria-label="Call script" className="mt-3 w-full rounded-lg border border-line bg-muted focus:border-brand-500 focus:bg-surface p-3 font-mono text-xs" />
+        <textarea value={script} onChange={(e) => { setScript(e.target.value); mark(); }} rows={12} aria-label="Call script" className="mt-3 w-full rounded-lg border border-transparent bg-muted px-3.5 py-3 transition hover:border-line focus:border-accent-500 focus:bg-surface font-mono text-xs" />
         <p className="mt-1 text-xs text-slate-500">Greeting preview: “{script.match(/Greeting: "([^"]*)"/)?.[1]?.replace("{{firm.name}}", firm) ?? "—"}”</p>
-        <div className="mt-3 flex items-center gap-3"><button onClick={() => setSaved(true)} className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-ink">Save settings</button>{saved && <span className="text-sm text-slate-700" role="status">Saved for this session (demo)</span>}</div>
+        <div className="mt-3 flex items-center gap-3"><button onClick={() => setSaved(true)} className={btn.primary}>Save settings</button>{saved && <span className="text-sm text-slate-700" role="status">Saved for this session (demo)</span>}</div>
       </Card>
     </div>
   );
